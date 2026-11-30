@@ -85,7 +85,7 @@
 
   /* 404: glyph scramble on the headline using the shared helper (no-op under reduced motion). */
   function scramble404() {
-    const el = $('[data-dp-scramble]');
+    const el = $('[data-dp-404] [data-dp-scramble]');
     if (!el || !window.DonPiton || !window.DonPiton.scramble || reduced()) return;
     window.DonPiton.scramble(el, el.textContent, { duration: 1100, mode: 'in' });
   }

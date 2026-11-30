@@ -9,7 +9,7 @@
 {%- liquid
   assign s = section.settings
   assign h1 = s.heading | default: page.title
-  assign wd_url = s.withdrawal_url | default: pages.retragere.url | default: '/pages/retragere'
+  assign wd_url = s.withdrawal_url | default: settings.legal_withdrawal_url | default: pages.retragere.url | default: '/pages/retragere'
   assign group_open = false
   assign gi = 0
 -%}

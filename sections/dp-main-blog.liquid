@@ -33,7 +33,7 @@
         {%- if forloop.first and s.feature_first and paginate.current_page == 1 -%}
           <a class="dpg-feature" href="{{ article.url }}" data-dp-reveal>
             <div class="dpg-card__img">
-              {%- if article.image -%}{{ article.image | image_url: width: 1800 | image_tag: loading: 'eager', widths: '600, 900, 1200, 1800', sizes: '(min-width: 1100px) 58vw, 100vw', alt: article.image.alt | default: article.title }}{%- endif -%}
+              {%- if article.image -%}{%- assign img_alt = article.image.alt | default: article.title -%}{{ article.image | image_url: width: 1800 | image_tag: loading: 'eager', widths: '600, 900, 1200, 1800', sizes: '(min-width: 1100px) 58vw, 100vw', alt: img_alt }}{%- endif -%}
             </div>
             <div class="dpg-card">
               <div class="dpg-card__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
@@ -47,7 +47,7 @@
           {%- if forloop.first -%}<div class="dpg-grid">{%- endif -%}
           <a class="dpg-card" href="{{ article.url }}" data-dp-reveal>
             <div class="dpg-card__img">
-              {%- if article.image -%}{{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 1100px) 30vw, (min-width: 750px) 45vw, 100vw', alt: article.image.alt | default: article.title }}{%- endif -%}
+              {%- if article.image -%}{%- assign img_alt = article.image.alt | default: article.title -%}{{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 1100px) 30vw, (min-width: 750px) 45vw, 100vw', alt: img_alt }}{%- endif -%}
             </div>
             <div class="dpg-card__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
             <h2 class="dpg-card__t">{{ article.title }}</h2>

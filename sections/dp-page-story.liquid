@@ -80,7 +80,8 @@
                 {%- elsif b.image != blank -%}
                   {%- assign sizes = '(min-width: 1312px) 1280px, 100vw' -%}
                   {%- if b.width == 'full' -%}{%- assign sizes = '100vw' -%}{%- endif -%}
-                  {{ b.image | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '800, 1200, 1600, 2000, 2400', sizes: sizes, alt: b.alt | default: b.caption }}
+                  {%- assign img_alt = b.alt | default: b.caption -%}
+                  {{ b.image | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '800, 1200, 1600, 2000, 2400', sizes: sizes, alt: img_alt }}
                 {%- else -%}
                   <div class="dpg-media__ph">{{ 'pages.placeholder_media' | t }}</div>
                 {%- endif -%}

@@ -41,13 +41,14 @@
         <li class="dp-gal__slide" data-dp-slide data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}" aria-roledescription="slide" aria-label="{{ 'products.slide_of' | t: n: idx, total: total }}">
           {%- case media.media_type -%}
             {%- when 'image' -%}
+              {%- assign media_alt = media.alt | default: product.title -%}
               <button type="button" class="dp-gal__zoom" data-dp-zoom data-full="{{ media.preview_image | image_url: width: 2400 }}" data-alt="{{ media.alt | escape }}" {% unless enable_zoom %}disabled tabindex="-1"{% endunless %} aria-label="{{ 'products.zoom' | t }}">
                 {{- media.preview_image | image_url: width: 1600 | image_tag:
                   widths: '600, 900, 1200, 1600',
                   sizes: '(min-width: 1100px) 56vw, 100vw',
                   loading: lazy_value,
                   fetchpriority: prio,
-                  alt: media.alt | default: product.title,
+                  alt: media_alt,
                   class: 'dp-gal__img' -}}
               </button>
             {%- when 'video' -%}

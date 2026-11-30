@@ -71,7 +71,7 @@
           {%- render 'dp-price', product: product, variant: current_variant -%}
         </div>
 
-        {%- form 'product', product, id: form_id, class: 'dp-pform', novalidate: 'novalidate', data-dp-form: '' -%}
+        {%- form 'product', product, id: form_id, class: 'dp-pform', novalidate: 'novalidate', data-dp-form: 'product' -%}
           <input type="hidden" name="id" value="{{ current_variant.id }}" data-dp-variant-id>
 
           {%- unless product.has_only_default_variant -%}
@@ -216,7 +216,8 @@
               {%- if settings.delivery_promise != blank -%}<p>{{ settings.delivery_promise }}</p>{%- endif -%}
               <p>{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</p>
               {%- if section.settings.shipping_extra != blank -%}<div class="rte">{{ section.settings.shipping_extra }}</div>{%- endif -%}
-              {%- assign withdrawal = settings.legal_withdrawal_url | default: routes.root_url -%}
+              {%- assign withdrawal_fallback = routes.root_url | append: '/pages/retragere' | replace: '//pages', '/pages' -%}
+              {%- assign withdrawal = settings.legal_withdrawal_url | default: withdrawal_fallback -%}
               <p><a class="dp-link" href="{{ withdrawal }}">{{ 'products.withdrawal_link' | t }}</a></p>
             </div>
           </details>

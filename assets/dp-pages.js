@@ -33,7 +33,8 @@
   /* -------------------------------------------------------------- scramble */
   function initScramble() {
     if (reduced() || !('IntersectionObserver' in window)) return;
-    const els = $$('[data-dp-scramble]').filter((e) => !e.dataset.dpgScrambleReady);
+    // scoped to the page sections: header/footer [data-dp-scramble] spans are dp-global's hover decode
+    const els = $$('.dpg [data-dp-scramble]').filter((e) => !e.dataset.dpgScrambleReady);
     if (!els.length) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {

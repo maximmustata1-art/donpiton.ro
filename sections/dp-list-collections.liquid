@@ -18,7 +18,8 @@
                 <span class="dp-lc__media dp-dotgrid">
                   {%- assign img = c.image | default: c.products.first.featured_image -%}
                   {%- if img -%}
-                    {{ img | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: img.alt | default: c.title, class: 'dp-lc__img' }}
+                    {%- assign img_alt = img.alt | default: c.title -%}
+                    {{ img | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: img_alt, class: 'dp-lc__img' }}
                   {%- else -%}
                     {{ 'collection-1' | placeholder_svg_tag: 'dp-lc__img' }}
                   {%- endif -%}

@@ -11,8 +11,14 @@
 {%- liquid
   assign per_page = section.settings.per_page | default: 48
   assign scene_cap = section.settings.max_scenes | default: 12
-  assign grid_heading = section.settings.grid_heading | default: 'vault.all_pieces' | t
-  assign cta_label = section.settings.cta_label | default: 'vault.view' | t
+  assign grid_heading = 'vault.all_pieces' | t
+  if section.settings.grid_heading != blank
+    assign grid_heading = section.settings.grid_heading
+  endif
+  assign cta_label = 'vault.view' | t
+  if section.settings.cta_label != blank
+    assign cta_label = section.settings.cta_label
+  endif
   assign cart_label = 'vault.add' | t
 -%}
 

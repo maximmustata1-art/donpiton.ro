@@ -16,8 +16,9 @@
   </header>
 
   {%- if article.image -%}
+    {%- assign img_alt = article.image.alt | default: article.title -%}
     <div class="dpg-wrap dpg-art__cover">
-      {{ article.image | image_url: width: 2000 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '800, 1200, 1600, 2000', sizes: '(min-width: 1312px) 1280px, 100vw', alt: article.image.alt | default: article.title }}
+      {{ article.image | image_url: width: 2000 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '800, 1200, 1600, 2000', sizes: '(min-width: 1312px) 1280px, 100vw', alt: img_alt }}
     </div>
   {%- endif -%}
 
@@ -41,7 +42,7 @@
           {%- if a.id != article.id and shown < 3 -%}
             {%- assign shown = shown | plus: 1 -%}
             <a class="dpg-card" href="{{ a.url }}">
-              <div class="dpg-card__img">{%- if a.image -%}{{ a.image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '400, 700', sizes: '(min-width: 1100px) 30vw, 100vw', alt: a.image.alt | default: a.title }}{%- endif -%}</div>
+              <div class="dpg-card__img">{%- if a.image -%}{%- assign img_alt = a.image.alt | default: a.title -%}{{ a.image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '400, 700', sizes: '(min-width: 1100px) 30vw, 100vw', alt: img_alt }}{%- endif -%}</div>
               <div class="dpg-card__meta"><time datetime="{{ a.published_at | date: '%Y-%m-%d' }}">{{ a.published_at | date: '%d.%m.%Y' }}</time></div>
               <h3 class="dpg-card__t">{{ a.title }}</h3>
             </a>

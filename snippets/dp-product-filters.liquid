@@ -98,18 +98,30 @@
             <div class="dp-facet__content">
               {%- case f.type -%}
                 {%- when 'price_range' -%}
+                  {%- comment -%} Whole currency units from cents: money_without_currency breaks on comma-decimal formats (RON "1.500,00"). {%- endcomment -%}
+                  {%- liquid
+                    assign pr_max = f.range_max | divided_by: 100.0 | ceil
+                    assign pr_from = ''
+                    if f.min_value.value != nil
+                      assign pr_from = f.min_value.value | divided_by: 100
+                    endif
+                    assign pr_to = ''
+                    if f.max_value.value != nil
+                      assign pr_to = f.max_value.value | divided_by: 100.0 | ceil
+                    endif
+                  -%}
                   <div class="dp-price-range">
                     <label class="dp-field">
                       <span class="dp-label">{{ 'collections.price_from' | t }}</span>
-                      <input type="number" inputmode="numeric" min="0" max="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}" step="1"
+                      <input type="number" inputmode="numeric" min="0" max="{{ pr_max }}" step="1"
                         name="{{ f.min_value.param_name }}" placeholder="0"
-                        value="{% if f.min_value.value != nil %}{{ f.min_value.value | money_without_currency | replace: ',', '' | replace: ' ', '' }}{% endif %}">
+                        value="{{ pr_from }}">
                     </label>
                     <label class="dp-field">
                       <span class="dp-label">{{ 'collections.price_to' | t }}</span>
-                      <input type="number" inputmode="numeric" min="0" max="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}" step="1"
-                        name="{{ f.max_value.param_name }}" placeholder="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}"
-                        value="{% if f.max_value.value != nil %}{{ f.max_value.value | money_without_currency | replace: ',', '' | replace: ' ', '' }}{% endif %}">
+                      <input type="number" inputmode="numeric" min="0" max="{{ pr_max }}" step="1"
+                        name="{{ f.max_value.param_name }}" placeholder="{{ pr_max }}"
+                        value="{{ pr_to }}">
                     </label>
                   </div>
                   {%- assign max_money = f.range_max | money -%}

@@ -1,5 +1,5 @@
 {%- comment -%}
-  dp-page-contact | Contact form ({% form 'contact' %}) + contact details + trader identity.
+  dp-page-contact | Contact form (form tag, type 'contact') + contact details + trader identity.
   Trader identity is read from theme settings (A). Both naming schemes are tried; see _notes/F.md.
 {%- endcomment -%}
 {{ 'dp-pages.css' | asset_url | stylesheet_tag }}
@@ -93,8 +93,8 @@
             </div>
 
             <p class="dpg-form__fine">
-              {%- if policies.privacy_policy != blank -%}
-                {{ 'contact.form.privacy_html' | t: link: policies.privacy_policy.url }}
+              {%- if shop.privacy_policy != blank -%}
+                {{ 'contact.form.privacy_html' | t: link: shop.privacy_policy.url }}
               {%- else -%}
                 {{ 'contact.form.privacy_plain' | t }}
               {%- endif -%}
