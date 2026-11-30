@@ -141,7 +141,7 @@
 
     /* Reduced motion: no scrub, no scramble, no entrance — static poster / fallback */
     initStatic() {
-      if (this.video) { this.video.pause && this.video.pause(); this.video.remove(); this.video = null; }
+      if (this.video) { this.video.remove(); this.video = null; } // never attached: no download
       this.film.classList.add('is-started');
       this.lines.forEach((l) => l.showFinal());
       this.root.classList.add('is-entered');
@@ -156,8 +156,14 @@
     }
 
     initLive() {
-      const v = this.video;
+      let v = this.video;
+      // The film is attached here, not in the HTML: never for data-saver visitors (they keep the still).
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (v && ((conn && conn.saveData) || !v.dataset.src)) { v.remove(); this.video = null; v = null; }
       if (v) {
+        v.preload = 'auto';
+        v.src = v.dataset.src;
+        v.hidden = false;
         this.on(v, 'seeked', () => {
           this.isSeeking = false;
           if (this.nextSeekTime !== null) { const t = this.nextSeekTime; this.nextSeekTime = null; this.applySeek(t); }
@@ -229,6 +235,13 @@
     }
 
     frame() {
+      // Nothing to do while the page is still and the film has caught up with the scroll position.
+      const y = window.scrollY, vh = window.innerHeight;
+      const v0 = this.video;
+      const settled = !v0 || this.aborted || !isFinite(v0.duration) || !v0.duration ||
+        Math.abs(this.getScrubProgress() * v0.duration - this.smoothed) < 0.004;
+      if (y === this.lastY && vh === this.lastVh && settled && !this.isSeeking && this.nextSeekTime === null && this.framed) return;
+      this.lastY = y; this.lastVh = vh; this.framed = true;
       const r = this.root.getBoundingClientRect();
       const hp = clamp01(-r.top / (r.height || 1));
       this.progress = hp;

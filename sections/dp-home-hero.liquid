@@ -30,6 +30,10 @@
     assign poster_img = s.video.preview_image
   endif
   assign uid = section.id
+  comment
+    Without a link the label scrolls to the collections section on this same page, in whichever language.
+  endcomment
+  assign cta_href = s.cta_url | default: '#dp-collections'
 -%}
 
 <div
@@ -84,19 +88,24 @@
       </div>
     {%- endif -%}
 
+    {%- comment -%}
+      The film address is printed as data-src: dp-home.js attaches it only when motion is allowed and
+      data-saver is off, so visitors who will never see it scrubbed (reduced motion, Save-Data,
+      no JavaScript) do not download it. They get the still above.
+    {%- endcomment -%}
     {%- if video_src != blank -%}
       <video
         class="dp-hero__video"
         data-dp-video
-        src="{{ video_src }}"
+        data-src="{{ video_src }}"
         {% if poster_img != blank %}poster="{{ poster_img | image_url: width: 1600 }}"{% endif %}
-        loop
         muted
         playsinline
-        preload="auto"
+        preload="none"
         disablepictureinpicture
         tabindex="-1"
         aria-hidden="true"
+        hidden
       ></video>
     {%- endif -%}
   </div>
@@ -118,8 +127,8 @@
         <div class="dp-hero__desc" data-dp-hero-desc>
           <div class="dp-hero__desc-in">
             {%- if s.description != blank -%}<p style="margin:0">{{ s.description | escape }}</p>{%- endif -%}
-            {%- if s.cta_label != blank and s.cta_url != blank -%}
-              <a class="dp-hero__cta" href="{{ s.cta_url }}">{{ s.cta_label }}</a>
+            {%- if s.cta_label != blank -%}
+              <a class="dp-hero__cta" href="{{ cta_href }}">{{ s.cta_label }}</a>
             {%- endif -%}
             {%- if s.ai_disclosure != blank -%}<p class="dp-hero__ai">{{ s.ai_disclosure | escape }}</p>{%- endif -%}
           </div>
@@ -172,7 +181,7 @@
       "label": "Poster / still image",
       "info": "Shown before the first frame, with reduced-motion, and as the film when no video is set. If nothing is set the page shows a generated python-scale texture."
     },
-    { "type": "text", "id": "ai_disclosure", "label": "AI disclosure caption (optional)", "info": "Show a small caption if the film or poster is AI-generated, e.g. 'Imagine generata cu AI'." },
+    { "type": "text", "id": "ai_disclosure", "label": "AI disclosure caption (optional)", "info": "Show a small caption if the film or poster is AI-generated, e.g. 'Film generat cu AI'." },
     { "type": "header", "content": "Headings (brand tagline stays in English)" },
     { "type": "text", "id": "left_1", "label": "Left, line 1", "default": "Rare" },
     { "type": "text", "id": "left_2", "label": "Left, line 2", "default": "by nature." },
@@ -186,7 +195,7 @@
       "default": "Haine, genți și accesorii de lux, create la comandă sau în serii foarte mici, cu o linie dedicată din piele exotică. Puține piese, făcute să dureze — iar fiecare produs își spune deschis din ce material este."
     },
     { "type": "text", "id": "cta_label", "label": "Link label (optional)", "default": "Descoperă colecțiile" },
-    { "type": "url", "id": "cta_url", "label": "Link URL" },
+    { "type": "url", "id": "cta_url", "label": "Link URL", "info": "Leave empty to scroll to the collections section on the home page." },
     { "type": "header", "content": "Decoration" },
     { "type": "checkbox", "id": "show_dots", "label": "Ambient dot grid", "default": true }
   ],
