@@ -1,8 +1,8 @@
 /*
- * Don Piton — Runway "Încearcă look-ul." (agent C)
+ * Don Piton — Runway "Încearcă look-ul."
  * Ported from the owner's "Try the Look. — Runway" export. Numbers follow the reference.
  * Font substitution: the reference uses Helvetica for everything; here text = "DP Text" (Inter),
- * headings = "DP Display" (Inter Display), declared once by agent A in dp-base.css.
+ * headings = "DP Display" (Inter Display), declared once in dp-base.css.
  * Picker / sheet rules are not scoped to runway-section because the phone sheet lives in <body>.
  */
 

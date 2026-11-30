@@ -1,4 +1,4 @@
-/* dp-pages.js | Don Piton content pages (agent F)
+/* dp-pages.js | Don Piton content pages
    - scroll reveal, scramble-in headings (DonPiton.scramble when present), giant-word drift
    - <dp-tabs> (guide), <dp-faq> (search + deep links), <dp-withdrawal> (3-step EU withdrawal function)
    Vanilla ES2020, no dependencies. Everything degrades to plain, readable HTML without JS.

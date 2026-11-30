@@ -3,7 +3,7 @@
   Top: 100svh stage, one scene per product, background = mouse-scrubbed 360 turntable (Azaka pattern).
   Below: "Toate piesele" dark museum grid (crawlable, paginated) so the legal footer stays reachable.
   Font note: Azaka names Inter Tight for the display words; the store uses ONE display family, "DP Display" (Inter Display).
-  Needs from agent A: snippets `dp-price` (product, variant) and `dp-product-card` (product).
+  Uses the shared snippets `dp-price` (product, variant) and `dp-product-card` (product).
 {%- endcomment -%}
 {{ 'dp-vault.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'dp-vault.js' | asset_url }}" defer></script>
@@ -24,7 +24,7 @@
 
 {%- paginate collection.products by per_page -%}
   {%- liquid
-    assign total_scenes = paginate.current_size
+    assign total_scenes = collection.products.size
     if total_scenes > scene_cap
       assign total_scenes = scene_cap
     endif
@@ -104,9 +104,9 @@
           {%- liquid
             assign blurb = product.metafields.dp.vault_blurb.value
             if blurb == blank
-              assign blurb = product.description | strip_html | strip_newlines | truncate: 140
+              assign blurb = product.description | replace: '</p>', ' </p>' | replace: '<br>', ' ' | strip_html | strip_newlines | truncate: 140
             else
-              assign blurb = blurb | strip_html | strip_newlines | truncate: 160
+              assign blurb = blurb | newline_to_br | replace: '<br />', ' ' | strip_html | strip_newlines | truncate: 160
             endif
 
             comment

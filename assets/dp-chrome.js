@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Don Piton — dp-chrome.js (agent A)
+   Don Piton — dp-chrome.js
    <dp-header>      header height var, scroll state, home entrance, fullscreen
                     menu (focus trap, Esc, scroll lock, staggered scramble-in),
                     search overlay with predictive search (/search/suggest.json)

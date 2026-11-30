@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Don Piton — dp-chrome.css (agent A)
+   Don Piton — dp-chrome.css
    Header (1Brain dark + Runway light), fullscreen menu, search overlay,
    logo, price, product card, cart drawer, cart page, footer, announcement,
    password page. Uses tokens + utilities from dp-base.css.
@@ -704,7 +704,7 @@ dp-cart-drawer { display: block; }
 .dp-drawer .dp-btn { --dp-btn-bg: #fff; --dp-btn-fg: #000; --dp-btn-bg-hover: #e2e2e6; --dp-focus: #fff; }
 
 /* ---------- Cart page ---------- */
-.dp-cart-page { padding: calc(var(--dp-header-h) + 32px) 0 96px; }
+.dp-cart-page { display: block; padding: calc(var(--dp-header-h, 80px) + 32px) 0 96px; }
 body[data-dp-scheme="light"] .dp-cart-page { padding-top: 48px; }
 .dp-cart-page__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 28px; border-bottom: 1px solid var(--dp-line); }
 .dp-cart-page__title { font-size: clamp(44px, 7vw, 96px); letter-spacing: -.035em; }
@@ -737,7 +737,7 @@ body[data-dp-scheme="light"] .dp-cart-page__aside::before, body[data-dp-scheme="
 .dp-footer__lead { font-family: var(--dp-font-display); font-size: clamp(26px, 3vw, 40px); font-weight: 300; line-height: 1.1; letter-spacing: -.025em; max-width: 18ch; }
 .dp-footer__text { font-size: 14px; color: rgba(255, 255, 255, .72); max-width: 44ch; }
 
-.dp-newsletter { display: grid; gap: 14px; max-width: 520px; }
+.dp-newsletter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 520px; }
 .dp-newsletter__row { display: flex; gap: 8px; padding: 6px; border: 1px solid rgba(255, 255, 255, .2); border-radius: var(--dp-radius-pill); background: rgba(255, 255, 255, .04); transition: border-color var(--dp-dur-quick) var(--dp-ease); }
 .dp-newsletter__row:focus-within { border-color: rgba(255, 255, 255, .7); }
 .dp-newsletter__input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: #fff; font-size: 16px; }
@@ -817,11 +817,11 @@ body[data-dp-scheme="light"] .dp-announcement { background: #151413; }
 .dp-announcement__placeholder { opacity: .6; }
 
 /* ---------- Password page ---------- */
-.dp-password { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; background: #050505; color: #fff; overflow: hidden; }
+.dp-password { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; background: #050505; color: #fff; overflow: hidden; }
 .dp-password .dp-dotgrid { position: fixed; }
 .dp-password__top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; min-height: 80px; padding: 0 16px; }
 @media (min-width: 640px) { .dp-password__top { padding: 0 32px; } }
-.dp-password__main { position: relative; z-index: 2; display: grid; align-content: center; justify-items: center; gap: 28px; padding: 48px 16px 64px; text-align: center; }
+.dp-password__main { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 28px; padding: 48px 16px 64px; text-align: center; }
 .dp-password__mark { color: #fff; }
 .dp-password__mark .dp-logo__mark { width: 64px !important; height: 64px !important; }
 .dp-password__mark .dp-logo--copper .dp-logo__mark { color: var(--dp-copper); }

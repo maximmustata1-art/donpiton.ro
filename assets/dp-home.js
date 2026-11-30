@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Don Piton — Home (agent B). Vanilla ES2020, no dependencies.
+   Don Piton — Home. Vanilla ES2020, no dependencies.
    Port of the 1Brain mechanics: LiquidVideoCanvas (scroll-scrubbed film),
    ProgressiveBlur, ScrambleIn, ScrambleText (hover decode), desktop-only Lenis.
    ONE init guard, ONE requestAnimationFrame loop (Lenis raf + scrub + hero fx).
@@ -191,7 +191,7 @@
       this.isEntered = true;
       this.root.classList.add('is-entered');                       // header/hero content fade (CSS)
       document.documentElement.setAttribute('data-dp-home-entered', '');
-      window.dispatchEvent(new CustomEvent('dp:home:entered'));    // for agent A's header, if wanted
+      window.dispatchEvent(new CustomEvent('dp:home:entered'));    // for the header, if wanted
       this.lines.forEach((l) => l.trigger());                      // delays 0 / .15 / .3 / .45
     }
 
@@ -200,7 +200,7 @@
       const v = this.video;
       if (!v || this.aborted) return;
       if (this.isSeeking || v.seeking) { this.nextSeekTime = time; return; }
-      if (Math.abs(v.currentTime - time) < 0.0005) return; // skip no-op seeks (micro-optimisation, see _notes/B.md)
+      if (Math.abs(v.currentTime - time) < 0.0005) return; // skip no-op seeks (micro-optimisation)
       try {
         v.currentTime = time;
         this.isSeeking = true;
@@ -315,7 +315,7 @@
         touchMultiplier: 1.5
       });
       window.__dpLenis = lenis;
-      // let agent A's overlays freeze the page: DonPiton.lockScroll(bool) also stops/starts Lenis
+      // let the header overlays freeze the page: DonPiton.lockScroll(bool) also stops/starts Lenis
       const DP = window.DonPiton;
       if (DP && typeof DP.lockScroll === 'function' && !DP.__lenisPatched) {
         const orig = DP.lockScroll.bind(DP);

@@ -10,7 +10,7 @@
   endif
   assign first_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
 -%}
-<div class="dp-gal" data-dp-gallery role="region" aria-roledescription="carousel" aria-label="{{ 'products.gallery_label' | t }}">
+<div class="dp-gal{% if total <= 1 %} dp-gal--single{% endif %}" data-dp-gallery role="region" aria-roledescription="carousel" aria-label="{{ 'products.gallery_label' | t }}">
   <div class="dp-gal__rail" data-dp-gallery-rail>
     <ul class="dp-gal__track" data-dp-gallery-track tabindex="0">
       {%- if scrub_url != blank -%}

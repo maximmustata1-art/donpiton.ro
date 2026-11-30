@@ -417,15 +417,18 @@
     initTouch() {
       const st = this.stage;
       let g = null;
+      /* touch-action: pan-y on the stage - a vertical swipe scrolls the page (the browser then
+         sends pointercancel), a horizontal drag turns the piece. Scenes change with the
+         Anterior / Urmator buttons, so the grid and footer stay reachable by a normal scroll. */
       this.on(st, 'pointerdown', (e) => {
         if (e.pointerType !== 'touch') return;
-        g = { id: e.pointerId, x: e.clientX, y: e.clientY, pose: this.target, axis: null, dy: 0 };
+        if (e.target.closest && e.target.closest('a, button')) return;
+        g = { id: e.pointerId, x: e.clientX, y: e.clientY, pose: this.target, axis: null };
       });
       this.on(st, 'pointermove', (e) => {
         if (!g || e.pointerId !== g.id) return;
         const dx = e.clientX - g.x;
         const dy = e.clientY - g.y;
-        g.dy = dy;
         if (!g.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         if (g.axis === 'x') {
           this.target = clamp(-1, 1, g.pose + dx / ((window.innerWidth || 1) * 0.45));
@@ -434,7 +437,6 @@
       });
       const end = (e) => {
         if (!g || e.pointerId !== g.id) return;
-        if (e.type === 'pointerup' && g.axis === 'y' && Math.abs(g.dy) > 48) this.go(this.cur + (g.dy < 0 ? 1 : -1));
         g = null;
       };
       this.on(st, 'pointerup', end);
@@ -641,7 +643,7 @@
       });
     }
 
-    /* -- add to cart (agent A contract: DonPiton.cart.add then .open) -- */
+    /* -- add to cart (shared contract in dp-global.js: DonPiton.cart.add then .open) -- */
     async addToCart(btn) {
       if (btn.disabled) return;
       const dp = window.DonPiton;

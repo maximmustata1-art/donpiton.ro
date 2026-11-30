@@ -1,7 +1,6 @@
 /* ==========================================================================
-   Don Piton — dp-base.css (agent A: foundation)
-   Font faces, design tokens, reset, typography and the shared utilities
-   listed in BUILD-SPEC §2. Other agents USE these classes; they don't redefine them.
+   Don Piton — dp-base.css (foundation)
+   Font faces, design tokens, reset, typography and the shared utilities Other stylesheets USE these classes; they don't redefine them.
 
    Font substitution: the references name Outfit (1Brain), Inter Tight (Azaka)
    and Helvetica (Runway). The whole store uses ONE display family

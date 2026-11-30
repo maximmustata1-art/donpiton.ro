@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Don Piton — dp-global.js (agent A)
-   Implements the shared JS contract (BUILD-SPEC §4):
+   Don Piton — dp-global.js
+   Implements the shared JS contract (see dp-global.js):
    window.DonPiton = { cart:{add,get,change,update,open,close}, formatMoney,
                        toast, scramble, reducedMotion, lockScroll }
    Loaded deferred in <head> before every section script.

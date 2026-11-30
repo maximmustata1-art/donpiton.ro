@@ -38,7 +38,7 @@
   min-height: 540px;
   overflow: hidden;
   background: #050505;
-  touch-action: none; /* horizontal drag scrubs, vertical swipe changes scene (see dp-vault.js) */
+  touch-action: pan-y; /* the page scrolls vertically as usual; a horizontal drag turns the piece (see dp-vault.js) */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -264,6 +264,50 @@
   animation: dpv-reveal .01s linear 3s forwards;
 }
 @keyframes dpv-reveal { to { opacity: 1; } }
+
+/* ---- Phone layout: the piece owns the top of the stage, the copy sits below it ---- */
+@media (max-width: 749px) {
+  .dpv-stage { min-height: 600px; }
+  .dpv-films {
+    inset: 0 0 auto;
+    height: 60%;
+    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  }
+  .dpv-vignette {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .4) 0, transparent 16%);
+  }
+  /* words frame the piece: one under the header, one closing the film area */
+  .dpv-word--l { top: 5.25rem; left: 1.25rem; }
+  .dpv-word--r { top: auto; bottom: 41%; right: 1.25rem; }
+  .dpv-headline { font-size: clamp(44px, 15vw, 76px); }
+
+  .dpv-intro {
+    top: auto; bottom: 7rem;
+    left: 1.25rem; right: 1.25rem;
+    max-width: none;
+  }
+  .dpv-blurb {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 34ch;
+  }
+  .dpv-price { margin-top: 10px; }
+  .dpv-actions { margin-top: 14px; }
+
+  .dpv-hint {
+    bottom: 4.25rem;
+    flex-direction: row; flex-wrap: wrap; justify-content: space-between;
+    gap: 0 16px;
+    padding: 0 1.25rem;
+  }
+  .dpv-draghint, .dpv-scrollhint { font-size: 10px; letter-spacing: .16em; }
+  .dpv-draghint { padding: 6px 0; }
+  .dpv-bar { padding: .75rem 1.25rem; }
+  .dpv-scenelist:focus-within { left: 1.25rem; bottom: 7rem; }
+}
 
 /* ---- Grid: "Toate piesele" -------------------------------------------- */
 .dpv-grid {

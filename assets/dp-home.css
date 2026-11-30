@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Don Piton — Home / landing (agent B)
+   Don Piton — Home / landing
    Mechanics inspired by the 1Brain reference: fixed scroll-scrubbed film (z 1),
-   content (z 10), bottom progressive blur (z 30), header (z 50, agent A).
+   content (z 10), bottom progressive blur (z 30), header (z 50).
    Fonts: the reference names Outfit; the whole store uses DP Display + DP Text
    (Inter Display / Inter) via --dp-font-display / --dp-font-text.
    Shared classes (.dp-glass .dp-btn .dp-sr .dp-dotgrid) come from dp-base.css;

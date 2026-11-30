@@ -1,11 +1,11 @@
 /* ==========================================================================
-   dp-pages.css | Don Piton content pages (agent F)
+   dp-pages.css | Don Piton content pages
    about (story) · contact · faq · guide · withdrawal · generic page · journal
    · article · Shopify policy pages (.shopify-policy__container)
    Prefix .dpg-  (page-level).  Monochrome only.  Uses tokens from dp-base.css
    with local fallbacks so the file also works standalone.
    Font note: Outfit (1Brain), Inter Tight (Azaka) and Helvetica (Runway) are
-   all replaced by DP Display + DP Text, per BUILD-SPEC §2.
+   all replaced by DP Display + DP Text.
    ========================================================================== */
 
 .dpg, .dpg *, .dpg *::before, .dpg *::after,

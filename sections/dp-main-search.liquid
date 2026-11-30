@@ -5,7 +5,7 @@
   assign runway_url = section.settings.runway_url | default: routes.collections_url
   assign vault_url = section.settings.vault_url | default: routes.collections_url
 -%}
-<section class="dp-col dp-search dp-col--cols-{{ section.settings.columns_desktop | default: 3 }}" id="dp-search-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}">
+<section class="dp-col dp-searchpage dp-col--cols-{{ section.settings.columns_desktop | default: 3 }}" id="dp-search-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}">
   <header class="dp-col__head dp-container">
     <p class="dp-label dp-col__eyebrow">{{ 'search.eyebrow' | t }}</p>
     <h1 class="dp-sr">{{ 'search.title' | t }}</h1>

@@ -1,10 +1,10 @@
 /*
- * Don Piton — Runway "Încearcă look-ul." (agent C)
+ * Don Piton — Runway "Încearcă look-ul."
  * <runway-section> custom element: 3D ring (desktop) / classic diagonal line (phones), springs,
  * depth blur, light sweep, tick progress + autoplay, drag/swipe/trackpad/keyboard, Drag/View cursor,
  * View-look popup (FLIP + numbered pins), In-this-look panel with size pickers, phone size sheet,
  * hot-linking, feet detection, intro reveal, reduced motion.
- * Ported from the owner's "Try the Look. — Runway" export. Cart goes through DonPiton.cart (BUILD-SPEC §4).
+ * Ported from the owner's "Try the Look. — Runway" export. Cart goes through DonPiton.cart (see dp-global.js).
  */
 (() => {
   'use strict';

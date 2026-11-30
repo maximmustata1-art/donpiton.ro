@@ -58,6 +58,7 @@
 .dp-gal__badge { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0; text-align: center; background: rgba(0,0,0,.7); font-size: 9px; }
 @media (min-width: 1100px) {
   .dp-gal { grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .dp-gal--single { grid-template-columns: minmax(0, 1fr); }
   .dp-gal__thumbs { order: -1; flex-direction: column; max-height: min(84vh, 880px); overflow-y: auto; }
   .dp-gal__thumb { width: 76px; height: 96px; }
 }
@@ -117,15 +118,15 @@
 .dp-pillopt.is-missing .dp-pillopt__label { opacity: .4; }
 
 /* quantity */
-.dp-qty { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.dp-qty__label { color: var(--p-mute); }
-.dp-qty__ctrl { display: inline-flex; align-items: center; border: 1px solid var(--p-line-strong); border-radius: 30px; }
-.dp-qty__btn { appearance: none; width: 48px; height: 48px; border: 0; background: none; color: #fff; font-size: 20px; cursor: pointer; border-radius: 50%; }
-.dp-qty__btn:hover { background: rgba(255,255,255,.1); }
-.dp-qty__btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.dp-qty__input { width: 44px; height: 48px; text-align: center; border: 0; background: none; color: #fff; font: 500 15px var(--dp-font-text, sans-serif); -moz-appearance: textfield; }
-.dp-qty__input::-webkit-outer-spin-button, .dp-qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.dp-qty__input:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dp-pdp .dp-qty { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: auto; border: 0; border-radius: 0; }
+.dp-pdp .dp-qty__label { color: var(--p-mute); }
+.dp-pdp .dp-qty__ctrl { display: inline-flex; align-items: center; border: 1px solid var(--p-line-strong); border-radius: 30px; }
+.dp-pdp .dp-qty__btn { appearance: none; width: 48px; height: 48px; border: 0; background: none; color: #fff; font-size: 20px; cursor: pointer; border-radius: 50%; }
+.dp-pdp .dp-qty__btn:hover { background: rgba(255,255,255,.1); }
+.dp-pdp .dp-qty__btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dp-pdp .dp-qty__input { width: 44px; height: 48px; text-align: center; border: 0; background: none; color: #fff; font: 500 15px var(--dp-font-text, sans-serif); -moz-appearance: textfield; }
+.dp-pdp .dp-qty__input::-webkit-outer-spin-button, .dp-pdp .dp-qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dp-pdp .dp-qty__input:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 /* confirm / add to cart (Runway confirm button, monochrome) */
 .dp-pform__buy { display: grid; gap: 12px; }

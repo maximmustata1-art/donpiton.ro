@@ -45,7 +45,7 @@
     {%- if has_sort -%}
       <label class="dp-tools__sort">
         <span class="dp-label">{{ 'collections.sort_by' | t }}</span>
-        <span class="dp-select">
+        <span class="dp-sortselect">
           <select name="sort_by" form="{{ form_id }}" data-dp-sort aria-label="{{ 'collections.sort_by' | t }}">
             {%- for option in sort_options -%}
               <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name }}</option>
