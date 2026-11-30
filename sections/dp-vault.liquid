@@ -1,0 +1,360 @@
+{%- comment -%}
+  The Vault: bags & accessories catalogue (collection template `collection.vault`).
+  Top: 100svh stage, one scene per product, background = mouse-scrubbed 360 turntable (Azaka pattern).
+  Below: "Toate piesele" dark museum grid (crawlable, paginated) so the legal footer stays reachable.
+  Font note: Azaka names Inter Tight for the display words; the store uses ONE display family, "DP Display" (Inter Display).
+  Needs from agent A: snippets `dp-price` (product, variant) and `dp-product-card` (product).
+{%- endcomment -%}
+{{ 'dp-vault.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-vault.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign per_page = section.settings.per_page | default: 48
+  assign scene_cap = section.settings.max_scenes | default: 12
+  assign grid_heading = section.settings.grid_heading | default: 'vault.all_pieces' | t
+  assign cta_label = section.settings.cta_label | default: 'vault.view' | t
+  assign cart_label = 'vault.add' | t
+-%}
+
+{%- paginate collection.products by per_page -%}
+  {%- liquid
+    assign total_scenes = paginate.current_size
+    if total_scenes > scene_cap
+      assign total_scenes = scene_cap
+    endif
+    assign total_pad = total_scenes
+    if total_scenes < 10
+      assign total_pad = total_scenes | prepend: '0'
+    endif
+  -%}
+
+  <dp-vault
+    class="dpv"
+    data-section-id="{{ section.id }}"
+    data-cursor="{{ section.settings.enable_cursor }}"
+    data-grid-select="{{ section.settings.grid_selects_scene }}"
+    data-open-cart="{{ section.settings.open_cart_after_add }}"
+    data-s-announce="{{ 'vault.announce' | t: n: '{n}', total: '{total}', title: '{title}' | escape }}"
+    data-s-adding="{{ 'vault.adding' | t | escape }}"
+    data-s-added="{{ 'vault.added' | t | escape }}"
+    data-s-error="{{ 'vault.add_error' | t | escape }}"
+    data-s-add="{{ cart_label | escape }}"
+    style="--dpv-fit: {{ section.settings.image_fit }}; --dpv-cols: {{ section.settings.grid_columns }};"
+  >
+    {%- if total_scenes > 0 -%}
+      <section class="dpv-stage" data-stage aria-label="{{ 'vault.stage_label' | t }}">
+        <h1 class="dpv-sr">{{ collection.title | escape }}</h1>
+
+        {%- comment -%} Two film layers cross-fade between scenes. Layer 1 carries the first product's poster (LCP). {%- endcomment -%}
+        <div class="dpv-films" aria-hidden="true">
+          {%- assign first_product = collection.products.first -%}
+          <div class="dpv-film is-current" data-film>
+            <video class="dpv-film__video" muted playsinline preload="auto" tabindex="-1" disablepictureinpicture></video>
+            <div class="dpv-film__seq" data-seq></div>
+            {%- if first_product.featured_image -%}
+              {{ first_product.featured_image | image_url: width: 1600 | image_tag: class: 'dpv-film__poster', alt: '', widths: '640, 960, 1280, 1600', sizes: '100vw', loading: 'eager', fetchpriority: 'high' }}
+            {%- else -%}
+              <img class="dpv-film__poster" alt="" width="1" height="1">
+            {%- endif -%}
+          </div>
+          <div class="dpv-film" data-film>
+            <video class="dpv-film__video" muted playsinline preload="auto" tabindex="-1" disablepictureinpicture></video>
+            <div class="dpv-film__seq" data-seq></div>
+            <img class="dpv-film__poster" alt="" width="1" height="1">
+          </div>
+        </div>
+        <div class="dpv-vignette"></div>
+
+        {%- comment -%} Two giant words, one pair per scene; only the active pair is visible. {%- endcomment -%}
+        <div class="dpv-words" data-parallax>
+          {%- for product in collection.products limit: scene_cap -%}
+            {%- liquid
+              assign title_words = product.title | split: ' '
+              assign word_left = product.metafields.dp.vault_word_left.value
+              if word_left == blank
+                assign word_left = title_words.first
+              endif
+              assign word_right = product.metafields.dp.vault_word_right.value
+              if word_right == blank
+                if title_words.size > 1
+                  assign word_right = title_words.last
+                elsif product.type != blank
+                  assign word_right = product.type
+                else
+                  assign coll_words = collection.title | split: ' '
+                  assign word_right = coll_words.first
+                endif
+              endif
+            -%}
+            <div class="dpv-wordpair{% if forloop.first %} is-active{% endif %}" data-words data-index="{{ forloop.index0 }}"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+              <h2 class="dpv-word dpv-word--l"><span class="dpv-headline" data-headline>{{ word_left | escape }}</span></h2>
+              <h2 class="dpv-word dpv-word--r"><span class="dpv-headline" data-headline>{{ word_right | escape }}</span></h2>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- comment -%} Intro block per scene (also carries the scene data read by dp-vault.js). {%- endcomment -%}
+        {%- for product in collection.products limit: scene_cap -%}
+          {%- liquid
+            assign blurb = product.metafields.dp.vault_blurb.value
+            if blurb == blank
+              assign blurb = product.description | strip_html | strip_newlines | truncate: 140
+            else
+              assign blurb = blurb | strip_html | strip_newlines | truncate: 160
+            endif
+
+            comment
+              Video source order: dp.scrub_video_url -> dp.scrub_video (largest mp4 <= 1280px) -> none (JS falls back to the product images).
+            endcomment
+            assign video_src = product.metafields.dp.scrub_video_url.value
+            if video_src == blank
+              assign video_file = product.metafields.dp.scrub_video.value
+              assign video_src = ''
+              if video_file != blank
+                assign best_w = 0
+                for src in video_file.sources
+                  if src.mime_type == 'video/mp4' and src.width <= 1280 and src.width > best_w
+                    assign video_src = src.url
+                    assign best_w = src.width
+                  endif
+                endfor
+                if video_src == ''
+                  for src in video_file.sources
+                    if src.mime_type == 'video/mp4'
+                      assign video_src = src.url
+                      break
+                    endif
+                  endfor
+                endif
+              endif
+            endif
+
+            assign anchors = product.metafields.dp.scrub_anchors.value
+            assign available_variants = product.variants | where: 'available'
+          -%}
+          {%- capture image_list -%}
+            {%- for image in product.images limit: 8 -%}{{ image | image_url: width: 1400 }}|{%- endfor -%}
+          {%- endcapture -%}
+          <div
+            class="dpv-intro{% if forloop.first %} is-active{% endif %}"
+            data-scene
+            data-index="{{ forloop.index0 }}"
+            data-handle="{{ product.handle }}"
+            data-title="{{ product.title | escape }}"
+            data-url="{{ product.url }}"
+            data-poster="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1600 }}{% endif %}"
+            data-images="{{ image_list | strip | escape }}"
+            data-video="{{ video_src | escape }}"
+            data-anchors="{% if anchors != blank %}{{ anchors | json | escape }}{% endif %}"
+            {% unless forloop.first %}inert{% endunless %}
+          >
+            {%- if blurb != blank -%}
+              <p class="dpv-blurb" data-fade>{{ blurb | escape }}</p>
+            {%- endif -%}
+            <div class="dpv-price" data-fade>
+              {% render 'dp-price', product: product, variant: product.selected_or_first_available_variant %}
+            </div>
+            <div class="dpv-actions" data-fade>
+              <a class="dpv-view dp-link" href="{{ product.url }}" aria-label="{{ 'vault.view_aria' | t: title: product.title }}">{{ cta_label | escape }}</a>
+              {%- if section.settings.enable_add_to_cart and available_variants.size == 1 -%}
+                <button type="button" class="dpv-add" data-add data-variant-id="{{ available_variants.first.id }}">{{ cart_label | escape }}</button>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+
+        {%- comment -%} Keyboard / screen-reader scene chooser: hidden until it has focus (roving tabindex, arrow keys). {%- endcomment -%}
+        <nav class="dpv-scenelist" aria-label="{{ 'vault.scene_list' | t }}">
+          <ul>
+            {%- for product in collection.products limit: scene_cap -%}
+              <li><button type="button" data-scene-btn data-index="{{ forloop.index0 }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"{% if forloop.first %} aria-current="true"{% endif %}>{{ 'vault.scene_choose' | t: title: product.title }}</button></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+        <p class="dpv-sr" role="status" aria-live="polite" data-live></p>
+
+        <div class="dpv-hint">
+          <p class="dpv-draghint" data-fade>{{ 'vault.drag_hint' | t }}</p>
+          <a class="dpv-scrollhint dp-link" href="#dpv-grid-{{ section.id }}" data-fade data-scroll-grid>{{ 'vault.scroll_hint' | t }}</a>
+        </div>
+
+        <div class="dpv-bar">
+          <nav class="dpv-cats" aria-label="{{ 'vault.categories' | t }}">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'category' and block.settings.label != blank -%}
+                <a class="dp-link" href="{{ block.settings.url | default: '#' }}" data-fade {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          </nav>
+          <span class="dpv-counter" data-fade role="img" aria-label="{{ 'vault.counter_aria' | t: n: 1, total: total_scenes }}" data-counter-aria="{{ 'vault.counter_aria' | t: n: '{n}', total: '{total}' | escape }}"><span data-cur>01</span> / <span data-total>{{ total_pad }}</span></span>
+          <div class="dpv-ctls">
+            <button type="button" class="dpv-ctl" data-prev data-fade aria-label="{{ 'vault.prev_aria' | t }}"><span class="dp-link">{{ 'vault.prev' | t }}</span></button>
+            <button type="button" class="dpv-ctl" data-next data-fade aria-label="{{ 'vault.next_aria' | t }}"><span class="dp-link">{{ 'vault.next' | t }}</span></button>
+          </div>
+        </div>
+      </section>
+    {%- endif -%}
+
+    <section class="dpv-grid" id="dpv-grid-{{ section.id }}" data-grid aria-labelledby="dpv-grid-title-{{ section.id }}">
+      <div class="dpv-wrap">
+        <header class="dpv-grid__head">
+          <h2 class="dpv-grid__title" id="dpv-grid-title-{{ section.id }}">{{ grid_heading | escape }}</h2>
+          <p class="dpv-grid__count">{{ 'vault.pieces_count' | t: count: collection.products_count }}</p>
+        </header>
+
+        {%- if section.settings.grid_text != blank -%}
+          <p class="dpv-grid__text">{{ section.settings.grid_text | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <nav class="dpv-filters" aria-label="{{ 'vault.categories' | t }}">
+            <a href="{{ collection.url }}">{{ 'vault.all_link' | t }}</a>
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'category' and block.settings.label != blank -%}
+                <a href="{{ block.settings.url | default: '#' }}">{{ block.settings.label | escape }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+
+        {%- if collection.products.size > 0 -%}
+          <ul class="dpv-grid__list" role="list">
+            {%- for product in collection.products -%}
+              <li class="dpv-cell" data-handle="{{ product.handle }}">
+                {% render 'dp-product-card', product: product, section_id: section.id, index: forloop.index %}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <p class="dpv-empty">{{ 'vault.empty' | t }}</p>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="dpv-pager" aria-label="{{ 'vault.pagination.label' | t }}">
+            {%- if paginate.previous -%}
+              <a class="dpv-pager__side" href="{{ paginate.previous.url }}" rel="prev">{{ 'vault.pagination.previous' | t }}</a>
+            {%- endif -%}
+            <ul class="dpv-pager__pages">
+              {%- for part in paginate.parts -%}
+                <li>
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" aria-label="{{ 'vault.pagination.page' | t: n: part.title }}">{{ part.title }}</a>
+                  {%- elsif part.title == paginate.current_page -%}
+                    <span aria-current="page" aria-label="{{ 'vault.pagination.page' | t: n: part.title }}">{{ part.title }}</span>
+                  {%- else -%}
+                    <span>{{ part.title }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+            {%- if paginate.next -%}
+              <a class="dpv-pager__side" href="{{ paginate.next.url }}" rel="next">{{ 'vault.pagination.next' | t }}</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      </div>
+    </section>
+  </dp-vault>
+{%- endpaginate -%}
+
+<noscript>
+  <style>.dpv [data-fade], .dpv [data-headline] { opacity: 1 !important; animation: none !important; }</style>
+</noscript>
+
+{% schema %}
+{
+  "name": "The Vault (catalogue)",
+  "tag": "section",
+  "class": "dp-vault-section",
+  "enabled_on": { "templates": ["collection"] },
+  "max_blocks": 6,
+  "settings": [
+    { "type": "header", "content": "Stage" },
+    {
+      "type": "range",
+      "id": "max_scenes",
+      "label": "Maximum scenes in the stage",
+      "info": "Each product on the page becomes one scene (first N products). All products still appear in the grid below.",
+      "min": 3,
+      "max": 48,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Fit of video and photos",
+      "options": [
+        { "value": "cover", "label": "Fill the screen (crops)" },
+        { "value": "contain", "label": "Show the whole piece" }
+      ],
+      "default": "cover"
+    },
+    { "type": "checkbox", "id": "enable_cursor", "label": "Custom dot and ring cursor (mouse devices only)", "default": true },
+    { "type": "checkbox", "id": "enable_add_to_cart", "label": "Show \"Add to cart\" when a product has exactly one available variant", "default": true },
+    { "type": "checkbox", "id": "open_cart_after_add", "label": "Open the cart drawer after adding", "default": true },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Product link label",
+      "info": "Leave empty to use the translated default (\"Vezi piesa\")."
+    },
+    { "type": "header", "content": "Grid below the stage" },
+    {
+      "type": "text",
+      "id": "grid_heading",
+      "label": "Grid heading",
+      "info": "Leave empty to use the translated default (\"Toate piesele\")."
+    },
+    { "type": "textarea", "id": "grid_text", "label": "Grid intro text (optional)" },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 50,
+      "step": 1,
+      "default": 48
+    },
+    {
+      "type": "select",
+      "id": "grid_columns",
+      "label": "Columns on large screens",
+      "options": [
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "checkbox",
+      "id": "grid_selects_scene",
+      "label": "Clicking a product in the grid shows it in the stage",
+      "info": "Ctrl/Cmd-click and middle-click still open the product page. Turn off to always navigate.",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category link",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Genți" },
+        { "type": "url", "id": "url", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "The Vault (catalogue)",
+      "blocks": [
+        { "type": "category", "settings": { "label": "Genți" } },
+        { "type": "category", "settings": { "label": "Portofele" } },
+        { "type": "category", "settings": { "label": "Curele" } },
+        { "type": "category", "settings": { "label": "Accesorii" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,313 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-page-faq",
+      "settings": {
+        "eyebrow": "întrebări frecvente",
+        "heading": "răspunsuri",
+        "intro": "<p>Tot ce ne întrebi cel mai des. Dacă nu găsești răspunsul, scrie-ne.</p>",
+        "show_nav": true,
+        "show_search": true,
+        "cta_title": "Vrei să te retragi dintr-un contract?",
+        "cta_text": "<p>Ai 14 zile calendaristice de la primirea produselor. Poți folosi formularul online.</p>",
+        "cta_button": "Retragere din contract"
+      },
+      "blocks": {
+        "b1": {
+          "type": "group",
+          "settings": {
+            "title": "Comenzi"
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "question": "Cum plasez o comandă?",
+            "answer": "<p>Alegi produsul, îl adaugi în coș și finalizezi comanda. Prețurile afișate includ TVA. După plasare primești confirmarea pe email.</p>"
+          }
+        },
+        "b3": {
+          "type": "item",
+          "settings": {
+            "question": "Pot modifica sau anula o comandă?",
+            "answer": "<p>Scrie-ne cât mai repede, cu numărul comenzii, prin pagina de contact. Dacă produsul nu a fost expediat, încercăm să facem modificarea. Termen limită: [de completat].</p>"
+          }
+        },
+        "b4": {
+          "type": "item",
+          "settings": {
+            "question": "Stocul afișat este real?",
+            "answer": "<p>Da. Multe piese sunt unicate sau în serii foarte mici, iar stocul afișat este cel real.</p>"
+          }
+        },
+        "b5": {
+          "type": "group",
+          "settings": {
+            "title": "Livrare"
+          }
+        },
+        "b6": {
+          "type": "item",
+          "settings": {
+            "question": "În ce țări livrați?",
+            "answer": "<p>Începem cu România. Livrarea în Belgia, Olanda și Franța: [de completat].</p>"
+          }
+        },
+        "b7": {
+          "type": "item",
+          "settings": {
+            "question": "Cât durează și cât costă livrarea?",
+            "answer": "<p>Termen de livrare: [de completat]. Cost: [de completat]. Costul exact apare la finalizarea comenzii, înainte de plată.</p>"
+          }
+        },
+        "b8": {
+          "type": "item",
+          "settings": {
+            "question": "Cum urmăresc coletul?",
+            "answer": "<p>După expediere primești un email cu numărul de urmărire. Curier: [de completat].</p>"
+          }
+        },
+        "b9": {
+          "type": "item",
+          "settings": {
+            "question": "Ce fac dacă coletul sosește deteriorat?",
+            "answer": "<p>Verifică coletul la primire, în prezența curierului, și scrie-ne în aceeași zi, cu fotografii ale coletului și ale produsului.</p>"
+          }
+        },
+        "b10": {
+          "type": "group",
+          "settings": {
+            "title": "Plată"
+          }
+        },
+        "b11": {
+          "type": "item",
+          "settings": {
+            "question": "Ce metode de plată acceptați?",
+            "answer": "<p>Card bancar: [de completat: rețelele acceptate]. Ramburs (plata la livrare): [de completat: disponibil sau nu]. Alte metode: [de completat].</p>"
+          }
+        },
+        "b12": {
+          "type": "item",
+          "settings": {
+            "question": "Prețurile includ TVA?",
+            "answer": "<p>Da, prețurile afișate includ TVA.</p>"
+          }
+        },
+        "b13": {
+          "type": "item",
+          "settings": {
+            "question": "Plata cu cardul este sigură?",
+            "answer": "<p>Plata este procesată de procesatorul de plăți al magazinului, iar datele complete ale cardului nu sunt stocate de don piton.</p>"
+          }
+        },
+        "b14": {
+          "type": "item",
+          "settings": {
+            "question": "Cum funcționează plata ramburs?",
+            "answer": "<p>[de completat: condiții, costuri, limite].</p>"
+          }
+        },
+        "b15": {
+          "type": "item",
+          "settings": {
+            "question": "Primesc factură?",
+            "answer": "<p>Da. Factura se trimite pe email. [de completat]</p>"
+          }
+        },
+        "b16": {
+          "type": "group",
+          "settings": {
+            "title": "Retur & dreptul de retragere"
+          }
+        },
+        "b17": {
+          "type": "item",
+          "settings": {
+            "question": "Pot returna un produs?",
+            "answer": "<p>Da. Ai dreptul să te retragi din contract în 14 zile calendaristice de la primirea produselor, fără a invoca un motiv. Poți folosi formularul online de pe pagina „Retragere din contract”.</p>"
+          }
+        },
+        "b18": {
+          "type": "item",
+          "settings": {
+            "question": "Cine suportă costul returnării?",
+            "answer": "<p>[de completat], conform Termenilor și condițiilor.</p>"
+          }
+        },
+        "b19": {
+          "type": "item",
+          "settings": {
+            "question": "Când primesc banii înapoi?",
+            "answer": "<p>Rambursăm sumele fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau a dovezii expedierii. [de completat: verificat de jurist]</p>"
+          }
+        },
+        "b20": {
+          "type": "item",
+          "settings": {
+            "question": "Piesele bespoke se pot returna?",
+            "answer": "<p>Produsele confecționate după specificațiile tale sau personalizate în mod clar pot fi exceptate de la dreptul de retragere, conform legii. Îți spunem acest lucru înainte de confirmarea comenzii. [de completat: verificat de jurist]</p>"
+          }
+        },
+        "b21": {
+          "type": "item",
+          "settings": {
+            "question": "Ce se întâmplă dacă produsul are un defect?",
+            "answer": "<p>Ai drepturi legale privind conformitatea produselor, independente de dreptul de retragere. Scrie-ne cu fotografii și număr de comandă. Condiții și termene: [de completat].</p>"
+          }
+        },
+        "b22": {
+          "type": "group",
+          "settings": {
+            "title": "Materiale & îngrijire"
+          }
+        },
+        "b23": {
+          "type": "item",
+          "settings": {
+            "question": "Ce materiale folosiți?",
+            "answer": "<p>Piton, crocodil, struț și șopârlă, iar la unele piese piele bovină cu model presat. Fiecare produs își declară materialul real în pagina sa.</p>"
+          }
+        },
+        "b24": {
+          "type": "item",
+          "settings": {
+            "question": "Care este diferența dintre pielea exotică și pielea presată?",
+            "answer": "<p>Pielea exotică provine de la reptile sau păsări; pielea presată este piele bovină cu un model imprimat, care imită aspectul. Detalii și cum le deosebești găsești în ghid.</p>"
+          }
+        },
+        "b25": {
+          "type": "item",
+          "settings": {
+            "question": "Cum îngrijesc o piesă?",
+            "answer": "<p>Evită apa, căldura și soarele direct, depozitează piesa într-un săculeț și șterge-o cu o cârpă moale, uscată. Instrucțiuni pe materiale găsești în ghid.</p>"
+          }
+        },
+        "b26": {
+          "type": "item",
+          "settings": {
+            "question": "Variațiile de solzi sunt un defect?",
+            "answer": "<p>Nu. Mărimea solzilor, nuanțele și marcajele naturale diferă de la o piesă la alta și fac fiecare piesă unică.</p>"
+          }
+        },
+        "b27": {
+          "type": "group",
+          "settings": {
+            "title": "Autenticitate & origine"
+          }
+        },
+        "b28": {
+          "type": "item",
+          "settings": {
+            "question": "De unde provin pieile?",
+            "answer": "<p>Din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct.</p>"
+          }
+        },
+        "b29": {
+          "type": "item",
+          "settings": {
+            "question": "Piesele sunt făcute în România?",
+            "answer": "<p>Unele piese sunt realizate de ateliere partenere. Eticheta „Made in Romania” apare doar pe piesele pentru care este adevărată; originea fiecărei piese este indicată în pagina produsului.</p>"
+          }
+        },
+        "b30": {
+          "type": "item",
+          "settings": {
+            "question": "Ce documente de origine există?",
+            "answer": "<p>Pentru pielea exotică, informațiile de origine legală (inclusiv documentele aplicabile) sunt indicate în pagina produsului. Documente disponibile la cerere: [de completat].</p>"
+          }
+        },
+        "b31": {
+          "type": "item",
+          "settings": {
+            "question": "Cum știu ce material primesc?",
+            "answer": "<p>Pagina fiecărui produs spune materialul real. Dacă piesa este din piele bovină presată, scrie asta.</p>"
+          }
+        },
+        "b32": {
+          "type": "item",
+          "settings": {
+            "question": "Ce înseamnă „1 of 1”?",
+            "answer": "<p>O piesă realizată într-un singur exemplar. Folosim eticheta doar atunci când este adevărat.</p>"
+          }
+        },
+        "b33": {
+          "type": "group",
+          "settings": {
+            "title": "Bespoke"
+          }
+        },
+        "b34": {
+          "type": "item",
+          "settings": {
+            "question": "Ce înseamnă bespoke?",
+            "answer": "<p>Piese realizate după dorința ta: material, culoare, dimensiuni, detalii.</p>"
+          }
+        },
+        "b35": {
+          "type": "item",
+          "settings": {
+            "question": "Cum comand o piesă bespoke?",
+            "answer": "<p>Scrie-ne prin formularul de contact, alegând subiectul „Bespoke”. Revenim cu o propunere.</p>"
+          }
+        },
+        "b36": {
+          "type": "item",
+          "settings": {
+            "question": "Cât durează și cât costă?",
+            "answer": "<p>Termen: [de completat]. Preț: stabilit de la caz la caz. Avans: [de completat].</p>"
+          }
+        },
+        "b37": {
+          "type": "item",
+          "settings": {
+            "question": "Pot veni cu propriul design?",
+            "answer": "<p>[de completat]</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "b17",
+        "b18",
+        "b19",
+        "b20",
+        "b21",
+        "b22",
+        "b23",
+        "b24",
+        "b25",
+        "b26",
+        "b27",
+        "b28",
+        "b29",
+        "b30",
+        "b31",
+        "b32",
+        "b33",
+        "b34",
+        "b35",
+        "b36",
+        "b37"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,38 @@
+{{ 'dp-product.css' | asset_url | stylesheet_tag }}
+{{ 'dp-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign limit = section.settings.count | default: 4
+  assign rec_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: limit | append: '&intent=related'
+-%}
+<dp-related class="dp-rel" data-url="{{ rec_url }}" data-section-id="{{ section.id }}">
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div class="dp-rel__inner dp-container">
+      <header class="dp-rel__head">
+        {%- if section.settings.eyebrow != blank -%}<p class="dp-label">{{ section.settings.eyebrow }}</p>{%- else -%}<p class="dp-label">{{ 'products.related_eyebrow' | t }}</p>{%- endif -%}
+        <h2 class="dp-rel__title">{%- if section.settings.title != blank -%}{{ section.settings.title }}{%- else -%}{{ 'products.related_title' | t }}{%- endif -%}</h2>
+      </header>
+      <ul class="dp-grid dp-grid--4" role="list">
+        {%- for p in recommendations.products limit: limit -%}
+          <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 }}">
+            {%- render 'dp-product-card', product: p, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 22vw, 50vw' -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</dp-related>
+<script src="{{ 'dp-product.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "div",
+  "class": "dp-section dp-section--related",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "info": "Empty = translated default." },
+    { "type": "text", "id": "title", "label": "Heading", "info": "Empty = translated default." },
+    { "type": "range", "id": "count", "label": "Number of products", "min": 2, "max": 8, "step": 2, "default": 4 }
+  ],
+  "presets": [ { "name": "Related products" } ]
+}
+{% endschema %}

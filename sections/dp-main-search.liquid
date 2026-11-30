@@ -1,0 +1,101 @@
+{{ 'dp-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign form_id = 'dp-searchfilters-' | append: section.id
+  assign terms = search.terms
+  assign runway_url = section.settings.runway_url | default: routes.collections_url
+  assign vault_url = section.settings.vault_url | default: routes.collections_url
+-%}
+<section class="dp-col dp-search dp-col--cols-{{ section.settings.columns_desktop | default: 3 }}" id="dp-search-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}">
+  <header class="dp-col__head dp-container">
+    <p class="dp-label dp-col__eyebrow">{{ 'search.eyebrow' | t }}</p>
+    <h1 class="dp-sr">{{ 'search.title' | t }}</h1>
+    <form class="dp-bigsearch" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="dp-sr" for="dp-search-q-{{ section.id }}">{{ 'search.label' | t }}</label>
+      <input class="dp-bigsearch__input" id="dp-search-q-{{ section.id }}" type="search" name="q" value="{{ terms | escape }}" placeholder="{{ 'search.placeholder' | t }}" autocomplete="off" autocapitalize="off" spellcheck="false" {% unless search.performed %}autofocus{% endunless %}>
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="dp-bigsearch__go dp-btn" type="submit">{{ 'search.submit' | t }}</button>
+    </form>
+  </header>
+
+  {%- paginate search.results by 24 -%}
+    <div class="dp-col__body dp-container" data-dp-col-body>
+      {%- if search.performed -%}
+        <p class="dp-col__count dp-label dp-search__summary" data-dp-count>
+          {%- if search.results_count == 0 -%}
+            {{ 'search.results_zero' | t: terms: terms }}
+          {%- elsif search.results_count == 1 -%}
+            {{ 'search.results_one' | t: terms: terms }}
+          {%- else -%}
+            {{ 'search.results_for' | t: count: search.results_count, terms: terms }}
+          {%- endif -%}
+        </p>
+
+        {%- if search.results_count > 0 or search.filters.size > 0 -%}
+          {%- render 'dp-product-filters',
+            results: search,
+            sort_options: search.sort_options,
+            sort_by: search.sort_by,
+            default_sort: search.default_sort_by,
+            form_id: form_id,
+            q: terms,
+            show_filters: true,
+            show_sort: true
+          -%}
+        {%- endif -%}
+
+        <div class="dp-col__live" aria-live="polite" role="status"><span class="dp-sr" data-dp-live>{{ search.results_count }}</span></div>
+
+        {%- if search.results.size > 0 -%}
+          <ul class="dp-grid" data-dp-grid role="list">
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
+                  {%- render 'dp-product-card', product: item, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 28vw, (min-width: 750px) 33vw, 50vw' -%}
+                </li>
+              {%- else -%}
+                <li class="dp-grid__item dp-grid__item--text" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
+                  <a class="dp-textresult" href="{{ item.url }}">
+                    <span class="dp-label">{%- if item.object_type == 'article' -%}{{ 'search.type_article' | t }}{%- else -%}{{ 'search.type_page' | t }}{%- endif -%}</span>
+                    <span class="dp-textresult__title">{{ item.title }}</span>
+                    {%- if item.object_type == 'article' and item.excerpt_or_content != blank -%}
+                      <span class="dp-textresult__excerpt">{{ item.excerpt_or_content | strip_html | truncate: 120 }}</span>
+                    {%- endif -%}
+                    <span class="dp-textresult__more">{{ 'search.read_more' | t }}</span>
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+          {%- render 'dp-product-pagination', paginate: paginate -%}
+        {%- else -%}
+          <div class="dp-empty">
+            <p class="dp-empty__mark" aria-hidden="true">∅</p>
+            <h2 class="dp-empty__title">{{ 'search.no_results_title' | t }}</h2>
+            <p class="dp-empty__body">{{ 'search.no_results_body' | t }}</p>
+            <div class="dp-empty__links">
+              <a class="dp-btn" href="{{ runway_url }}">{{ 'search.link_runway' | t }}</a>
+              <a class="dp-btn dp-btn--ghost" href="{{ vault_url }}">{{ 'search.link_vault' | t }}</a>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <p class="dp-empty__body dp-search__prompt">{{ 'search.start_prompt' | t }}</p>
+      {%- endif -%}
+    </div>
+  {%- endpaginate -%}
+</section>
+<script src="{{ 'dp-collection.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Search (main)",
+  "tag": "div",
+  "class": "dp-section dp-section--search",
+  "settings": [
+    { "type": "select", "id": "columns_desktop", "label": "Columns on desktop", "default": "3", "options": [ { "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" } ] },
+    { "type": "header", "content": "No-results links" },
+    { "type": "url", "id": "runway_url", "label": "Runway (clothing) link", "info": "Empty = all collections." },
+    { "type": "url", "id": "vault_url", "label": "Vault (bags & accessories) link", "info": "Empty = all collections." }
+  ]
+}
+{% endschema %}

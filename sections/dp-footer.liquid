@@ -1,0 +1,401 @@
+{%- comment -%}
+  dp-footer (agent A) — black editorial footer.
+  Newsletter (customer form, tag "newsletter", UNTICKED required consent), three link
+  columns + contact, prominent "Retragere din contract" button, ANPC SAL pictogram,
+  payment icons, trader identity line, giant "don piton" wordmark, localization, © year.
+{%- endcomment -%}
+{%- liquid
+  assign dp_root = routes.root_url
+  if dp_root == '/'
+    assign dp_root = ''
+  endif
+  assign dp_withdrawal = settings.legal_withdrawal_url
+  if dp_withdrawal == blank
+    assign dp_withdrawal = dp_root | append: '/pages/retragere'
+  endif
+  assign dp_email = settings.legal_email | default: shop.email
+  assign dp_form_id = 'DpNewsletter-' | append: section.id
+  assign dp_anpc_url = settings.anpc_sal_url | default: 'https://reclamatiisal.anpc.ro/'
+  assign dp_year = 'now' | date: '%Y'
+  assign dp_t_success = 'footer.newsletter.success' | t
+  assign dp_t_consent = 'footer.newsletter.consent' | t
+  assign dp_t_withdrawal = 'footer.withdrawal' | t
+  assign dp_withdrawal_label = section.settings.withdrawal_label | default: dp_t_withdrawal
+  assign dp_anpc_alt = 'footer.anpc_alt' | t
+  assign dp_t_guarantee = 'footer.guarantee_alt' | t
+-%}
+<footer class="dp-footer" aria-labelledby="DpFooterTitle-{{ section.id }}">
+  <h2 class="dp-sr" id="DpFooterTitle-{{ section.id }}">{{ 'footer.title' | t }}</h2>
+  <div class="dp-container dp-footer__inner">
+    <div class="dp-footer__top">
+      <div class="dp-footer__intro">
+        {%- if section.settings.lead != blank -%}
+          <p class="dp-footer__lead">{{ section.settings.lead }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.show_newsletter -%}
+          <div id="{{ dp_form_id }}-wrap">
+            {%- if section.settings.newsletter_text != blank -%}
+              <p class="dp-footer__text">{{ section.settings.newsletter_text }}</p>
+            {%- endif -%}
+            {%- form 'customer', id: dp_form_id, class: 'dp-newsletter' -%}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              {%- if form.posted_successfully? -%}
+                <p class="dp-newsletter__success" role="status" tabindex="-1">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 10.5l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>{{ section.settings.success_text | default: dp_t_success }}</span>
+                </p>
+              {%- else -%}
+                <div class="dp-newsletter__row">
+                  <label class="dp-sr" for="{{ dp_form_id }}-email">{{ 'footer.newsletter.email_label' | t }}</label>
+                  <input
+                    class="dp-newsletter__input"
+                    id="{{ dp_form_id }}-email"
+                    type="email"
+                    name="contact[email]"
+                    value="{{ form.email }}"
+                    autocomplete="email"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="{{ 'footer.newsletter.placeholder' | t }}"
+                    required
+                    {% if form.errors %}aria-invalid="true" aria-describedby="{{ dp_form_id }}-error"{% endif %}
+                  >
+                  <button class="dp-btn" type="submit">
+                    <span data-dp-scramble aria-hidden="true">{{ 'footer.newsletter.submit' | t }}</span>
+                    <span class="dp-sr">{{ 'footer.newsletter.submit' | t }}</span>
+                  </button>
+                </div>
+                <label class="dp-check" for="{{ dp_form_id }}-consent">
+                  <input type="checkbox" id="{{ dp_form_id }}-consent" name="dp_newsletter_consent" value="yes" required>
+                  <span>
+                    {{ section.settings.consent_text | default: dp_t_consent }}
+                    {%- if shop.privacy_policy != blank %}
+                      <a href="{{ shop.privacy_policy.url }}">{{ 'footer.newsletter.privacy' | t }}</a>.
+                    {%- endif -%}
+                  </span>
+                </label>
+                {%- if form.errors -%}
+                  <div class="dp-form-message dp-form-message--error" id="{{ dp_form_id }}-error" role="alert">
+                    {{ form.errors | default_errors }}
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endform -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="dp-footer__cols">
+        {%- for i in (1..3) -%}
+          {%- liquid
+            assign dp_heading_key = 'heading_' | append: i
+            assign dp_menu_key = 'menu_' | append: i
+            assign dp_heading = section.settings[dp_heading_key]
+            assign dp_menu = section.settings[dp_menu_key]
+          -%}
+          {%- if dp_menu.links.size > 0 or i == 3 -%}
+            <nav class="dp-footer__col" aria-label="{{ dp_heading | escape }}">
+              {%- if dp_heading != blank -%}<p class="dp-label">{{ dp_heading }}</p>{%- endif -%}
+              <ul class="dp-footer__list" role="list">
+                {%- if dp_menu.links.size > 0 -%}
+                  {%- for link in dp_menu.links -%}
+                    <li><a class="dp-link dp-link--quiet" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- for policy in shop.policies -%}
+                    <li><a class="dp-link dp-link--quiet" href="{{ policy.url }}">{{ policy.title }}</a></li>
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if i == 3 -%}
+                  <li><a class="dp-link dp-link--quiet" href="{{ dp_withdrawal }}">{{ dp_withdrawal_label }}</a></li>
+                  <li data-dp-cookie-prefs-item hidden>
+                    <button type="button" class="dp-link dp-link--quiet dp-footer__cookie" data-dp-cookie-prefs>{{ 'footer.cookie_settings' | t }}</button>
+                  </li>
+                {%- endif -%}
+              </ul>
+            </nav>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div class="dp-footer__col">
+          <p class="dp-label">{{ section.settings.contact_heading }}</p>
+          <address class="dp-footer__contact">
+            <ul class="dp-footer__list" role="list">
+              {%- if dp_email != blank -%}<li><a class="dp-link dp-link--quiet" href="mailto:{{ dp_email }}">{{ dp_email }}</a></li>{%- endif -%}
+              {%- if settings.legal_phone != blank -%}<li><a class="dp-link dp-link--quiet" href="tel:{{ settings.legal_phone | remove: ' ' | remove: '.' | remove: '-' }}">{{ settings.legal_phone }}</a></li>{%- endif -%}
+              {%- if settings.social_whatsapp != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_whatsapp }}" target="_blank" rel="noopener">WhatsApp<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_instagram != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_instagram }}" target="_blank" rel="noopener">Instagram<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_tiktok != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_tiktok }}" target="_blank" rel="noopener">TikTok<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_facebook != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_facebook }}" target="_blank" rel="noopener">Facebook<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_youtube != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_youtube }}" target="_blank" rel="noopener">YouTube<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_pinterest != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_pinterest }}" target="_blank" rel="noopener">Pinterest<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+            </ul>
+          </address>
+        </div>
+      </div>
+    </div>
+
+    <div class="dp-footer__legal-row">
+      <a class="dp-btn dp-footer__withdraw" href="{{ dp_withdrawal }}">
+        <span data-dp-scramble aria-hidden="true">{{ dp_withdrawal_label }}</span>
+        <span class="dp-sr">{{ dp_withdrawal_label }}</span>
+      </a>
+
+      {%- if section.settings.show_anpc -%}
+        {%- if settings.anpc_sal_image != blank -%}
+          <a class="dp-footer__anpc" href="{{ dp_anpc_url }}" target="_blank" rel="noopener">
+            {{- settings.anpc_sal_image | image_url: width: 500 | image_tag:
+                loading: 'lazy',
+                widths: '250, 500',
+                sizes: '250px',
+                width: 250,
+                height: 50,
+                alt: dp_anpc_alt
+            -}}
+            <span class="dp-sr">{{ 'general.new_window' | t }}</span>
+          </a>
+        {%- else -%}
+          <a class="dp-footer__anpc-badge" href="{{ dp_anpc_url }}" target="_blank" rel="noopener">
+            <strong>ANPC</strong>
+            <span>{{ 'footer.anpc_text' | t }}</span>
+            <span class="dp-sr">{{ 'general.new_window' | t }}</span>
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if section.settings.show_payments -%}
+        <div class="dp-footer__pay">
+          {%- if shop.enabled_payment_types.size > 0 -%}
+            <ul class="dp-footer__pay-list" role="list" aria-label="{{ 'footer.payment_methods' | t }}">
+              {%- for type in shop.enabled_payment_types -%}
+                <li>{{ type | payment_type_svg_tag: class: 'dp-footer__pay-icon' }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+          {%- if settings.payment_note != blank -%}
+            <p class="dp-footer__pay-note">{{ settings.payment_note }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_guarantee -%}
+      {%- if settings.legal_guarantee_image != blank or settings.legal_guarantee_text != blank -%}
+        <div class="dp-footer__guarantee">
+          {%- if settings.legal_guarantee_image != blank -%}
+            {%- assign dp_guarantee_alt = settings.legal_guarantee_text | default: dp_t_guarantee | strip_newlines | escape -%}
+            {%- if settings.legal_guarantee_url != blank -%}<a href="{{ settings.legal_guarantee_url }}" class="dp-footer__guarantee-link">{%- endif -%}
+            {{- settings.legal_guarantee_image | image_url: width: 1200 | image_tag:
+                loading: 'lazy',
+                widths: '400, 600, 800, 1200',
+                sizes: '(min-width: 750px) 560px, 100vw',
+                alt: dp_guarantee_alt,
+                class: 'dp-footer__guarantee-img'
+            -}}
+            {%- if settings.legal_guarantee_url != blank -%}</a>{%- endif -%}
+          {%- else -%}
+            <p class="dp-footer__guarantee-text">
+              {{ settings.legal_guarantee_text | escape | newline_to_br }}
+              {%- if settings.legal_guarantee_url != blank %}
+                <a class="dp-link" href="{{ settings.legal_guarantee_url }}">{{ 'footer.guarantee_link' | t }}</a>
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if section.settings.show_trader -%}
+      <p class="dp-footer__trader">
+        {%- liquid
+          assign dp_trader_missing = false
+          if settings.legal_company_name == blank or settings.legal_cui == blank or settings.legal_reg_com == blank or settings.legal_address == blank
+            assign dp_trader_missing = true
+          endif
+        -%}
+        {%- if settings.legal_company_name != blank -%}<span>{{ settings.legal_company_name }}</span>{%- endif -%}
+        {%- if settings.legal_cui != blank -%}<span>{{ 'footer.trader.cui' | t }} {{ settings.legal_cui }}</span>{%- endif -%}
+        {%- if settings.legal_reg_com != blank -%}<span>{{ 'footer.trader.reg_com' | t }} {{ settings.legal_reg_com }}</span>{%- endif -%}
+        {%- if settings.legal_address != blank -%}<span>{{ settings.legal_address | newline_to_br | replace: '<br />', ', ' | strip_newlines }}</span>{%- endif -%}
+        {%- if settings.legal_email != blank -%}<span>{{ settings.legal_email }}</span>{%- endif -%}
+        {%- if settings.legal_phone != blank -%}<span>{{ settings.legal_phone }}</span>{%- endif -%}
+        {%- if dp_trader_missing and request.design_mode -%}
+          <span class="dp-footer__hint">{{ 'footer.trader.editor_hint' | t }}</span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    <p class="dp-footer__wordmark" aria-hidden="true">{{ section.settings.wordmark | default: 'don piton' }}</p>
+
+    <div class="dp-footer__tagline-row">
+      <p class="dp-footer__tagline">{{ section.settings.tagline }}</p>
+      <div class="dp-footer__bottom-right">
+        {%- if section.settings.show_localization -%}
+          {%- render 'dp-localization', id: 'DpLocFooter', show_country: section.settings.show_country -%}
+        {%- endif -%}
+        <p>&copy; {{ dp_year }} {{ settings.legal_company_name | default: shop.name }}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "dp-footer-section",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "lead",
+      "label": "Intro line",
+      "default": "Primele capsule, piesele unicat și invitațiile private — înaintea tuturor."
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_text",
+      "label": "Text",
+      "default": "Un email rar, doar când apare ceva ce merită văzut."
+    },
+    {
+      "type": "text",
+      "id": "consent_text",
+      "label": "Consent checkbox text",
+      "default": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.",
+      "info": "The checkbox is always unticked and required. A link to your privacy policy is added after this text."
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "Success message",
+      "default": "Mulțumim. Ești pe listă."
+    },
+    {
+      "type": "header",
+      "content": "Link columns"
+    },
+    {
+      "type": "text",
+      "id": "heading_1",
+      "label": "Column 1 heading",
+      "default": "Magazin"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_1",
+      "label": "Column 1 menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "heading_2",
+      "label": "Column 2 heading",
+      "default": "Informații"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_2",
+      "label": "Column 2 menu",
+      "default": "footer"
+    },
+    {
+      "type": "text",
+      "id": "heading_3",
+      "label": "Column 3 heading",
+      "default": "Legal"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_3",
+      "label": "Column 3 menu",
+      "info": "Leave empty to list the store policies automatically. The withdrawal link is always added."
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact heading",
+      "default": "Contact"
+    },
+    {
+      "type": "header",
+      "content": "Legal row"
+    },
+    {
+      "type": "text",
+      "id": "withdrawal_label",
+      "label": "Withdrawal button label",
+      "default": "Retrageți-vă din contract aici"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_anpc",
+      "label": "Show ANPC SAL pictogram",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_guarantee",
+      "label": "Show legal guarantee notice",
+      "info": "Image / text from Theme settings › Trader identity › Legal guarantee notice (Reg. (EU) 2025/1960).",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payments",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trader",
+      "label": "Show trader identity",
+      "info": "Company, CUI, Reg. Com., address — edit in Theme settings › Trader identity.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Bottom"
+    },
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Wordmark",
+      "default": "don piton"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "rare by nature. scarce by design."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "Show language switcher",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "Show country / currency selector",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer"
+    }
+  ]
+}
+{% endschema %}

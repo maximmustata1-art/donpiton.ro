@@ -1,0 +1,574 @@
+{%- comment -%}
+  Don Piton — Runway "Încearcă look-ul." (agent C)
+  Clothing catalogue for the collection template `collection.runway`.
+  Custom element <runway-section> (assets/dp-runway.js + assets/dp-runway.css), class names rw__*.
+  Ported from the owner's "Try the Look. — Runway" export: all third-party brand names, assets and links removed; all data comes from Shopify.
+  Font note: the reference uses Helvetica; the store uses "DP Text" (Inter) for text and "DP Display" (Inter Display) for headings.
+  Model image per look: block image_picker → product metafield dp.model_cutout of the first product → inline SVG silhouette.
+  Material line per row: product metafield dp.leather_type (honesty rule), else product type, else vendor.
+  Adding goes through DonPiton.cart.add(); after add: DonPiton.toast (stay) or DonPiton.cart.open() (open-cart).
+{%- endcomment -%}
+{{ 'dp-runway.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-runway.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign sid = section.id
+  assign discount = s.bundle_discount_percent | default: 0
+  assign keep = 100 | minus: discount
+  assign rw_title = s.title
+  if rw_title == blank
+    assign rw_title = collection.title
+  endif
+  assign title_tag = s.title_tag | default: 'h1'
+  assign panel_tag = 'h3'
+  if title_tag == 'h1'
+    assign panel_tag = 'h2'
+  endif
+  assign thumb_sizes = '(min-width: 750px) ' | append: s.thumb_d | append: 'px, ' | append: s.thumb_m | append: 'px'
+  assign str_add = 'runway.add' | t
+  assign str_soldout = 'runway.sold_out' | t
+  assign str_cta = 'runway.cta' | t
+  assign str_done = 'runway.cta_done' | t
+  assign str_close_picker = 'runway.close_picker' | t
+  assign bundle_title = s.bundle_title
+  if bundle_title == blank
+    assign bundle_title = 'runway.bundle_title' | t
+  endif
+  assign panel_title = s.panel_title
+  if panel_title == blank
+    assign panel_title = 'runway.panel_title' | t
+  endif
+
+  comment
+    First pass: which look blocks render. A look without products is skipped on the storefront
+    but kept in the theme editor so the owner can build it.
+  endcomment
+  assign rw_keys = ''
+  for block in section.blocks
+    if block.type != 'look'
+      continue
+    endif
+    assign has_products = false
+    if block.settings.product_1 != blank or block.settings.product_2 != blank or block.settings.product_3 != blank or block.settings.product_4 != blank
+      assign has_products = true
+    endif
+    if has_products or request.design_mode
+      assign rw_keys = rw_keys | append: block.id | append: ','
+    endif
+  endfor
+  assign rw_list = rw_keys | split: ','
+  assign rw_n = rw_list.size
+-%}
+
+{%- if rw_n == 0 -%}
+  {%- if request.design_mode -%}
+    <div class="rw__notice">{{ 'runway.no_looks' | t }}</div>
+  {%- endif -%}
+{%- else -%}
+
+{%- comment -%} Three placeholder silhouettes (used only when a look has no cut-out). Gradients are defined once below. {%- endcomment -%}
+{%- capture sil_0 -%}
+<path fill="url(#rwS-{{ sid }})" d="M86 188H139L136.5 384H118.5L112.5 222L106.5 384H88.5Z"/><path fill="#1a1918" d="M87 382h20.5l3 9.5c.6 3.5-1.6 6.5-5.5 6.5H84c-3.6 0-5-2.6-3.6-5.4z"/><path fill="#1a1918" d="M138 382h-20.5l-3 9.5c-.6 3.5 1.6 6.5 5.5 6.5H141c3.6 0 5-2.6 3.6-5.4z"/><path fill="url(#rwK-{{ sid }})" d="M105.5 46h14v24h-14z"/><ellipse fill="url(#rwK-{{ sid }})" cx="112.5" cy="34" rx="14" ry="17.5"/><path fill="#1c1a19" d="M98.5 33c-1-12 5.5-18.5 14-18.5s15 6.5 14 18.5c-2.2-6.4-7-9.6-14-9.6s-11.8 3.2-14 9.6z"/><ellipse fill="url(#rwK-{{ sid }})" cx="64.5" cy="213" rx="5.5" ry="8"/><ellipse fill="url(#rwK-{{ sid }})" cx="160.5" cy="213" rx="5.5" ry="8"/><path fill="url(#rwL-{{ sid }})" d="M79 70C70 76 66.5 116 64.5 158L60.5 206c0 3.5 8 4 9 .5L76.5 160c2.5-30 6-56 9.5-68Z"/><path fill="url(#rwL-{{ sid }})" d="M146 70C155 76 158.5 116 160.5 158L164.5 206c0 3.5-8 4-9 .5L148.5 160c-2.5-30-6-56-9.5-68Z"/><path fill="url(#rwL-{{ sid }})" d="M83 66c9-4 19-5 29.5-3 10.5-2 20.5-1 29.5 3 8.5 4 9.5 16 6.5 32L145 192H80L76.5 98c-3-16-2-28 6.5-32Z"/><path fill="url(#rwP-{{ sid }})" d="M83 66c9-4 19-5 29.5-3 10.5-2 20.5-1 29.5 3 8.5 4 9.5 16 6.5 32L145 192H80L76.5 98c-3-16-2-28 6.5-32Z"/><path fill="none" stroke="#fff" stroke-opacity=".16" d="M112.5 64v128M100 66l-6 26 10 6M125 66l6 26-10 6"/><path fill="none" stroke="#000" stroke-opacity=".35" d="M80 186h65"/>
+{%- endcapture -%}
+{%- capture sil_1 -%}
+<path fill="#2a2826" d="M86 188H139L136.5 384H118.5L112.5 222L106.5 384H88.5Z"/><path fill="#121111" d="M87 382h20.5l3 9.5c.6 3.5-1.6 6.5-5.5 6.5H84c-3.6 0-5-2.6-3.6-5.4z"/><path fill="#121111" d="M138 382h-20.5l-3 9.5c-.6 3.5 1.6 6.5 5.5 6.5H141c3.6 0 5-2.6 3.6-5.4z"/><path fill="url(#rwK-{{ sid }})" d="M105.5 46h14v24h-14z"/><ellipse fill="url(#rwK-{{ sid }})" cx="112.5" cy="34" rx="14" ry="17.5"/><path fill="#1c1a19" d="M98 36c-2-14 4.5-21.5 14.5-21.5S129 22 127 36c-1.5-8-6.4-12.4-14.5-12.4S99.5 28 98 36z"/><ellipse fill="url(#rwK-{{ sid }})" cx="64.5" cy="213" rx="5.5" ry="8"/><ellipse fill="url(#rwK-{{ sid }})" cx="160.5" cy="213" rx="5.5" ry="8"/><path fill="url(#rwG-{{ sid }})" d="M79 70C70 76 66.5 116 64.5 158L60.5 206c0 3.5 8 4 9 .5L76.5 160c2.5-30 6-56 9.5-68Z"/><path fill="url(#rwG-{{ sid }})" d="M146 70C155 76 158.5 116 160.5 158L164.5 206c0 3.5-8 4-9 .5L148.5 160c-2.5-30-6-56-9.5-68Z"/><path fill="url(#rwG-{{ sid }})" d="M83 66c9-4 19-5 29.5-3 10.5-2 20.5-1 29.5 3 8.5 4 9.5 16 6.5 32L152 296H73L76.5 98c-3-16-2-28 6.5-32Z"/><path fill="none" stroke="#000" stroke-opacity=".22" d="M112.5 64V296M99 66l-8 34 14 8M126 66l8 34-14 8"/><path fill="url(#rwL-{{ sid }})" d="M77.5 166h70v9h-70z"/><path fill="none" stroke="#d8d4ce" stroke-opacity=".7" d="M108 165.5h9v10h-9z"/>
+{%- endcapture -%}
+{%- capture sil_2 -%}
+<path fill="url(#rwS-{{ sid }})" d="M84 184H141L148 386H118.5L112.5 226L106.5 386H77Z"/><path fill="#1a1918" d="M80 384h27l3 8c.6 3.5-1.6 6-5.5 6H78c-3.6 0-5-2.6-3.6-5.4z"/><path fill="#1a1918" d="M145 384h-27l-3 8c-.6 3.5 1.6 6 5.5 6H147c3.6 0 5-2.6 3.6-5.4z"/><path fill="url(#rwK-{{ sid }})" d="M105.5 46h14v22h-14z"/><ellipse fill="url(#rwK-{{ sid }})" cx="112.5" cy="34" rx="14" ry="17.5"/><path fill="#1c1a19" d="M98.5 31c0-10 6-16.5 14-16.5s14 6.5 14 16.5c-3-4-8-6-14-6s-11 2-14 6z"/><ellipse fill="url(#rwK-{{ sid }})" cx="64" cy="208" rx="5.5" ry="8"/><ellipse fill="url(#rwK-{{ sid }})" cx="161" cy="208" rx="5.5" ry="8"/><path fill="url(#rwL-{{ sid }})" d="M77 72C66 80 62 118 61 160L59 200c0 4 9 4.5 10 .5L76 160c2-28 6-54 9-66Z"/><path fill="url(#rwL-{{ sid }})" d="M148 72C159 80 163 118 164 160L166 200c0 4-9 4.5-10 .5L149 160c-2-28-6-54-9-66Z"/><path fill="#141312" d="M58.5 192h11l-.5 9h-11zM155.5 192h11l.5 9h-11z"/><path fill="url(#rwL-{{ sid }})" d="M80 68c10-6 21-7 32.5-5 11.5-2 22.5-1 32.5 5 10 6 10 22 7 40L148 176H77L73 108c-3-18-3-34 7-40Z"/><path fill="url(#rwP-{{ sid }})" d="M80 68c10-6 21-7 32.5-5 11.5-2 22.5-1 32.5 5 10 6 10 22 7 40L148 176H77L73 108c-3-18-3-34 7-40Z"/><path fill="#141312" d="M77 174h71v12H77z"/><path fill="none" stroke="#141312" stroke-width="4" stroke-linecap="round" d="M100 63c5 4 20 4 25 0"/><path fill="none" stroke="#fff" stroke-opacity=".14" d="M112.5 66v108"/>
+{%- endcapture -%}
+
+{%- liquid
+  assign actors_html = ''
+  assign heroes_html = ''
+  assign ticks_html = ''
+  assign panels_html = ''
+  assign first_pieces = ''
+  assign i = 0
+-%}
+
+{%- for block in section.blocks -%}
+  {%- unless rw_list contains block.id -%}{%- continue -%}{%- endunless -%}
+  {%- liquid
+    assign num = i | plus: 1
+    assign num_pad = num | prepend: '0' | slice: -2, 2
+    assign look_name = block.settings.name | strip
+    if look_name == blank
+      assign look_name = 'runway.look_fallback' | t: number: num_pad
+    endif
+    assign look_label = 'runway.look_label' | t: number: num, name: look_name
+
+    assign piece_count = 0
+    assign has_first = false
+    for k in (1..4)
+      assign pk = 'product_' | append: k
+      assign pp = block.settings[pk]
+      if pp != blank
+        assign piece_count = piece_count | plus: 1
+        if has_first == false
+          assign first_product = pp
+          assign has_first = true
+        endif
+      endif
+    endfor
+
+    assign model = block.settings.model_image
+    if model == blank and has_first
+      assign cut = first_product.metafields.dp.model_cutout.value
+      if cut != blank
+        assign model = cut
+      endif
+    endif
+    assign sv = i | modulo: 3
+    assign pieces_text = 'runway.pieces' | t: count: piece_count
+    if i == 0
+      assign first_pieces = pieces_text
+    endif
+  -%}
+
+  {%- comment -%} Model media (image or silhouette) {%- endcomment -%}
+  {%- capture media_html -%}
+    {%- if model != blank -%}
+      <img src="{{ model | image_url: width: 640 }}" srcset="{{ model | image_url: width: 640 }} 640w, {{ model | image_url: width: 1080 }} 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" width="{{ model.width | default: 1100 }}" height="{{ model.height | default: 1956 }}" alt="{{ look_name | escape }}" loading="eager" decoding="async" draggable="false" data-model-image>
+    {%- else -%}
+      <svg class="rw__sil" viewBox="0 0 225 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="{{ look_name | escape }}" focusable="false">
+        {%- case sv -%}
+          {%- when 1 -%}{{ sil_1 }}
+          {%- when 2 -%}{{ sil_2 }}
+          {%- else -%}{{ sil_0 }}
+        {%- endcase -%}
+      </svg>
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- comment -%} Rows, pins and bundle maths {%- endcomment -%}
+  {%- liquid
+    assign rows_html = ''
+    assign pins_html = ''
+    assign pn = 0
+    assign total = 0
+    assign avail_count = 0
+  -%}
+  {%- for k in (1..4) -%}
+    {%- liquid
+      assign pk = 'product_' | append: k
+      assign pp = block.settings[pk]
+      if pp == blank
+        continue
+      endif
+      assign pn = pn | plus: 1
+      assign xk = 'pin_x_' | append: k
+      assign yk = 'pin_y_' | append: k
+      assign tk = 'tag_' | append: k
+      assign pin_x = block.settings[xk] | default: 50
+      assign pin_y = block.settings[yk] | default: 50
+      assign tag = block.settings[tk] | strip
+      assign cv = pp.selected_or_first_available_variant
+      assign direct = pp.has_only_default_variant
+      assign picker_id = 'Picker-' | append: sid | append: '-' | append: block.id | append: '-' | append: pn
+      assign material = pp.metafields.dp.leather_type.value | default: pp.type | default: pp.vendor
+      if pp.available
+        assign total = total | plus: cv.price
+        assign avail_count = avail_count | plus: 1
+      endif
+      assign p_title = pp.title | escape
+    -%}
+    {%- capture pin_html -%}
+      <button type="button" class="rw__pin" data-rw-pin="{{ pn }}" data-tip="{{ p_title }}" style="left:{{ pin_x }}%;top:{{ pin_y }}%;--pi:{{ pn }}" aria-label="{{ pn }}: {{ p_title }}" tabindex="-1"><span class="rw__pin-dot">{{ pn }}</span></button>
+    {%- endcapture -%}
+    {%- assign pins_html = pins_html | append: pin_html -%}
+    {%- capture row_html -%}
+      <li class="rw__item{% unless pp.available %} is-soldout{% endunless %}" data-rw-card="{{ pn }}" style="--i:{{ pn }}" data-title="{{ p_title }}" data-price="{{ cv.price }}"{% if pp.available %} data-selected="{{ cv.id }}"{% if direct %} data-variant-id="{{ cv.id }}"{% endif %}{% else %} data-soldout{% endif %}>
+        {%- if tag != blank -%}<span class="rw__tag" aria-hidden="true"><span class="rw__tag-text">{{ tag | escape }}</span></span>{%- endif -%}
+        <a class="rw__media" href="{{ pp.url }}" tabindex="-1" aria-hidden="true">
+          {%- if pp.featured_image -%}
+            {{ pp.featured_image | image_url: width: 400 | image_tag: widths: '120, 200, 300, 400', sizes: thumb_sizes, loading: 'lazy', decoding: 'async', alt: '' }}
+          {%- else -%}
+            {{ 'product-apparel-1' | placeholder_svg_tag: 'rw__ph' }}
+          {%- endif -%}
+          <span class="rw__num">{{ pn }}</span>
+        </a>
+        <div class="rw__info">
+          {%- if material != blank -%}<span class="rw__type" title="{{ material | escape }}">{{ material | escape }}</span>{%- endif -%}
+          <a class="rw__name" href="{{ pp.url }}">{{ p_title }}</a>
+          <span class="rw__price"><span data-rw-price>{{ cv.price | money }}</span>{%- unless pp.available -%}<span class="rw__soldout">{{ str_soldout }}</span>{%- endunless -%}</span>
+        </div>
+        <button type="button" class="rw__add" data-rw-add{% unless direct %} aria-expanded="false" aria-controls="{{ picker_id }}"{% endunless %}
+          {%- if pp.available %} aria-label="{{ 'runway.add_aria' | t: title: pp.title | escape }}"{% else %} aria-label="{{ 'runway.soldout_aria' | t: title: pp.title | escape }}" disabled{% endif %}
+          data-added-label="{{ 'runway.added_aria' | t: title: pp.title | escape }}">
+          <svg class="rw__i-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
+          <svg class="rw__i-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
+          <svg class="rw__i-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+        </button>
+        {%- if pp.available and direct == false -%}
+          <div class="rw__picker" id="{{ picker_id }}" data-rw-picker hidden>
+            <div class="rw__picker-head">
+              <span class="rw__picker-thumb">
+                {%- if pp.featured_image -%}{{ pp.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+              </span>
+              <span class="rw__picker-meta"><span class="rw__picker-title">{{ p_title }}</span><span class="rw__picker-price" data-rw-price>{{ cv.price | money }}</span></span>
+              <button type="button" class="rw__pick-close" data-rw-pick-close aria-label="{{ str_close_picker | escape }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+            </div>
+            {%- for option in pp.options_with_values -%}
+              {%- assign oi = forloop.index0 -%}
+              {%- assign oname = 'Opt-' | append: sid | append: '-' | append: block.id | append: '-' | append: pn | append: '-' | append: forloop.index -%}
+              <fieldset class="rw__opt">
+                <legend class="rw__opt-name">{{ option.name | escape }}</legend>
+                <div class="rw__vals">
+                  {%- for value in option.values -%}
+                    {%- assign val = value.name | default: value -%}
+                    <label class="rw__pill"><input type="radio" name="{{ oname }}" value="{{ val | escape }}" data-rw-option="{{ oi }}"{% if cv.options[oi] == val %} checked{% endif %}><span class="rw__pill-label">{{ val | escape }}</span></label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+            <script type="application/json" data-rw-variants>[{%- for v in pp.variants -%}{"id":{{ v.id }},"a":{{ v.available }},"p":{{ v.price }},"o":{{ v.options | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
+            <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="{{ str_add | escape }}" data-soldout="{{ str_soldout | escape }}">{{ str_add }}</span><span class="rw__sr"> — {{ p_title }}</span></button>
+          </div>
+        {%- endif -%}
+      </li>
+    {%- endcapture -%}
+    {%- assign rows_html = rows_html | append: row_html -%}
+  {%- endfor -%}
+
+  {%- liquid
+    assign show_save = false
+    if discount > 0 and avail_count > 1
+      assign show_save = true
+    endif
+    assign bundle_total = total
+    if show_save
+      assign bundle_total = total | times: keep | divided_by: 100
+    endif
+    assign bundle_money = bundle_total | money
+  -%}
+
+  {%- capture body_html -%}
+    <div class="rw__model" data-rw-model data-index="{{ i }}" aria-hidden="true">
+      <span class="rw__shadow"></span>
+      <div class="rw__figure" style="--rw-ar:0.5625">
+        <div class="rw__art">{{ media_html }}<button type="button" class="rw__hit" data-rw-go="{{ i }}" aria-label="{{ look_label | escape }}" tabindex="-1"></button></div>
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  {%- capture hero_html -%}
+    <div class="rw__hero{% if i == 0 %} is-on{% endif %}" data-rw-hero data-index="{{ i }}" data-block-id="{{ block.id }}" data-name="{{ look_name | escape }}" data-label="{{ look_label | escape }}"{% if model != blank %} data-probe="{{ model | image_url: width: 640 }}"{% endif %}{% unless i == 0 %} aria-hidden="true"{% endunless %} {{ block.shopify_attributes }}>
+      <div class="rw__morph">
+        <span class="rw__shadow"></span>
+        <div class="rw__figure" style="--rw-ar:0.5625">
+          <div class="rw__art">
+            {%- if i == 0 and model != blank -%}{{ media_html | replace_first: 'loading="eager"', 'loading="eager" fetchpriority="high"' }}{%- else -%}{{ media_html }}{%- endif -%}
+            <button type="button" class="rw__zoom" data-rw-zoom aria-label="{{ 'runway.view_look' | t: name: look_name | escape }}" tabindex="{% if i == 0 %}0{% else %}-1{% endif %}"></button>
+            <div class="rw__pins">{{ pins_html }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  {%- capture tick_html -%}
+    <button type="button" class="rw__tick" data-rw-tick="{{ i }}" aria-current="{% if i == 0 %}true{% else %}false{% endif %}" aria-label="{{ look_label | escape }}"><span class="rw__tick-bar"></span><span class="rw__tick-label">{{ num_pad }}<span class="rw__tick-name">&nbsp;&nbsp;{{ look_name | escape }}</span></span></button>
+  {%- endcapture -%}
+
+  {%- capture panel_html -%}
+    <div class="rw__look-panel{% if i == 0 %} is-in{% endif %}" data-rw-panel="{{ i }}"{% unless i == 0 %} hidden{% endunless %}>
+      <div class="rw__mhead"><span class="rw__mhead-title">{{ look_name | escape }}</span><span class="rw__label">{{ pieces_text }}</span></div>
+      <ul class="rw__items" role="list">
+        {%- if piece_count == 0 -%}
+          <li class="rw__empty">{{ 'runway.empty_look' | t }}</li>
+        {%- else -%}
+          {{ rows_html }}
+        {%- endif -%}
+      </ul>
+      {%- if piece_count > 0 -%}
+        <div class="rw__bundle{% if s.panel_rule %} has-rule{% endif %}">
+          <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
+          <div class="rw__bundle-row">
+            <div class="rw__bundle-copy">
+              <span class="rw__bundle-title">{{ bundle_title | escape }}</span>
+              <span class="rw__bundle-note">
+                {%- if show_save -%}{{ 'runway.bundle_save' | t: count: avail_count, percent: discount }}{%- else -%}{{ 'runway.bundle_note' | t: pieces: pieces_text }}{%- endif -%}
+              </span>
+            </div>
+            <div class="rw__bundle-price">
+              {%- if show_save -%}<s data-rw-total-full>{{ total | money }}</s>{%- endif -%}
+              <strong data-rw-total>{{ bundle_money }}</strong>
+            </div>
+          </div>
+          <button type="button" class="rw__cta" data-rw-all{% if avail_count == 0 %} disabled{% endif %}>
+            {%- if avail_count == 0 -%}
+              <span class="rw__cta-add rw__cta-out">{{ str_soldout }}</span>
+            {%- else -%}
+              <span class="rw__cta-add">{{ str_cta }}</span>
+              <span class="rw__cta-m" data-tpl="{{ 'runway.cta_mobile' | t: total: '[total]' | escape }}">{{ 'runway.cta_mobile' | t: total: bundle_money }}</span>
+              <span class="rw__cta-done">{{ str_done }}</span>
+              <svg class="rw__i-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+              <svg class="rw__i-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+            {%- endif -%}
+          </button>
+        </div>
+      {%- endif -%}
+      <template data-rw-pieces-text>{{ pieces_text }}</template>
+    </div>
+  {%- endcapture -%}
+
+  {%- liquid
+    assign actors_html = actors_html | append: body_html
+    assign heroes_html = heroes_html | append: hero_html
+    assign ticks_html = ticks_html | append: tick_html
+    assign panels_html = panels_html | append: panel_html
+    assign i = i | plus: 1
+  -%}
+{%- endfor -%}
+
+{%- liquid
+  assign progress = 1.0 | divided_by: rw_n
+  assign carousel_label = 'runway.carousel_label' | t: title: rw_title
+  assign classes = 'rw rw--add-icon rw--list'
+  if s.pins_mode != 'runway'
+    assign classes = classes | append: ' rw--popup'
+  endif
+  if s.dividers
+    assign classes = classes | append: ' has-dividers'
+  endif
+  if s.panel_rule
+    assign classes = classes | append: ' has-border'
+  endif
+  if s.reflect
+    assign classes = classes | append: ' rw--reflect'
+  endif
+  if request.design_mode
+    assign classes = classes | append: ' rw--design'
+  endif
+-%}
+
+<runway-section
+  id="Runway-{{ sid }}"
+  class="{{ classes }}"
+  data-section-id="{{ sid }}"
+  data-feel="{{ s.feel }}"
+  data-blur="{{ s.depth_blur }}"
+  data-mblur="{{ s.motion_blur }}"
+  data-style="{{ s.style }}"
+  data-mstyle="{{ s.mobile_style }}"
+  data-fit="{{ s.fit }}"
+  data-height-mode="{{ s.height_mode }}"
+  data-height-vh="{{ s.height_vh }}"
+  data-mheight-mode="{{ s.mobile_height_mode }}"
+  data-mheight-vh="{{ s.mobile_height_vh }}"
+  data-reflect="{{ s.reflect }}"
+  data-autoplay="{{ s.autoplay }}"
+  data-speed="{{ s.speed | times: 1000 }}"
+  data-after-add="{{ s.after_add }}"
+  data-discount="{{ discount }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  data-msg-choose="{{ 'runway.choose' | t | escape }}"
+  data-msg-error="{{ 'runway.error' | t | escape }}"
+  data-msg-soldout="{{ str_soldout | escape }}"
+  data-msg-unavailable="{{ 'runway.unavailable' | t | escape }}"
+  data-msg-added-one="{{ 'runway.added_one' | t | escape }}"
+  data-msg-added-some="{{ 'runway.added_some' | t | escape }}"
+  data-msg-added-look="{{ 'runway.added_look' | t | escape }}"
+  style="--rw-c-stage:{{ s.c_stage }};--rw-c-panel:{{ s.c_panel }};--rw-c-text:{{ s.c_text }};--rw-c-muted:{{ s.c_muted }};--rw-c-accent:{{ s.c_accent }};--rw-c-on-accent:{{ s.c_on_accent }};--rw-c-line:{{ s.c_line }};--rw-h-d:{{ s.title_size_d }}px;--rw-h-m:{{ s.title_size_m }}px;--rw-thumb-d:{{ s.thumb_d }}px;--rw-thumb-m:{{ s.thumb_m }}px;--rw-thumb-radius:{{ s.thumb_radius }}px;--rw-panel-w:{{ s.panel_width }}px;--rw-btn-radius:{{ s.btn_radius }}px;--rw-pill-radius:{{ s.pill_radius }}px;--rw-add-radius:{{ s.add_radius }}px;--rw-bar-r:{{ s.bar_radius }}px;--rw-speed:{{ s.speed }}s;--rw-ax:40%;--rw-progress:{{ progress | round: 3 }}"
+>
+  <svg class="rw__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="rwL-{{ sid }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0c0c"/><stop offset=".46" stop-color="#2b2826"/><stop offset=".6" stop-color="#3b3734"/><stop offset="1" stop-color="#111010"/></linearGradient>
+      <linearGradient id="rwS-{{ sid }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cbc7c1"/><stop offset=".5" stop-color="#e2dfda"/><stop offset="1" stop-color="#c6c2bc"/></linearGradient>
+      <linearGradient id="rwG-{{ sid }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f6a66"/><stop offset=".5" stop-color="#9a9590"/><stop offset="1" stop-color="#6a6561"/></linearGradient>
+      <linearGradient id="rwK-{{ sid }}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7d3cd"/><stop offset=".5" stop-color="#ebe8e3"/><stop offset="1" stop-color="#d2cec8"/></linearGradient>
+      <pattern id="rwP-{{ sid }}" width="7" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(8)"><path d="M0 2.5 3.5 0 7 2.5 3.5 5Z" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".5"/></pattern>
+    </defs>
+  </svg>
+  <div class="rw__sticky">
+    <div class="rw__grid">
+      <div class="rw__left">
+        <div class="rw__head">
+          <div class="rw__intro">
+            <{{ title_tag }} class="rw__title">{{ rw_title | escape }}</{{ title_tag }}>
+            {%- if s.subtitle != blank -%}<p class="rw__sub">{{ s.subtitle | escape }}</p>{%- endif -%}
+          </div>
+          <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
+        </div>
+
+        <div class="rw__stage" data-rw-stage tabindex="0" role="region" aria-roledescription="{{ 'runway.carousel' | t | escape }}" aria-label="{{ carousel_label | escape }}">
+          <div class="rw__actors" data-rw-actors>{{ actors_html }}</div>
+          <div class="rw__heroes" data-rw-heroes>{{ heroes_html }}</div>
+          <span class="rw__sweep" aria-hidden="true"></span>
+          <span class="rw__cursor" data-rw-cursor aria-hidden="true"><span class="rw__cursor-in"><span class="rw__cursor-label rw__cursor-drag">{{ 'runway.drag' | t }}</span><span class="rw__cursor-label rw__cursor-view">{{ 'runway.view' | t }}</span></span></span>
+          <span class="rw__walk" aria-hidden="true"><span class="rw__walk-line"></span></span>
+        </div>
+
+        <div class="rw__controls">
+          <button type="button" class="rw__icon" data-rw-prev aria-label="{{ 'runway.prev' | t | escape }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H1M7 1L1 7l6 6"/></svg></button>
+          <div class="rw__ticks">{{ ticks_html }}</div>
+          <button type="button" class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="{{ 'runway.autoplay' | t | escape }}">
+            <svg class="rw__i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+            <svg class="rw__i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg>
+          </button>
+          <button type="button" class="rw__icon" data-rw-next aria-label="{{ 'runway.next' | t | escape }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg></button>
+        </div>
+
+        <div class="rw__lb" data-rw-lb data-word="{{ 'runway.look' | t | escape }}" role="region" aria-label="{{ 'runway.view_look_region' | t | escape }}" aria-hidden="true" inert>
+          <div class="rw__lb-stage" data-rw-lb-stage></div>
+          <div class="rw__lb-top">
+            <p class="rw__lb-cap"><span class="rw__lb-kicker" data-rw-lb-kicker></span><span class="rw__lb-name" data-rw-lb-name></span></p>
+            <button type="button" class="rw__lb-close" data-rw-zoom-close aria-label="{{ 'runway.close' | t | escape }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+          </div>
+          <p class="rw__lb-hint">{{ 'runway.hint' | t }}</p>
+        </div>
+      </div>
+
+      <div class="rw__panel{% if s.panel_rule %} has-rule{% endif %}">
+        <div class="rw__panel-inner">
+          <div class="rw__panel-head">
+            <{{ panel_tag }} class="rw__panel-title">{{ panel_title | escape }}</{{ panel_tag }}>
+            <span class="rw__label" data-rw-pieces>{{ first_pieces }}</span>
+          </div>
+          {{ panels_html }}
+        </div>
+      </div>
+    </div>
+  </div>
+</runway-section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Runway — Try the Look",
+  "tag": "section",
+  "class": "dp-runway-section",
+  "max_blocks": 12,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Încearcă look-ul.", "info": "Empty = collection title." },
+    {
+      "type": "select", "id": "title_tag", "label": "Title tag", "default": "h1",
+      "options": [ { "value": "h1", "label": "H1 (page title)" }, { "value": "h2", "label": "H2" } ],
+      "info": "Keep H1 when the product grid below hides its own title."
+    },
+    { "type": "textarea", "id": "subtitle", "label": "Subtitle", "default": "Șase ținute, de la cap la picioare. Atinge un punct pentru a vedea piesa." },
+    { "type": "text", "id": "panel_title", "label": "Panel heading", "default": "În acest look" },
+    { "type": "text", "id": "bundle_title", "label": "Bundle title", "default": "Completează look-ul" },
+
+    { "type": "header", "content": "Runway" },
+    {
+      "type": "select", "id": "style", "label": "Desktop layout", "default": "ring",
+      "options": [ { "value": "ring", "label": "3D ring" }, { "value": "line", "label": "Classic diagonal line" } ]
+    },
+    {
+      "type": "select", "id": "mobile_style", "label": "Phone layout", "default": "classic",
+      "options": [ { "value": "classic", "label": "Classic diagonal line" }, { "value": "ring", "label": "3D ring" } ]
+    },
+    {
+      "type": "select", "id": "feel", "label": "Motion feel", "default": "balanced",
+      "options": [ { "value": "snappy", "label": "Snappy" }, { "value": "balanced", "label": "Balanced" }, { "value": "gentle", "label": "Gentle" } ]
+    },
+    { "type": "checkbox", "id": "depth_blur", "label": "Depth blur on figures in the queue", "default": true },
+    { "type": "checkbox", "id": "motion_blur", "label": "Motion blur (line layout, desktop)", "default": true },
+    { "type": "checkbox", "id": "reflect", "label": "Floor reflection", "default": false, "info": "Chrome, Edge and Safari only." },
+    {
+      "type": "select", "id": "pins_mode", "label": "Product pins", "default": "popup",
+      "options": [ { "value": "popup", "label": "Only in the View look popup" }, { "value": "runway", "label": "Also on the front model" } ]
+    },
+
+    { "type": "header", "content": "Height" },
+    { "type": "checkbox", "id": "fit", "label": "Desktop: fit under the header", "default": true, "info": "Header + runway fill exactly one screen." },
+    {
+      "type": "select", "id": "height_mode", "label": "Desktop height", "default": "original",
+      "options": [ { "value": "original", "label": "Full screen" }, { "value": "custom", "label": "Custom" } ]
+    },
+    { "type": "range", "id": "height_vh", "label": "Desktop custom height", "min": 50, "max": 120, "step": 1, "unit": "%", "default": 100 },
+    {
+      "type": "select", "id": "mobile_height_mode", "label": "Phone height", "default": "custom",
+      "options": [ { "value": "original", "label": "Full screen" }, { "value": "custom", "label": "Custom" } ]
+    },
+    { "type": "range", "id": "mobile_height_vh", "label": "Phone custom height", "min": 50, "max": 120, "step": 1, "unit": "%", "default": 109, "info": "Runway + docked product panel, as % of the screen height." },
+
+    { "type": "header", "content": "Autoplay" },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay", "default": true, "info": "Never runs in the theme editor or with reduced motion. Stops for good once a shopper works with the products." },
+    { "type": "range", "id": "speed", "label": "Seconds per look", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 5 },
+
+    { "type": "header", "content": "Cart" },
+    {
+      "type": "select", "id": "after_add", "label": "After adding to cart", "default": "stay",
+      "options": [ { "value": "stay", "label": "Stay and show a message" }, { "value": "open-cart", "label": "Open the cart drawer" } ]
+    },
+    {
+      "type": "range", "id": "bundle_discount_percent", "label": "Bundle discount shown", "min": 0, "max": 50, "step": 1, "unit": "%", "default": 0,
+      "info": "Use only if a real automatic discount applies at checkout (EU price rules). 0 = plain total, no strikethrough."
+    },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "c_stage", "label": "Stage", "default": "#ffffff" },
+    { "type": "color", "id": "c_panel", "label": "Panel", "default": "#ffffff" },
+    { "type": "color", "id": "c_text", "label": "Text and buttons", "default": "#151413" },
+    { "type": "color", "id": "c_muted", "label": "Muted text", "default": "#66625c" },
+    { "type": "color", "id": "c_accent", "label": "Accent", "default": "#0e0e0e" },
+    { "type": "color", "id": "c_on_accent", "label": "Text on accent", "default": "#ffffff" },
+    { "type": "color", "id": "c_line", "label": "Lines", "default": "#c8c8c8" },
+
+    { "type": "header", "content": "Shape and size" },
+    { "type": "range", "id": "title_size_d", "label": "Title size, desktop", "min": 28, "max": 80, "step": 1, "unit": "px", "default": 46 },
+    { "type": "range", "id": "title_size_m", "label": "Title size, phone", "min": 18, "max": 40, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "panel_width", "label": "Panel width", "min": 300, "max": 480, "step": 10, "unit": "px", "default": 380 },
+    { "type": "range", "id": "thumb_d", "label": "Thumbnail, desktop", "min": 60, "max": 140, "step": 2, "unit": "px", "default": 92 },
+    { "type": "range", "id": "thumb_m", "label": "Thumbnail, phone", "min": 44, "max": 100, "step": 2, "unit": "px", "default": 62 },
+    { "type": "range", "id": "thumb_radius", "label": "Thumbnail radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "btn_radius", "label": "Button radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "pill_radius", "label": "Size pill radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 30 },
+    { "type": "range", "id": "add_radius", "label": "Plus button ring radius", "min": 0, "max": 22, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "bar_radius", "label": "Phone panel and sheet radius", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "checkbox", "id": "dividers", "label": "Divider lines between pieces", "default": true },
+    { "type": "checkbox", "id": "panel_rule", "label": "Panel border lines", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Look name", "default": "LZRD Nocturn" },
+        {
+          "type": "image_picker", "id": "model_image", "label": "Model cut-out",
+          "info": "Transparent full-body PNG/WebP, 9:16 (about 1100 × 1956), feet at the bottom. Empty = metafield dp.model_cutout of the first product, else a placeholder silhouette."
+        },
+        { "type": "header", "content": "Piece 1" },
+        { "type": "product", "id": "product_1", "label": "Product" },
+        { "type": "range", "id": "pin_x_1", "label": "Pin from left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "pin_y_1", "label": "Pin from top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 28 },
+        { "type": "text", "id": "tag_1", "label": "Tag", "info": "Optional, e.g. Nou" },
+        { "type": "header", "content": "Piece 2" },
+        { "type": "product", "id": "product_2", "label": "Product" },
+        { "type": "range", "id": "pin_x_2", "label": "Pin from left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 48 },
+        { "type": "range", "id": "pin_y_2", "label": "Pin from top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 58 },
+        { "type": "text", "id": "tag_2", "label": "Tag" },
+        { "type": "header", "content": "Piece 3" },
+        { "type": "product", "id": "product_3", "label": "Product" },
+        { "type": "range", "id": "pin_x_3", "label": "Pin from left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 45 },
+        { "type": "range", "id": "pin_y_3", "label": "Pin from top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 88 },
+        { "type": "text", "id": "tag_3", "label": "Tag" },
+        { "type": "header", "content": "Piece 4" },
+        { "type": "product", "id": "product_4", "label": "Product" },
+        { "type": "range", "id": "pin_x_4", "label": "Pin from left", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 34 },
+        { "type": "range", "id": "pin_y_4", "label": "Pin from top", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 52 },
+        { "type": "text", "id": "tag_4", "label": "Tag" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Runway — Try the Look",
+      "blocks": [
+        { "type": "look", "settings": { "name": "LZRD Nocturn" } },
+        { "type": "look", "settings": { "name": "Piton de oraș" } },
+        { "type": "look", "settings": { "name": "Galerie" } },
+        { "type": "look", "settings": { "name": "Studio" } },
+        { "type": "look", "settings": { "name": "Weekend" } },
+        { "type": "look", "settings": { "name": "Seară" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

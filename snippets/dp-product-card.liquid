@@ -1,0 +1,94 @@
+{%- comment -%}
+  dp-product-card (agent A) — dark "museum" product card; also works inside
+  body[data-dp-scheme="light"] (runway) because it only uses scheme tokens.
+  Params:
+    product     (required; blank renders an editor placeholder card)
+    lazy        (optional, default true) false = eager + fetchpriority high (above the fold)
+    index       (optional) position in the grid, exposed as --dp-i for staggered reveals
+    sizes       (optional) image sizes attribute
+    section_id  (optional) used for a unique element id
+    heading_tag (optional, default h3)
+  Reads metafields: dp.leather_type (material line), dp.edition (badge, only when set).
+  Unknown params are ignored. Styles live in dp-chrome.css (.dp-pcard).
+{%- endcomment -%}
+{%- liquid
+  assign dp_lazy = true
+  if lazy == false
+    assign dp_lazy = false
+  endif
+  assign dp_loading = 'lazy'
+  assign dp_priority = 'auto'
+  unless dp_lazy
+    assign dp_loading = 'eager'
+    assign dp_priority = 'high'
+  endunless
+  assign dp_sizes = sizes | default: '(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign dp_i = index | default: 0
+  assign dp_tag = heading_tag | default: 'h3'
+  assign dp_uid = section_id | default: 'card'
+-%}
+{%- if product != blank -%}
+  {%- liquid
+    assign dp_img = product.featured_media.preview_image
+    assign dp_img_2 = nil
+    if product.media.size > 1
+      assign dp_img_2 = product.media[1].preview_image
+    endif
+    assign dp_alt = product.featured_media.alt | default: product.title
+    assign dp_leather = product.metafields.dp.leather_type.value
+    assign dp_edition = product.metafields.dp.edition.value
+  -%}
+  <article
+    class="dp-pcard{% unless product.available %} is-soldout{% endunless %}{% if dp_img_2 != blank %} has-alt{% endif %}"
+    id="DpCard-{{ dp_uid }}-{{ product.id }}"
+    data-product-id="{{ product.id }}"
+    data-product-handle="{{ product.handle }}"
+    style="--dp-i: {{ dp_i }};"
+  >
+    <div class="dp-pcard__media">
+      {%- if dp_img != blank -%}
+        {{- dp_img | image_url: width: 1400 | image_tag:
+            widths: '360, 540, 720, 960, 1200, 1400',
+            sizes: dp_sizes,
+            loading: dp_loading,
+            fetchpriority: dp_priority,
+            alt: dp_alt,
+            class: 'dp-pcard__img dp-pcard__img--primary'
+        -}}
+        {%- if dp_img_2 != blank -%}
+          {{- dp_img_2 | image_url: width: 1400 | image_tag:
+              widths: '360, 540, 720, 960, 1200, 1400',
+              sizes: dp_sizes,
+              loading: 'lazy',
+              alt: '',
+              class: 'dp-pcard__img dp-pcard__img--alt'
+          -}}
+        {%- endif -%}
+      {%- else -%}
+        {{- 'product-1' | placeholder_svg_tag: 'dp-placeholder dp-pcard__placeholder' -}}
+      {%- endif -%}
+      {%- if dp_edition != blank -%}
+        <span class="dp-pcard__badge">{{ dp_edition }}</span>
+      {%- endif -%}
+    </div>
+    <div class="dp-pcard__info">
+      <{{ dp_tag }} class="dp-pcard__title">
+        <a class="dp-pcard__link" href="{{ product.url }}">{{ product.title }}</a>
+      </{{ dp_tag }}>
+      {%- if dp_leather != blank -%}
+        <p class="dp-pcard__leather">{{ dp_leather }}</p>
+      {%- endif -%}
+      {%- render 'dp-price', product: product, class: 'dp-price--card' -%}
+    </div>
+  </article>
+{%- else -%}
+  <article class="dp-pcard dp-pcard--placeholder" style="--dp-i: {{ dp_i }};">
+    <div class="dp-pcard__media">
+      {{- 'product-1' | placeholder_svg_tag: 'dp-placeholder dp-pcard__placeholder' -}}
+    </div>
+    <div class="dp-pcard__info">
+      <{{ dp_tag }} class="dp-pcard__title">{{ 'general.placeholder_product' | t }}</{{ dp_tag }}>
+      <p class="dp-pcard__leather">{{ 'general.placeholder_leather' | t }}</p>
+    </div>
+  </article>
+{%- endif -%}

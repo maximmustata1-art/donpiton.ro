@@ -1,0 +1,94 @@
+{%- comment -%}
+  dp-product-gallery — museum gallery for the PDP.
+  Params: product, scrub_url (string, optional), scrub_poster (image, optional), enable_zoom (bool)
+  Slides: optional 360 view first, then product.media (image / video / external_video / model).
+{%- endcomment -%}
+{%- liquid
+  assign total = product.media.size
+  if scrub_url != blank
+    assign total = total | plus: 1
+  endif
+  assign first_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+-%}
+<div class="dp-gal" data-dp-gallery role="region" aria-roledescription="carousel" aria-label="{{ 'products.gallery_label' | t }}">
+  <div class="dp-gal__rail" data-dp-gallery-rail>
+    <ul class="dp-gal__track" data-dp-gallery-track tabindex="0">
+      {%- if scrub_url != blank -%}
+        <li class="dp-gal__slide dp-gal__slide--360" data-dp-slide data-media-id="scrub" data-media-type="scrub" aria-label="{{ 'products.view_360_label' | t }}">
+          <div class="dp-scrub" data-dp-scrub data-src="{{ scrub_url }}" {% if product.metafields.dp.scrub_anchors != blank %}data-anchors="{{ product.metafields.dp.scrub_anchors.value | json | escape }}"{% endif %}>
+            <video class="dp-scrub__video" muted playsinline preload="metadata" disablepictureinpicture {% if scrub_poster %}poster="{{ scrub_poster | image_url: width: 1400 }}"{% endif %} tabindex="-1" aria-hidden="true"></video>
+            <span class="dp-scrub__hint dp-label" aria-hidden="true">{{ 'products.drag_hint' | t }}</span>
+            <label class="dp-scrub__rotate">
+              <span class="dp-sr">{{ 'products.rotate' | t }}</span>
+              <input type="range" min="0" max="1000" value="500" step="1" data-dp-scrub-range>
+            </label>
+          </div>
+        </li>
+      {%- endif -%}
+      {%- for media in product.media -%}
+        {%- liquid
+          assign idx = forloop.index
+          if scrub_url != blank
+            assign idx = idx | plus: 1
+          endif
+          assign lazy_value = 'lazy'
+          assign prio = nil
+          if forloop.first and scrub_url == blank
+            assign lazy_value = 'eager'
+            assign prio = 'high'
+          endif
+        -%}
+        <li class="dp-gal__slide" data-dp-slide data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}" aria-roledescription="slide" aria-label="{{ 'products.slide_of' | t: n: idx, total: total }}">
+          {%- case media.media_type -%}
+            {%- when 'image' -%}
+              <button type="button" class="dp-gal__zoom" data-dp-zoom data-full="{{ media.preview_image | image_url: width: 2400 }}" data-alt="{{ media.alt | escape }}" {% unless enable_zoom %}disabled tabindex="-1"{% endunless %} aria-label="{{ 'products.zoom' | t }}">
+                {{- media.preview_image | image_url: width: 1600 | image_tag:
+                  widths: '600, 900, 1200, 1600',
+                  sizes: '(min-width: 1100px) 56vw, 100vw',
+                  loading: lazy_value,
+                  fetchpriority: prio,
+                  alt: media.alt | default: product.title,
+                  class: 'dp-gal__img' -}}
+              </button>
+            {%- when 'video' -%}
+              {{ media | video_tag: image_size: '1400x', autoplay: false, loop: false, muted: false, controls: true, class: 'dp-gal__video', playsinline: true, preload: 'none' }}
+            {%- when 'external_video' -%}
+              <div class="dp-gal__embed">{{ media | external_video_tag }}</div>
+            {%- when 'model' -%}
+              <div class="dp-gal__model" data-dp-model>
+                {{ media | model_viewer_tag: image_size: '1400x', toggleable: true, reveal: 'interaction' }}
+              </div>
+          {%- endcase -%}
+        </li>
+      {%- endfor -%}
+      {%- if total == 0 -%}
+        <li class="dp-gal__slide dp-gal__slide--empty" data-dp-slide aria-hidden="true">
+          <div class="dp-gal__placeholder dp-dotgrid">{{ 'image' | placeholder_svg_tag: 'dp-gal__img' }}</div>
+        </li>
+      {%- endif -%}
+    </ul>
+    {%- if total > 1 -%}
+      <button type="button" class="dp-gal__nav dp-gal__nav--prev" data-dp-prev aria-label="{{ 'products.previous' | t }}">←</button>
+      <button type="button" class="dp-gal__nav dp-gal__nav--next" data-dp-next aria-label="{{ 'products.next' | t }}">→</button>
+      <p class="dp-gal__counter dp-label" data-dp-counter aria-live="polite"><span data-dp-counter-cur>1</span> / {{ total }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if total > 1 -%}
+    <ul class="dp-gal__thumbs" data-dp-thumbs aria-label="{{ 'products.thumbnails' | t }}">
+      {%- if scrub_url != blank -%}
+        <li><button type="button" class="dp-gal__thumb dp-gal__thumb--text" data-dp-thumb="scrub" aria-label="{{ 'products.view_360_label' | t }}"><span class="dp-label">{{ 'products.view_360' | t }}</span></button></li>
+      {%- endif -%}
+      {%- for media in product.media -%}
+        <li>
+          <button type="button" class="dp-gal__thumb" data-dp-thumb="{{ media.id }}" aria-label="{{ 'products.slide_of' | t: n: forloop.index, total: product.media.size }}">
+            {{- media.preview_image | image_url: width: 160 | image_tag: widths: '80, 160', sizes: '72px', loading: 'lazy', alt: '' -}}
+            {%- if media.media_type != 'image' -%}
+              <span class="dp-gal__badge dp-label">{%- if media.media_type == 'model' -%}{{ 'products.model_3d' | t }}{%- else -%}{{ 'products.video' | t }}{%- endif -%}</span>
+            {%- endif -%}
+          </button>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>

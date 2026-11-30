@@ -1,0 +1,225 @@
+{%- comment -%}
+  dp-main-cart (agent A) — full cart page (templates/cart.json).
+  Works without JS (form POST to /cart with updates[] + "Actualizează" + checkout).
+  With JS, <dp-cart-page> (dp-chrome.js) changes lines through DonPiton.cart.change
+  and re-renders [data-dp-cart-content] via ?section_id=.
+{%- endcomment -%}
+{%- liquid
+  assign dp_free_cents = 0
+  if settings.free_shipping_threshold != blank and settings.free_shipping_threshold > 0 and cart.currency.iso_code == shop.currency
+    assign dp_free_cents = settings.free_shipping_threshold | times: 100 | round
+  endif
+  assign dp_runway = settings.cart_runway_collection
+  assign dp_vault = settings.cart_vault_collection
+-%}
+<dp-cart-page class="dp-cart-page" data-section-id="{{ section.id }}">
+  <div class="dp-container">
+    <div data-dp-cart-content>
+      <div class="dp-cart-page__head">
+        <h1 class="dp-cart-page__title" tabindex="-1" data-dp-cart-heading>{{ section.settings.heading | default: 'Coș' }}</h1>
+        {%- if cart.item_count > 0 -%}
+          <p class="dp-label">{{ 'cart.items_count' | t: items: cart.item_count }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <form class="dp-cart-page__layout" id="DpCartForm" action="{{ routes.cart_url }}" method="post" novalidate>
+          <div class="dp-cart-page__main">
+            {%- if dp_free_cents > 0 -%}
+              {%- liquid
+                assign dp_remaining = dp_free_cents | minus: cart.total_price
+                assign dp_pct = cart.total_price | times: 100 | divided_by: dp_free_cents
+                if dp_pct > 100
+                  assign dp_pct = 100
+                endif
+                assign dp_remaining_fmt = dp_remaining | money
+              -%}
+              <div class="dp-ship" style="padding-top: 20px;">
+                <p>
+                  {%- if dp_remaining > 0 -%}
+                    {{ 'cart.free_shipping.remaining' | t: amount: dp_remaining_fmt }}
+                  {%- else -%}
+                    {{ 'cart.free_shipping.reached' | t }}
+                  {%- endif -%}
+                </p>
+                <div class="dp-ship__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ dp_pct }}" aria-label="{{ 'cart.free_shipping.label' | t }}">
+                  <span style="--p: {{ dp_pct }}%;"></span>
+                </div>
+              </div>
+            {%- endif -%}
+
+            <ul class="dp-lines" role="list" aria-label="{{ 'cart.lines_label' | t }}">
+              {%- for item in cart.items -%}
+                {%- liquid
+                  assign dp_title = item.product.title | default: item.title
+                  assign dp_leather = item.product.metafields.dp.leather_type.value
+                  assign dp_max = ''
+                  if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+                    assign dp_max = item.variant.inventory_quantity
+                    if dp_max < item.quantity
+                      assign dp_max = item.quantity
+                    endif
+                  endif
+                -%}
+                <li class="dp-line" data-line-key="{{ item.key }}">
+                  <a class="dp-line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if item.image != blank -%}
+                      {{- item.image | image_url: width: 420 | image_tag: widths: '140, 210, 280, 420', sizes: '(min-width: 750px) 140px, 104px', loading: 'lazy', alt: '' -}}
+                    {%- else -%}
+                      {{- 'product-1' | placeholder_svg_tag: 'dp-placeholder' -}}
+                    {%- endif -%}
+                  </a>
+                  <div class="dp-line__body">
+                    <div class="dp-line__top">
+                      <a class="dp-line__title" href="{{ item.url }}">{{ dp_title }}</a>
+                      <div class="dp-line__price">
+                        {%- if item.original_line_price > item.final_line_price -%}
+                          <s><span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>{{ item.original_line_price | money }}</s>
+                        {%- endif -%}
+                        <span>{{ item.final_line_price | money }}</span>
+                      </div>
+                    </div>
+                    {%- unless item.product.has_only_default_variant -%}
+                      <p class="dp-line__meta">
+                        {%- for option in item.options_with_values -%}
+                          {{ option.name }}: {{ option.value }}{% unless forloop.last %} · {% endunless %}
+                        {%- endfor -%}
+                      </p>
+                    {%- endunless -%}
+                    {%- if dp_leather != blank -%}
+                      <p class="dp-line__meta">{{ dp_leather }}</p>
+                    {%- endif -%}
+                    {%- for property in item.properties -%}
+                      {%- assign dp_first = property.first | slice: 0 -%}
+                      {%- if property.last != blank and dp_first != '_' -%}
+                        <p class="dp-line__meta">{{ property.first }}: {% if property.last contains '/uploads/' %}<a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>{% else %}{{ property.last }}{% endif %}</p>
+                      {%- endif -%}
+                    {%- endfor -%}
+                    {%- for allocation in item.line_level_discount_allocations -%}
+                      <p class="dp-line__meta">{{ allocation.discount_application.title }} (−{{ allocation.amount | money }})</p>
+                    {%- endfor -%}
+                    {%- if item.quantity > 1 -%}
+                      {%- assign dp_each = item.final_price | money -%}
+                      <p class="dp-line__meta">{{ 'cart.each' | t: price: dp_each }}</p>
+                    {%- endif -%}
+
+                    <div class="dp-line__actions">
+                      <div class="dp-qty" role="group" aria-label="{{ 'cart.quantity_for' | t: title: dp_title }}">
+                        <button type="button" class="dp-qty__btn" data-dp-qty="minus" aria-label="{{ 'cart.decrease' | t: title: dp_title }}">−</button>
+                        <input
+                          class="dp-qty__input"
+                          type="number"
+                          name="updates[]"
+                          id="DpCartQty-{{ forloop.index }}"
+                          value="{{ item.quantity }}"
+                          min="0"
+                          {% if dp_max != '' %}max="{{ dp_max }}"{% endif %}
+                          inputmode="numeric"
+                          aria-label="{{ 'cart.quantity' | t }}"
+                          data-dp-qty-input
+                        >
+                        <button type="button" class="dp-qty__btn" data-dp-qty="plus" aria-label="{{ 'cart.increase' | t: title: dp_title }}"{% if dp_max != '' and item.quantity >= dp_max %} disabled{% endif %}>+</button>
+                      </div>
+                      <a class="dp-line__remove dp-link dp-link--quiet" href="{{ item.url_to_remove }}" data-dp-remove>
+                        {{- 'cart.remove' | t -}}<span class="dp-sr"> {{ dp_title }}</span>
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              {%- endfor -%}
+            </ul>
+            <button type="submit" name="update" class="dp-btn dp-btn--ghost dp-cart-page__update">{{ 'cart.update' | t }}</button>
+          </div>
+
+          <aside class="dp-cart-page__aside dp-glass" aria-labelledby="DpCartSummary-{{ section.id }}">
+            <h2 class="dp-label" id="DpCartSummary-{{ section.id }}">{{ 'cart.summary' | t }}</h2>
+            <div class="dp-cart-sum">
+              {%- for discount in cart.cart_level_discount_applications -%}
+                <div class="dp-cart-sum__row dp-cart-sum__discount">
+                  <span>{{ discount.title }}</span>
+                  <span>−{{ discount.total_allocated_amount | money }}</span>
+                </div>
+              {%- endfor -%}
+              <div class="dp-cart-sum__row dp-cart-sum__row--total">
+                <span>{{ 'cart.subtotal' | t }}</span>
+                <span>{{ cart.total_price | money_with_currency }}</span>
+              </div>
+              <p class="dp-cart-sum__note">{{ 'cart.taxes_shipping' | t }}</p>
+            </div>
+
+            {%- if section.settings.show_note -%}
+              <div class="dp-cart-page__note">
+                <label class="dp-field__label" for="DpCartNote-{{ section.id }}">{{ 'cart.note' | t }}</label>
+                <textarea class="dp-textarea" id="DpCartNote-{{ section.id }}" name="note" placeholder="{{ 'cart.note_placeholder' | t }}" data-dp-cart-note>{{ cart.note }}</textarea>
+              </div>
+            {%- endif -%}
+
+            <button type="submit" name="checkout" class="dp-btn dp-btn--block">
+              <span data-dp-scramble aria-hidden="true">{{ 'cart.checkout' | t }}</span>
+              <span class="dp-sr">{{ 'cart.checkout' | t }}</span>
+            </button>
+
+            {%- if additional_checkout_buttons and section.settings.show_dynamic_checkout -%}
+              <div class="dp-cart-page__dynamic">{{ content_for_additional_checkout_buttons }}</div>
+            {%- endif -%}
+
+            <div class="dp-cart-page__promises">
+              {%- if settings.delivery_promise != blank -%}<p>{{ settings.delivery_promise }}</p>{%- endif -%}
+              {%- if settings.returns_promise != blank -%}<p>{{ settings.returns_promise }}</p>{%- endif -%}
+              {%- if settings.payment_note != blank -%}<p>{{ settings.payment_note }}</p>{%- endif -%}
+            </div>
+          </aside>
+        </form>
+      {%- else -%}
+        <div class="dp-cart-empty">
+          <p class="dp-cart-empty__title">{{ 'cart.empty' | t }}</p>
+          <p class="dp-cart-empty__text">{{ section.settings.empty_text }}</p>
+          <div class="dp-cart-empty__actions">
+            {%- if dp_runway != blank -%}
+              <a class="dp-btn" href="{{ dp_runway.url }}">{{ 'cart.empty_runway' | t }}</a>
+            {%- endif -%}
+            {%- if dp_vault != blank -%}
+              <a class="dp-btn{% if dp_runway != blank %} dp-btn--ghost{% endif %}" href="{{ dp_vault.url }}">{{ 'cart.empty_vault' | t }}</a>
+            {%- endif -%}
+            {%- if dp_runway == blank and dp_vault == blank -%}
+              <a class="dp-btn" href="{{ routes.all_products_collection_url }}">{{ 'cart.empty_browse' | t }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</dp-cart-page>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Coș"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note",
+      "label": "Show order note",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show express checkout buttons",
+      "info": "Apple Pay / Google Pay / Shop Pay buttons, when enabled in your payment settings.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty cart text",
+      "default": "rare by nature. scarce by design."
+    }
+  ]
+}
+{% endschema %}

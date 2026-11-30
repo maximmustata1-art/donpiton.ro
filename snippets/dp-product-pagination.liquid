@@ -1,0 +1,28 @@
+{%- comment -%} Params: paginate (the paginate object). Numbered, accessible, quiet. {%- endcomment -%}
+{%- if paginate.pages > 1 -%}
+  <nav class="dp-pager" aria-label="{{ 'collections.pagination_label' | t }}" data-dp-pager>
+    {%- if paginate.previous -%}
+      <a class="dp-pager__step" href="{{ paginate.previous.url }}" rel="prev">{{ 'collections.previous' | t }}</a>
+    {%- else -%}
+      <span class="dp-pager__step is-disabled" aria-hidden="true">{{ 'collections.previous' | t }}</span>
+    {%- endif -%}
+    <ul class="dp-pager__list">
+      {%- for part in paginate.parts -%}
+        <li>
+          {%- if part.is_link -%}
+            <a class="dp-pager__num" href="{{ part.url }}" aria-label="{{ 'collections.page' | t: page: part.title }}">{{ part.title }}</a>
+          {%- elsif part.title == paginate.current_page -%}
+            <span class="dp-pager__num is-current" aria-current="page">{{ part.title }}</span>
+          {%- else -%}
+            <span class="dp-pager__gap">{{ part.title }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- if paginate.next -%}
+      <a class="dp-pager__step" href="{{ paginate.next.url }}" rel="next">{{ 'collections.next' | t }}</a>
+    {%- else -%}
+      <span class="dp-pager__step is-disabled" aria-hidden="true">{{ 'collections.next' | t }}</span>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

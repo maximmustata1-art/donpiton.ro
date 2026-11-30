@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-main-page",
+      "settings": {
+        "show_title": true,
+        "eyebrow": "",
+        "width": "narrow"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

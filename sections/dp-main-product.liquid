@@ -1,0 +1,272 @@
+{{ 'dp-product.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  dp-main-product — museum-style product page. Black (#050505), large media, quiet info column.
+  Honesty: the material shown comes ONLY from metafield dp.leather_type; "Piele exotică autentică" is shown ONLY when dp.genuine_exotic is true.
+{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'dp-pform-' | append: section.id
+  assign mf = product.metafields.dp
+
+  assign leather = mf.leather_type.value
+  assign genuine = mf.genuine_exotic.value
+  assign edition = mf.edition.value
+  assign dimensions = mf.dimensions.value
+  assign care = mf.care.value
+  assign origin = mf.origin.value
+  assign cites = mf.cites_note.value
+  assign gpsr = mf.gpsr.value
+  if gpsr == blank
+    assign gpsr = settings.legal_gpsr
+  endif
+
+  comment
+    Scrub (360°) source: direct URL wins, else the uploaded video file's mp4 source.
+  endcomment
+  assign scrub_url = mf.scrub_video_url.value
+  if scrub_url == blank and mf.scrub_video.value != blank
+    assign scrub_file = mf.scrub_video.value
+    for src in scrub_file.sources
+      if src.format == 'mp4' and scrub_url == blank
+        assign scrub_url = src.url
+      endif
+    endfor
+  endif
+  assign scrub_poster = product.featured_media.preview_image
+
+  assign checkout_on = section.settings.show_dynamic_checkout
+  assign after_add_open = section.settings.open_cart_after_add
+-%}
+
+<dp-product class="dp-pdp" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-open-cart="{{ after_add_open }}" data-scheme="dark">
+  <nav class="dp-pdp__crumbs dp-container" aria-label="{{ 'products.breadcrumb_label' | t }}">
+    <ol>
+      <li><a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a></li>
+      {%- if collection != blank -%}
+        <li><a href="{{ collection.url }}">{{ collection.title }}</a></li>
+      {%- endif -%}
+      <li aria-current="page"><span>{{ product.title }}</span></li>
+    </ol>
+  </nav>
+
+  <div class="dp-pdp__grid dp-container">
+    <div class="dp-pdp__media">
+      {%- render 'dp-product-gallery', product: product, scrub_url: scrub_url, scrub_poster: scrub_poster, enable_zoom: section.settings.enable_zoom -%}
+    </div>
+
+    <div class="dp-pdp__info">
+      <div class="dp-pdp__info-inner">
+        <div class="dp-pdp__top">
+          {%- if section.settings.show_vendor -%}
+            <p class="dp-label dp-pdp__vendor">{%- if product.vendor != blank -%}{{ product.vendor }}{%- else -%}{{ 'products.vendor_fallback' | t }}{%- endif -%}</p>
+          {%- endif -%}
+          {%- if edition != blank -%}
+            <p class="dp-pdp__edition dp-glass"><span class="dp-label">{{ 'products.edition' | t }}</span> <span class="dp-pdp__edition-val">{{ edition | escape }}</span></p>
+          {%- endif -%}
+        </div>
+
+        <h1 class="dp-pdp__title" data-dp-scramble-title>{{ product.title }}</h1>
+
+        <div class="dp-pdp__price" data-dp-price aria-live="polite">
+          {%- render 'dp-price', product: product, variant: current_variant -%}
+        </div>
+
+        {%- form 'product', product, id: form_id, class: 'dp-pform', novalidate: 'novalidate', data-dp-form: '' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-dp-variant-id>
+
+          {%- unless product.has_only_default_variant -%}
+            <div class="dp-pform__options">
+              {%- for option in product.options_with_values -%}
+                <fieldset class="dp-opt" data-dp-option="{{ forloop.index0 }}">
+                  <legend class="dp-label">{{ option.name }}<span class="dp-opt__sel" data-dp-opt-selected>{{ option.selected_value }}</span></legend>
+                  <div class="dp-opt__vals">
+                    {%- for value in option.values -%}
+                      <label class="dp-pillopt">
+                        <input type="radio" name="dp-opt-{{ section.id }}-{{ forloop.parentloop.index0 }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                        <span class="dp-pillopt__label">{{ value }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            </div>
+          {%- endunless -%}
+
+          <div class="dp-pform__buy">
+            {%- if section.settings.show_quantity -%}
+              <div class="dp-qty" data-dp-qty>
+                <span class="dp-label dp-qty__label" id="{{ form_id }}-qty">{{ 'products.quantity' | t }}</span>
+                <div class="dp-qty__ctrl" role="group" aria-labelledby="{{ form_id }}-qty">
+                  <button type="button" class="dp-qty__btn" data-dp-qty-minus aria-label="{{ 'products.quantity_decrease' | t }}">−</button>
+                  <input class="dp-qty__input" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric" data-dp-qty-input aria-labelledby="{{ form_id }}-qty">
+                  <button type="button" class="dp-qty__btn" data-dp-qty-plus aria-label="{{ 'products.quantity_increase' | t }}">+</button>
+                </div>
+              </div>
+            {%- else -%}
+              <input type="hidden" name="quantity" value="1" data-dp-qty-input>
+            {%- endif -%}
+
+            <button type="submit" class="dp-atc" data-dp-atc {% unless current_variant.available %}disabled{% endunless %}
+              data-label-add="{{ 'products.add_to_cart' | t | escape }}" data-label-adding="{{ 'products.adding' | t | escape }}"
+              data-label-added="{{ 'products.added' | t | escape }}" data-label-sold="{{ 'products.sold_out' | t | escape }}" data-label-unavailable="{{ 'products.unavailable' | t | escape }}">
+              <span class="dp-atc__label" data-dp-atc-label>{%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</span>
+              <span class="dp-atc__shine" aria-hidden="true"></span>
+            </button>
+
+            {%- if checkout_on -%}
+              <div class="dp-pform__checkout" data-dp-checkout>{{ form | payment_button }}</div>
+            {%- endif -%}
+          </div>
+          <p class="dp-pform__error" data-dp-error role="alert" hidden></p>
+        {%- endform -%}
+
+        <ul class="dp-promise" aria-label="{{ 'products.delivery_label' | t }} / {{ 'products.returns_label' | t }}">
+          {%- if settings.delivery_promise != blank -%}
+            <li><span class="dp-label">{{ 'products.delivery_label' | t }}</span><span class="dp-promise__txt">{{ settings.delivery_promise }}</span></li>
+          {%- endif -%}
+          <li><span class="dp-label">{{ 'products.returns_label' | t }}</span><span class="dp-promise__txt">{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</span></li>
+        </ul>
+        {%- comment -%} EU harmonised legal-guarantee notice (Reg. (EU) 2025/1960), mandatory at the online point of sale since 27.09.2026 {%- endcomment -%}
+        {%- if settings.legal_guarantee_image != blank or settings.legal_guarantee_text != blank -%}
+          <div class="dp-guarantee">
+            {%- if settings.legal_guarantee_image != blank -%}
+              {%- capture g_alt -%}{{ settings.legal_guarantee_text | default: 'Garanție legală de conformitate' | strip_html | escape }}{%- endcapture -%}
+              {%- if settings.legal_guarantee_url != blank -%}<a href="{{ settings.legal_guarantee_url }}">{%- endif -%}
+              {{ settings.legal_guarantee_image | image_url: width: 840 | image_tag: loading: 'lazy', widths: '420, 640, 840', sizes: '(min-width: 1100px) 420px, 90vw', alt: g_alt, class: 'dp-guarantee__img' }}
+              {%- if settings.legal_guarantee_url != blank -%}</a>{%- endif -%}
+            {%- else -%}
+              <p class="dp-guarantee__txt">{{ settings.legal_guarantee_text }}{% if settings.legal_guarantee_url != blank %} <a class="dp-link" href="{{ settings.legal_guarantee_url }}">{{ 'products.guarantee_link' | t }}</a>{% endif %}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <p class="dp-pdp__paynote">{%- if settings.payment_note != blank -%}{{ settings.payment_note }}{%- else -%}{{ 'products.payment_note' | t }}{%- endif -%}</p>
+
+        {%- if section.settings.show_sku and current_variant.sku != blank -%}
+          <p class="dp-pdp__sku dp-label"><span>{{ 'products.sku' | t }}</span> <span data-dp-sku>{{ current_variant.sku }}</span></p>
+        {%- endif -%}
+
+        <div class="dp-acc">
+          {%- if product.description != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}" open>
+              <summary><span class="dp-label">{{ 'products.accordion.description' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body rte">{{ product.description }}</div>
+            </details>
+          {%- endif -%}
+
+          {%- if leather != blank or genuine == true -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.material' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body">
+                {%- if leather != blank -%}<p>{{ leather | escape }}</p>{%- else -%}<p>{{ 'products.material_missing' | t }}</p>{%- endif -%}
+                {%- if genuine == true -%}<p class="dp-acc__note dp-label">{{ 'products.genuine_exotic' | t }}</p>{%- endif -%}
+              </div>
+            </details>
+          {%- endif -%}
+
+          {%- if dimensions != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.dimensions' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body"><p>{{ dimensions | escape }}</p></div>
+            </details>
+          {%- endif -%}
+
+          {%- if care != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.care' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body"><p>{{ care | escape | newline_to_br }}</p></div>
+            </details>
+          {%- endif -%}
+
+          {%- if origin != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.origin' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body"><p>{{ origin | escape }}</p></div>
+            </details>
+          {%- endif -%}
+
+          {%- comment -%} Legal origin: genuine exotics only. {%- endcomment -%}
+          {%- if genuine == true and cites != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.legal_origin' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body"><p>{{ cites | escape | newline_to_br }}</p></div>
+            </details>
+          {%- endif -%}
+
+          <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+            <summary><span class="dp-label">{{ 'products.accordion.safety' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+            <div class="dp-acc__body">
+              {%- if gpsr != blank -%}
+                <p>{{ gpsr | escape | newline_to_br }}</p>
+              {%- elsif settings.legal_company_name != blank -%}
+                <p><span class="dp-label">{{ 'products.safety_trader' | t }}</span><br>
+                  {{ settings.legal_company_name }}
+                  {%- if settings.legal_cui != blank -%}<br>CUI {{ settings.legal_cui }}{%- endif -%}
+                  {%- if settings.legal_address != blank -%}<br>{{ settings.legal_address | escape | newline_to_br }}{%- endif -%}
+                  {%- if settings.legal_email != blank -%}<br><a class="dp-link" href="mailto:{{ settings.legal_email }}">{{ settings.legal_email }}</a>{%- endif -%}
+                </p>
+              {%- else -%}
+                <p>{{ 'products.safety_fallback' | t }}</p>
+              {%- endif -%}
+            </div>
+          </details>
+
+          <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+            <summary><span class="dp-label">{{ 'products.accordion.shipping' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+            <div class="dp-acc__body">
+              {%- if settings.delivery_promise != blank -%}<p>{{ settings.delivery_promise }}</p>{%- endif -%}
+              <p>{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</p>
+              {%- if section.settings.shipping_extra != blank -%}<div class="rte">{{ section.settings.shipping_extra }}</div>{%- endif -%}
+              {%- assign withdrawal = settings.legal_withdrawal_url | default: routes.root_url -%}
+              <p><a class="dp-link" href="{{ withdrawal }}">{{ 'products.withdrawal_link' | t }}</a></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Sticky mobile add-to-cart bar {%- endcomment -%}
+  {%- if section.settings.show_sticky -%}
+    <div class="dp-sticky" data-dp-sticky aria-hidden="true" inert>
+      <div class="dp-sticky__inner dp-glass">
+        <div class="dp-sticky__txt">
+          <p class="dp-sticky__title">{{ product.title }}</p>
+          <p class="dp-sticky__price" data-dp-sticky-price>{{ current_variant.price | money }}</p>
+        </div>
+        <button type="button" class="dp-sticky__btn dp-btn" data-dp-sticky-atc data-label="{{ 'products.sticky_label' | t | escape }}" {% unless current_variant.available %}disabled{% endunless %}>{%- if current_variant.available -%}{{ 'products.sticky_label' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</button>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <script type="application/json" data-dp-variants>
+    [
+      {%- for v in product.variants -%}
+        { "id": {{ v.id }}, "available": {{ v.available | json }}, "options": {{ v.options | json }}, "sku": {{ v.sku | json }}, "media": {{ v.featured_media.id | json }}, "price": {{ v.price | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</dp-product>
+
+{%- render 'dp-product-jsonld', product: product, current_variant: current_variant, collection: collection -%}
+<script src="{{ 'dp-product.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Product (main)",
+  "tag": "div",
+  "class": "dp-section dp-section--product",
+  "settings": [
+    { "type": "header", "content": "Info column" },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor label", "default": true },
+    { "type": "checkbox", "id": "show_quantity", "label": "Show quantity selector", "default": true },
+    { "type": "checkbox", "id": "show_sku", "label": "Show product code (SKU)", "default": false },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons (Shop Pay, Apple Pay…)", "default": true },
+    { "type": "checkbox", "id": "open_cart_after_add", "label": "Open the cart drawer after adding", "default": true, "info": "Off = stay on the page and only show a confirmation." },
+    { "type": "richtext", "id": "shipping_extra", "label": "Extra text in 'Livrare și retur'", "info": "Optional. Delivery and returns promises come from Theme settings." },
+    { "type": "header", "content": "Gallery" },
+    { "type": "checkbox", "id": "enable_zoom", "label": "Allow zoom (click image)", "default": true },
+    { "type": "header", "content": "Mobile" },
+    { "type": "checkbox", "id": "show_sticky", "label": "Sticky add-to-cart bar on mobile", "default": true }
+  ]
+}
+{% endschema %}

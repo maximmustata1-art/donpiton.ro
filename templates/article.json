@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-main-article",
+      "settings": {
+        "show_author": false,
+        "show_more": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

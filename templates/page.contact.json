@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-page-contact",
+      "settings": {
+        "eyebrow": "contact",
+        "heading": "scrie-ne",
+        "intro": "<p>Pentru comenzi, piese bespoke, retururi sau presă. Fiecare mesaj este citit de o persoană.</p>",
+        "subjects": "Comandă\nBespoke\nRetur\nPresă\nAltele",
+        "success_title": "Mesaj trimis",
+        "success_text": "Mulțumim. Ți-am primit mesajul și revenim cât de curând.",
+        "instagram_label": "Instagram",
+        "response_promise": "Răspundem în [de completat] zile lucrătoare.",
+        "hours": "",
+        "show_trader": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

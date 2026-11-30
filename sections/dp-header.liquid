@@ -1,0 +1,295 @@
+{%- comment -%}
+  dp-header (agent A) — header + fullscreen menu + search overlay.
+  Dark pages: 1Brain header (fixed, transparent, 80px, glass logo pill left, text links
+  right, white "Coș" pill with hover scramble).
+  Light scheme (template suffix "runway"): Runway header (88px / 68px ≤749px, white,
+  border-bottom #e4e4e4, inline nav on desktop, Coș button).
+  Behaviour: assets/dp-chrome.js (<dp-header>). Styles: assets/dp-chrome.css.
+{%- endcomment -%}
+{%- liquid
+  assign dp_light = false
+  if template.suffix == 'runway'
+    assign dp_light = true
+  endif
+  assign dp_menu = section.settings.menu
+  assign dp_root = routes.root_url
+  if dp_root == '/'
+    assign dp_root = ''
+  endif
+  assign dp_withdrawal = settings.legal_withdrawal_url
+  if dp_withdrawal == blank
+    assign dp_withdrawal = dp_root | append: '/pages/retragere'
+  endif
+  assign dp_email = settings.legal_email | default: shop.email
+  assign dp_tagline = section.settings.menu_tagline | default: 'rare by nature. scarce by design.'
+  assign dp_cart_label = 'header.cart.label' | t: items: cart.item_count
+-%}
+<dp-header
+  class="dp-header dp-header--{% if dp_light %}light{% else %}dark{% endif %}{% if section.settings.solid_on_scroll %} dp-header--solid-on-scroll{% endif %}{% if section.settings.menu_lowercase %} dp-header--lowercase{% endif %}"
+  data-section-id="{{ section.id }}"
+  data-scheme="{% if dp_light %}light{% else %}dark{% endif %}"
+>
+  <div class="dp-header__bar" data-dp-header-bar>
+    <a class="dp-header__brand{% unless dp_light %} dp-logo-pill{% endunless %}" href="{{ routes.root_url }}" aria-label="{{ 'header.home_label' | t: shop: shop.name }}">
+      {%- render 'dp-logo', size: 20 -%}
+    </a>
+
+    {%- if dp_light and dp_menu.links.size > 0 -%}
+      <nav class="dp-header__nav" aria-label="{{ 'header.nav_label' | t }}">
+        <ul class="dp-header__navlist" role="list">
+          {%- for link in dp_menu.links limit: section.settings.inline_links -%}
+            <li>
+              <a class="dp-header__navlink" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="dp-header__actions">
+      {%- if section.settings.show_search -%}
+        <a class="dp-header__text dp-header__search-toggle" href="{{ routes.search_url }}" data-dp-search-open aria-haspopup="dialog" aria-controls="DpSearch-{{ section.id }}">
+          <span data-dp-scramble aria-hidden="true">{{ 'header.search.label' | t }}</span>
+          <span class="dp-sr">{{ 'header.search.open' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_language -%}
+        <div class="dp-header__lang">
+          {%- render 'dp-localization', id: 'DpLocHeader' -%}
+        </div>
+      {%- endif -%}
+
+      <button type="button" class="dp-header__text dp-header__menu-toggle" data-dp-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="DpMenu-{{ section.id }}">
+        <span data-dp-scramble aria-hidden="true">{{ 'header.menu.label' | t }}</span>
+        <span class="dp-sr">{{ 'header.menu.open' | t }}</span>
+      </button>
+
+      <a class="dp-header__cart" href="{{ routes.cart_url }}" data-dp-cart-open>
+        <span class="dp-header__cart-word" data-dp-scramble aria-hidden="true">{{ 'header.cart.word' | t }}</span>
+        <span class="dp-header__cart-count" data-dp-cart-count aria-hidden="true">{{ cart.item_count }}</span>
+        <span class="dp-sr" data-dp-cart-count-label>{{ dp_cart_label }}</span>
+      </a>
+    </div>
+  </div>
+
+  {%- comment -%} ---------- Fullscreen menu ---------- {%- endcomment -%}
+  <div class="dp-menu" id="DpMenu-{{ section.id }}" role="dialog" aria-modal="true" aria-label="{{ 'header.menu.dialog_label' | t }}" data-dp-menu hidden>
+    <div class="dp-menu__top">
+      <a class="dp-logo-pill dp-menu__brand" href="{{ routes.root_url }}" aria-label="{{ 'header.home_label' | t: shop: shop.name }}">
+        {%- render 'dp-logo', size: 20 -%}
+      </a>
+      <button type="button" class="dp-header__text dp-menu__close" data-dp-menu-close>
+        <span data-dp-scramble aria-hidden="true">{{ 'header.menu.close_word' | t }}</span>
+        <span class="dp-sr">{{ 'header.menu.close' | t }}</span>
+        <span class="dp-menu__x" aria-hidden="true">×</span>
+      </button>
+    </div>
+
+    <div class="dp-menu__body">
+      <nav class="dp-menu__nav" aria-label="{{ 'header.nav_label' | t }}">
+        {%- if dp_menu.links.size > 0 -%}
+          <ol class="dp-menu__list" role="list">
+            {%- for link in dp_menu.links -%}
+              <li class="dp-menu__item" style="--i: {{ forloop.index0 }};">
+                <a class="dp-menu__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>
+                  <span class="dp-menu__index" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                  <span class="dp-menu__text" data-dp-scramble data-dp-menu-text aria-hidden="true">{{ link.title }}</span>
+                  <span class="dp-sr">{{ link.title }}</span>
+                </a>
+                {%- if section.settings.show_children and link.links.size > 0 -%}
+                  <ul class="dp-menu__children" role="list">
+                    {%- for child in link.links -%}
+                      <li><a class="dp-link dp-link--quiet" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ol>
+        {%- elsif request.design_mode -%}
+          <p class="dp-menu__empty">{{ 'header.menu.empty_editor' | t }}</p>
+        {%- endif -%}
+      </nav>
+
+      <div class="dp-menu__foot">
+        <div class="dp-menu__col dp-menu__col--utility">
+          {%- if section.settings.show_search -%}
+            <a class="dp-link dp-link--quiet dp-menu__search" href="{{ routes.search_url }}" data-dp-search-open>{{ 'header.search.label' | t }}</a>
+          {%- endif -%}
+          {%- render 'dp-localization', id: 'DpLocMenu', show_country: section.settings.menu_show_country -%}
+        </div>
+
+        {%- liquid
+          assign dp_has_social = false
+          if settings.social_instagram != blank or settings.social_tiktok != blank or settings.social_whatsapp != blank or settings.social_facebook != blank or settings.social_youtube != blank or settings.social_pinterest != blank
+            assign dp_has_social = true
+          endif
+        -%}
+        {%- if dp_has_social -%}
+          <div class="dp-menu__col">
+            <p class="dp-label">{{ 'header.menu.social' | t }}</p>
+            <ul class="dp-menu__small" role="list">
+              {%- if settings.social_instagram != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_instagram }}" target="_blank" rel="noopener">Instagram<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_tiktok != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_tiktok }}" target="_blank" rel="noopener">TikTok<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_whatsapp != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_whatsapp }}" target="_blank" rel="noopener">WhatsApp<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_facebook != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_facebook }}" target="_blank" rel="noopener">Facebook<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_youtube != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_youtube }}" target="_blank" rel="noopener">YouTube<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+              {%- if settings.social_pinterest != blank -%}<li><a class="dp-link dp-link--quiet" href="{{ settings.social_pinterest }}" target="_blank" rel="noopener">Pinterest<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>{%- endif -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <div class="dp-menu__col">
+          <p class="dp-label">{{ 'header.menu.contact' | t }}</p>
+          <ul class="dp-menu__small" role="list">
+            {%- if dp_email != blank -%}<li><a class="dp-link dp-link--quiet" href="mailto:{{ dp_email }}">{{ dp_email }}</a></li>{%- endif -%}
+            {%- if settings.legal_phone != blank -%}<li><a class="dp-link dp-link--quiet" href="tel:{{ settings.legal_phone | remove: ' ' | remove: '.' | remove: '-' }}">{{ settings.legal_phone }}</a></li>{%- endif -%}
+          </ul>
+        </div>
+
+        <div class="dp-menu__col">
+          <p class="dp-label">{{ 'header.menu.legal' | t }}</p>
+          <ul class="dp-menu__small" role="list">
+            {%- if section.settings.legal_menu.links.size > 0 -%}
+              {%- for link in section.settings.legal_menu.links -%}
+                <li><a class="dp-link dp-link--quiet" href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            {%- else -%}
+              {%- for policy in shop.policies -%}
+                <li><a class="dp-link dp-link--quiet" href="{{ policy.url }}">{{ policy.title }}</a></li>
+              {%- endfor -%}
+            {%- endif -%}
+            <li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="{{ dp_withdrawal }}">{{ 'footer.withdrawal' | t }}</a></li>
+            <li><a class="dp-link dp-link--quiet" href="{{ settings.anpc_sal_url | default: 'https://reclamatiisal.anpc.ro/' }}" target="_blank" rel="noopener">{{ 'header.menu.anpc_sal' | t }}<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>
+          </ul>
+        </div>
+
+        <p class="dp-menu__tagline">{{ dp_tagline }}</p>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} ---------- Search overlay ---------- {%- endcomment -%}
+  {%- if section.settings.show_search -%}
+    <div class="dp-search" id="DpSearch-{{ section.id }}" role="dialog" aria-modal="true" aria-label="{{ 'header.search.dialog_label' | t }}" data-dp-search hidden>
+      <div class="dp-search__backdrop" data-dp-search-close></div>
+      <div class="dp-search__panel dp-glass">
+        <form class="dp-search__form" action="{{ routes.search_url }}" method="get" role="search">
+          <label class="dp-sr" for="DpSearchInput-{{ section.id }}">{{ 'header.search.input_label' | t }}</label>
+          <input
+            class="dp-search__input"
+            id="DpSearchInput-{{ section.id }}"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'header.search.placeholder' | t }}"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            {% if settings.predictive_search != false %}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="DpSearchResults-{{ section.id }}"
+            {% endif %}
+            data-dp-search-input
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+          <button class="dp-search__submit" type="submit">
+            <span data-dp-scramble aria-hidden="true">{{ 'header.search.submit' | t }}</span>
+            <span class="dp-sr">{{ 'header.search.submit' | t }}</span>
+          </button>
+          <button class="dp-header__text dp-search__close" type="button" data-dp-search-close>
+            <span aria-hidden="true">×</span>
+            <span class="dp-sr">{{ 'header.search.close' | t }}</span>
+          </button>
+        </form>
+        <p class="dp-sr" aria-live="polite" aria-atomic="true" data-dp-search-status></p>
+        <div class="dp-search__results" id="DpSearchResults-{{ section.id }}" role="listbox" aria-label="{{ 'header.search.suggestions' | t }}" data-dp-search-results hidden></div>
+      </div>
+    </div>
+  {%- endif -%}
+</dp-header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "dp-header-section",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Shown in the fullscreen menu (huge type) and, on the runway page, inline in the white header."
+    },
+    {
+      "type": "range",
+      "id": "inline_links",
+      "label": "Inline links on the runway header (desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_children",
+      "label": "Show sub-links in the menu",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_lowercase",
+      "label": "Lowercase menu links",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show language switcher in the bar",
+      "info": "Appears only when the store has more than one published language.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "solid_on_scroll",
+      "label": "Darken the bar after scrolling",
+      "info": "Keeps the transparent header readable over text pages.",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Menu footer"
+    },
+    {
+      "type": "text",
+      "id": "menu_tagline",
+      "label": "Tagline",
+      "default": "rare by nature. scarce by design."
+    },
+    {
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "Legal links",
+      "info": "Optional. Without a menu the store policies are listed. The withdrawal link is always added."
+    },
+    {
+      "type": "checkbox",
+      "id": "menu_show_country",
+      "label": "Show country / currency selector in the menu",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

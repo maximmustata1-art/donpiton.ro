@@ -1,0 +1,128 @@
+{
+  "sections": {
+    "hero": {
+      "type": "dp-home-hero",
+      "settings": {
+        "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_201834_e0104a30-0b51-4cee-8e20-35c351b812ca.mp4",
+        "left_1": "Rare",
+        "left_2": "by nature.",
+        "right_1": "Scarce",
+        "right_2": "by design.",
+        "description": "Haine, genți și accesorii de lux, create la comandă sau în serii foarte mici, cu o linie dedicată din piele exotică. Puține piese, făcute să dureze — iar fiecare produs își spune deschis din ce material este.",
+        "cta_label": "Descoperă colecțiile",
+        "cta_url": "/#dp-collections",
+        "show_dots": true,
+        "ai_disclosure": "Film generat cu AI"
+      }
+    },
+    "highlights": {
+      "type": "dp-home-highlights",
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Piele exotică, pe linia exotică",
+            "text": "Piesele din linia exotică sunt din piele naturală de piton sau de șopârlă. Pe fiecare pagină de produs găsești materialul exact — nu lăsăm loc de presupuneri."
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "1 of 1 — ediții limitate",
+            "text": "Unele piese există într-un singur exemplar, altele într-o serie foarte mică. Numărul exact apare pe produs, doar atunci când este real."
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "Croită la comandă",
+            "text": "Altă mărime, altă culoare, alt croi? Discutăm și realizăm piesa pe măsura ta. Scrie-ne și îți spunem ce este posibil."
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3"
+      ],
+      "settings": {
+        "eyebrow": "De ce don piton",
+        "heading": "Puține piese. Făcute să dureze."
+      }
+    },
+    "collections": {
+      "type": "dp-home-collections",
+      "blocks": {
+        "tile_runway": {
+          "type": "tile",
+          "settings": {
+            "layout": "half",
+            "label": "Catalog 01",
+            "title": "Runway — încearcă look-ul",
+            "text": "Look-uri complete, îmbrăcate de la cap la picioare. Alege un look și vezi fiecare piesă mai de aproape.",
+            "cta": "Intră în Runway →",
+            "link": "/collections/runway",
+            "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_031646_fd1630e8-13ea-4bc2-8568-008c6bb90b64.mp4",
+            "ai_disclosure": "Film generat cu AI"
+          }
+        },
+        "tile_vault": {
+          "type": "tile",
+          "settings": {
+            "layout": "half",
+            "label": "Catalog 02",
+            "title": "The Vault — genți & accesorii",
+            "text": "Genți și accesorii pe care le poți roti și privi din toate unghiurile, cu materialul real scris pe fiecare.",
+            "cta": "Deschide The Vault →",
+            "link": "/collections/vault",
+            "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_152342_9c9acb46-6816-49f8-8174-c42b20b4f622.mp4",
+            "ai_disclosure": "Film generat cu AI"
+          }
+        },
+        "tile_lzrd": {
+          "type": "tile",
+          "settings": {
+            "layout": "wide",
+            "label": "Capsulă",
+            "title": "LZRD Collection",
+            "text": "Prima capsulă don piton, construită în jurul pielii de șopârlă. #LZRDCollection",
+            "cta": "Descoperă colecția →",
+            "link": "/collections/lzrd-collection",
+            "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261127_062300_abf136c0-88fc-4909-abe8-386c96293b8c.mp4",
+            "ai_disclosure": "Film generat cu AI"
+          }
+        }
+      },
+      "block_order": [
+        "tile_runway",
+        "tile_vault",
+        "tile_lzrd"
+      ],
+      "settings": {
+        "eyebrow": "Colecții",
+        "heading": "Alege-ți intrarea.",
+        "text": ""
+      }
+    },
+    "contact": {
+      "type": "dp-home-contact",
+      "settings": {
+        "eyebrow": "Intră în cerc",
+        "heading": "Primii care află de piesele noi.",
+        "text": "Piesele noastre apar în serii mici și se termină. Lasă-ne adresa ta de email și îți scriem când intră o piesă sau o ediție nouă — fără zgomot, doar când contează.",
+        "consent_text": "Sunt de acord să primesc emailuri de la don piton despre piese noi și ediții limitate. Mă pot dezabona oricând.",
+        "email": "",
+        "atelier": "România",
+        "instagram_url": "https://www.instagram.com/donpiton.ro/",
+        "social_2_label": "",
+        "social_2_url": ""
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "highlights",
+    "collections",
+    "contact"
+  ]
+}

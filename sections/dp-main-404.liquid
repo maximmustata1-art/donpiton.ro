@@ -1,0 +1,58 @@
+{{ 'dp-collection.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign runway_url = section.settings.runway_url | default: routes.collections_url
+  assign vault_url = section.settings.vault_url | default: routes.collections_url
+  assign picks = section.settings.bestsellers.products
+-%}
+<section class="dp-404 dp-container" data-dp-404>
+  <div class="dp-404__hero dp-dotgrid">
+    <p class="dp-label dp-404__eyebrow">{{ 'notfound.eyebrow' | t }}</p>
+    <h1 class="dp-404__title" data-dp-scramble>{{ 'notfound.title' | t }}</h1>
+    <p class="dp-404__body">{{ 'notfound.body' | t }}</p>
+
+    <form class="dp-bigsearch dp-bigsearch--compact" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="dp-sr" for="dp-404-q">{{ 'notfound.search_label' | t }}</label>
+      <input class="dp-bigsearch__input" id="dp-404-q" type="search" name="q" placeholder="{{ 'notfound.search_placeholder' | t }}" autocomplete="off">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="dp-bigsearch__go dp-btn" type="submit">{{ 'notfound.search_submit' | t }}</button>
+    </form>
+
+    <nav class="dp-404__links" aria-label="{{ 'notfound.eyebrow' | t }}">
+      <a class="dp-link" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
+      <a class="dp-link" href="{{ runway_url }}">{{ 'notfound.link_runway' | t }}</a>
+      <a class="dp-link" href="{{ vault_url }}">{{ 'notfound.link_vault' | t }}</a>
+      <a class="dp-link" href="{{ routes.collections_url }}">{{ 'notfound.link_collections' | t }}</a>
+    </nav>
+  </div>
+
+  {%- if picks.size > 0 -%}
+    <div class="dp-404__picks">
+      <div class="dp-404__picks-head">
+        <h2 class="dp-label">{%- if section.settings.bestsellers_title != blank -%}{{ section.settings.bestsellers_title }}{%- else -%}{{ 'notfound.bestsellers' | t }}{%- endif -%}</h2>
+        <a class="dp-link" href="{{ section.settings.bestsellers.url }}">{{ section.settings.bestsellers.title }} →</a>
+      </div>
+      <ul class="dp-grid dp-grid--4" role="list">
+        {%- for product in picks limit: 4 -%}
+          <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 }}">
+            {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 22vw, 50vw' -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</section>
+<script src="{{ 'dp-collection.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "404 page",
+  "tag": "div",
+  "class": "dp-section dp-section--404",
+  "settings": [
+    { "type": "url", "id": "runway_url", "label": "Runway (clothing) link", "info": "Empty = all collections." },
+    { "type": "url", "id": "vault_url", "label": "Vault (bags & accessories) link", "info": "Empty = all collections." },
+    { "type": "collection", "id": "bestsellers", "label": "Bestseller collection", "info": "Pick the collection whose first 4 products are shown here." },
+    { "type": "text", "id": "bestsellers_title", "label": "Bestsellers heading", "info": "Empty = translated default." }
+  ]
+}
+{% endschema %}

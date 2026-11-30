@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-page-withdrawal",
+      "settings": {
+        "eyebrow": "retragere",
+        "heading": "retragere din contract",
+        "model_form_label": "Descarcă formularul-tip",
+        "return_address": "[de completat: adresa de retur]",
+        "next_label": "Continuă",
+        "confirm_label": "Confirmați retragerea",
+        "declaration": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus.",
+        "ack_title": "Cererea ta a fost trimisă"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

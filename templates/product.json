@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-main-product",
+      "settings": {}
+    },
+    "related": {
+      "type": "dp-related-products",
+      "settings": { "count": 4 }
+    }
+  },
+  "order": ["main", "related"]
+}

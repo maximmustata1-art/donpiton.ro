@@ -1,0 +1,33 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "dp-footer",
+      "settings": {
+        "lead": "Primele capsule, piesele unicat și invitațiile private — înaintea tuturor.",
+        "show_newsletter": true,
+        "newsletter_text": "Un email rar, doar când apare ceva ce merită văzut.",
+        "consent_text": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.",
+        "success_text": "Mulțumim. Ești pe listă.",
+        "heading_1": "Magazin",
+        "menu_1": "main-menu",
+        "heading_2": "Informații",
+        "menu_2": "footer",
+        "heading_3": "Legal",
+        "menu_3": "",
+        "contact_heading": "Contact",
+        "withdrawal_label": "Retrageți-vă din contract aici",
+        "show_anpc": true,
+        "show_guarantee": true,
+        "show_payments": true,
+        "show_trader": true,
+        "wordmark": "don piton",
+        "tagline": "rare by nature. scarce by design.",
+        "show_localization": true,
+        "show_country": false
+      }
+    }
+  },
+  "order": ["footer"]
+}

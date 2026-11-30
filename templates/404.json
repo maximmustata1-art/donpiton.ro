@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "dp-main-404", "settings": {} }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,95 @@
+{{ 'dp-collection.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  dp-main-collection — editorial collection page. Also embedded under the runway (template collection.runway), so it
+  must read body[data-dp-scheme] ("dark" default, "light" on the runway) via CSS only.
+  Products come from `collection.products` (Search & Discovery filters + sort are applied by Shopify).
+{%- endcomment -%}
+{%- liquid
+  assign form_id = 'dp-colfilters-' | append: section.id
+  assign cols = section.settings.columns_desktop | default: 3
+-%}
+<section class="dp-col dp-col--cols-{{ cols }}{% unless section.settings.show_header %} dp-col--noheader{% endunless %}" id="dp-col-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}" data-dp-scrollto="{{ section.settings.scroll_to_grid }}">
+  {%- if section.settings.show_header -%}
+    <header class="dp-col__head dp-container">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="dp-label dp-col__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- else -%}
+        <p class="dp-label dp-col__eyebrow">{{ 'collections.eyebrow' | t }}</p>
+      {%- endif -%}
+      <h1 class="dp-col__title">{{ collection.title }}</h1>
+      <div class="dp-col__meta">
+        {%- if section.settings.show_description and collection.description != blank -%}
+          <div class="dp-col__desc rte">{{ collection.description }}</div>
+        {%- endif -%}
+        <p class="dp-col__count dp-label" data-dp-count>{{ 'collections.products_count' | t: count: collection.products_count }}</p>
+      </div>
+    </header>
+  {%- endif -%}
+
+  {%- paginate collection.products by 24 -%}
+    <div class="dp-col__body dp-container" data-dp-col-body>
+      {%- if section.settings.show_filters or section.settings.show_sort -%}
+        {%- render 'dp-product-filters',
+          results: collection,
+          sort_options: collection.sort_options,
+          sort_by: collection.sort_by,
+          default_sort: collection.default_sort_by,
+          form_id: form_id,
+          q: blank,
+          show_filters: section.settings.show_filters,
+          show_sort: section.settings.show_sort
+        -%}
+      {%- endif -%}
+
+      <div class="dp-col__live" aria-live="polite" role="status">
+        <span class="dp-sr" data-dp-live>{{ 'collections.products_count' | t: count: collection.products_count }}</span>
+      </div>
+
+      {%- if collection.products.size > 0 -%}
+        <ul class="dp-grid" data-dp-grid role="list">
+          {%- for product in collection.products -%}
+            <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
+              {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 28vw, (min-width: 750px) 33vw, 50vw' -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- render 'dp-product-pagination', paginate: paginate -%}
+      {%- else -%}
+        <div class="dp-empty">
+          <p class="dp-empty__mark" aria-hidden="true">∅</p>
+          <h2 class="dp-empty__title">{{ 'collections.empty_title' | t }}</h2>
+          {%- assign any_active = false -%}
+          {%- for f in collection.filters -%}{%- if f.type == 'price_range' -%}{%- if f.min_value.value != nil or f.max_value.value != nil -%}{%- assign any_active = true -%}{%- endif -%}{%- elsif f.active_values.size > 0 -%}{%- assign any_active = true -%}{%- endif -%}{%- endfor -%}
+          {%- if any_active -%}
+            <p class="dp-empty__body">{{ 'collections.empty_body' | t }}</p>
+            <a class="dp-btn" href="{{ collection.url }}" data-dp-filter-link>{{ 'collections.clear_all' | t }}</a>
+          {%- else -%}
+            <p class="dp-empty__body">{{ 'collections.empty_collection_body' | t }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endpaginate -%}
+</section>
+<script src="{{ 'dp-collection.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Collection (main)",
+  "tag": "div",
+  "class": "dp-section dp-section--collection",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "checkbox", "id": "show_header", "label": "Show title, description and count", "default": true, "info": "Turn off when this section sits under the runway or vault." },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "info": "Empty = the translated word 'Colecție'." },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "header", "content": "Grid" },
+    { "type": "select", "id": "columns_desktop", "label": "Columns on desktop", "default": "3", "options": [ { "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" } ] },
+    { "type": "header", "content": "Tools" },
+    { "type": "checkbox", "id": "show_filters", "label": "Show filters (Search & Discovery)", "default": true },
+    { "type": "checkbox", "id": "show_sort", "label": "Show sort", "default": true },
+    { "type": "checkbox", "id": "scroll_to_grid", "label": "Scroll to the grid after filtering", "default": false }
+  ],
+  "presets": [ { "name": "Collection grid" } ]
+}
+{% endschema %}

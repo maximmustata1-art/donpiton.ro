@@ -1,0 +1,56 @@
+{%- comment -%}
+  dp-localization (agent A) — language switcher (RO / EN) and optional country/currency select.
+  Works without JavaScript: each language is a submit button (name="locale_code").
+  The country select auto-submits via dp-chrome.js ([data-dp-autosubmit]); a <noscript> button covers no-JS.
+  Params:
+    id            (required) unique form id, e.g. 'DpLocHeader'
+    show_country  (optional) true to show the country / currency select
+    class         (optional) extra class
+  Renders nothing when the shop has a single language (and no countries to pick).
+{%- endcomment -%}
+{%- liquid
+  assign dp_id = id | default: 'DpLocalization'
+  assign dp_show_lang = false
+  if localization.available_languages.size > 1
+    assign dp_show_lang = true
+  endif
+  assign dp_show_country = false
+  if show_country and localization.available_countries.size > 1
+    assign dp_show_country = true
+  endif
+-%}
+{%- if dp_show_lang or dp_show_country -%}
+  {%- form 'localization', id: dp_id, class: 'dp-localization' -%}
+    {%- if dp_show_lang -%}
+      <div class="dp-localization__langs{% if class != blank %} {{ class }}{% endif %}" role="group" aria-label="{{ 'general.localization.language' | t }}">
+        {%- for language in localization.available_languages -%}
+          {%- if forloop.index > 1 -%}<span class="dp-localization__sep" aria-hidden="true">/</span>{%- endif -%}
+          <button
+            type="submit"
+            name="locale_code"
+            value="{{ language.iso_code }}"
+            class="dp-localization__lang"
+            lang="{{ language.iso_code }}"
+            {% if language.iso_code == localization.language.iso_code %}aria-current="true"{% endif %}
+          >
+            <span aria-hidden="true">{{ language.iso_code | split: '-' | first | upcase }}</span>
+            <span class="dp-sr">{{ language.endonym_name | capitalize }}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+    {%- if dp_show_country -%}
+      <div class="dp-localization__country">
+        <label class="dp-sr" for="{{ dp_id }}-country">{{ 'general.localization.country' | t }}</label>
+        <select id="{{ dp_id }}-country" name="country_code" class="dp-localization__select" data-dp-autosubmit>
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+              {{- country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+            </option>
+          {%- endfor -%}
+        </select>
+        <noscript><button type="submit" class="dp-localization__apply">{{ 'general.localization.update' | t }}</button></noscript>
+      </div>
+    {%- endif -%}
+  {%- endform -%}
+{%- endif -%}

@@ -1,0 +1,160 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-page-story",
+      "settings": {
+        "eyebrow": "despre",
+        "heading": "rare by nature. scarce by design.",
+        "intro": "<p>don piton este o casă de modă în devenire, dedicată pielii exotice: piese făcute cu răbdare, în serii mici, pentru cei care știu ce caută.</p>"
+      },
+      "blocks": {
+        "b1": {
+          "type": "words",
+          "settings": {
+            "number": "01",
+            "label": "origine",
+            "left_word": "modă",
+            "right_word": "reptile",
+            "text": "<p>don piton s-a născut dintr-o pasiune veche pentru două lucruri care par fără legătură: moda și reptilele. Din ele a rezultat o idee simplă: haine și accesorii din piele exotică, gândite ca piese de garderobă, purtate zi de zi.</p>"
+          }
+        },
+        "b2": {
+          "type": "media",
+          "settings": {
+            "caption": "LZRD Collection, prima capsulă",
+            "width": "full",
+            "ratio": "21 / 9"
+          }
+        },
+        "b3": {
+          "type": "text",
+          "settings": {
+            "number": "02",
+            "heading": "ambiția",
+            "body": "<p>Ne dorim să devenim prima casă de modă românească consacrată în piele exotică. Este un drum lung, pe care îl parcurgem piesă cu piesă și colecție cu colecție, fără grabă.</p><p>Colecțiile sunt unisex: piese pentru oricine le poartă.</p>",
+            "align": "left"
+          }
+        },
+        "b4": {
+          "type": "text",
+          "settings": {
+            "number": "03",
+            "heading": "de unde vin piesele",
+            "body": "<p>Pieile vin din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct. Gențile și accesoriile sunt realizate de ateliere partenere. Piesele proprii poartă eticheta „Made in Romania” numai atunci când este adevărat, iar originea fiecărei piese este indicată în pagina ei.</p>",
+            "align": "right"
+          }
+        },
+        "b5": {
+          "type": "words",
+          "settings": {
+            "number": "04",
+            "label": "materiale",
+            "left_word": "piele",
+            "right_word": "rară",
+            "text": "<p>Lucrăm cu piton, crocodil, struț și șopârlă. Unele piese sunt din piele bovină cu model presat, iar fiecare produs își declară materialul real în pagina sa.</p>"
+          }
+        },
+        "b6": {
+          "type": "material",
+          "settings": {
+            "name": "piton",
+            "tag": "Jachete și piese de volum",
+            "text": "Solzi fini, desen continuu și o textură care se mulează pe corp."
+          }
+        },
+        "b7": {
+          "type": "material",
+          "settings": {
+            "name": "crocodil",
+            "tag": "Genți structurate",
+            "text": "Plăci late, relief marcat, o prezență sculpturală."
+          }
+        },
+        "b8": {
+          "type": "material",
+          "settings": {
+            "name": "struț",
+            "tag": "Genți și accesorii",
+            "text": "Punctele în relief, lăsate de foliculii penelor, și o piele suplă."
+          }
+        },
+        "b9": {
+          "type": "material",
+          "settings": {
+            "name": "șopârlă",
+            "tag": "LZRD Collection",
+            "text": "Solzi mici și delicați, potriviți pentru portofele, card holdere și piese mici."
+          }
+        },
+        "b10": {
+          "type": "material",
+          "settings": {
+            "name": "piele bovină presată",
+            "tag": "Declarată ca atare",
+            "text": "Piele de vită cu model presat, care imită aspectul pielii exotice. O numim întotdeauna pe nume."
+          }
+        },
+        "b11": {
+          "type": "quote",
+          "settings": {
+            "quote": "Fiecare piesă își spune materialul. Fără ambiguități.",
+            "cite": "don piton"
+          }
+        },
+        "b12": {
+          "type": "one_of_one",
+          "settings": {
+            "eyebrow": "unicat",
+            "heading": "1 of 1",
+            "text": "<p>Unele piese există într-un singur exemplar: o piele, o croială, o piesă. Le marcăm „1 of 1” doar atunci când este adevărat.</p>",
+            "note": "Ediția fiecărei piese este indicată în pagina produsului."
+          }
+        },
+        "b13": {
+          "type": "bespoke",
+          "settings": {
+            "eyebrow": "bespoke",
+            "heading": "pe măsura ta",
+            "text": "<p>Pentru piese făcute după dorința ta: material, culoare, dimensiuni, detalii.</p>",
+            "step_1_title": "povestea ta",
+            "step_1_text": "Ne spui ce îți dorești: piesa, materialul, culoarea, dimensiunile.",
+            "step_2_title": "propunerea",
+            "step_2_text": "Îți răspundem cu o propunere: materiale disponibile, preț și termen.",
+            "step_3_title": "realizarea",
+            "step_3_text": "Piesa este confecționată de atelierele partenere și ajunge la tine.",
+            "button_label": "Cere o piesă bespoke",
+            "button_link": "/pages/contact"
+          }
+        },
+        "b14": {
+          "type": "cta",
+          "settings": {
+            "heading": "descoperă piesele",
+            "text": "",
+            "button_label": "Vezi colecția",
+            "button_link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

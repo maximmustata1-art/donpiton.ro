@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-main-blog",
+      "settings": {
+        "eyebrow": "jurnal",
+        "intro": "<p>Povești de atelier, materiale și piese noi.</p>",
+        "show_tags": true,
+        "feature_first": true,
+        "per_page": 9
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

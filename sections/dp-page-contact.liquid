@@ -1,0 +1,184 @@
+{%- comment -%}
+  dp-page-contact | Contact form ({% form 'contact' %}) + contact details + trader identity.
+  Trader identity is read from theme settings (A). Both naming schemes are tried; see _notes/F.md.
+{%- endcomment -%}
+{{ 'dp-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign t_company = settings.legal_company_name | default: shop.name
+  assign t_cui = settings.legal_cui
+  assign t_reg = settings.legal_reg_com
+  assign t_addr = settings.legal_address
+  assign t_mail = settings.legal_email
+  assign t_phone = settings.legal_phone
+  assign c_mail = s.email | default: t_mail | default: shop.email
+  assign wa_src = s.whatsapp_number | default: settings.social_whatsapp
+  assign wa_digits = wa_src | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign ig_url = s.instagram_url | default: settings.social_instagram
+  assign subjects = s.subjects | newline_to_br | split: '<br />'
+  assign h1 = s.heading | default: page.title
+-%}
+
+<div class="dpg dpg-contact" id="dpg-{{ section.id }}">
+  <header class="dpg-page-head">
+    <div class="dpg-wrap">
+      <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: page.title }}</span>
+      <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
+      {%- if s.intro != blank -%}<div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>{%- endif -%}
+    </div>
+  </header>
+
+  <div class="dpg-wrap">
+    <div class="dpg-contact__grid">
+
+      <div class="dpg-contact__form" data-dp-reveal>
+        {%- form 'contact', id: 'dp-contact-form', class: 'dpg-form' -%}
+
+          {%- if form.posted_successfully? -%}
+            <div class="dpg-alert dpg-alert--ok" role="status" tabindex="-1" data-dp-focus>
+              <h2 class="dpg-alert__t">{{ s.success_title }}</h2>
+              <p>{{ s.success_text }}</p>
+            </div>
+          {%- endif -%}
+
+          {%- if form.errors -%}
+            <div class="dpg-alert" role="alert" tabindex="-1" data-dp-focus>
+              <h2 class="dpg-alert__t">{{ 'contact.form.error_title' | t }}</h2>
+              <ul>
+                {%- for field in form.errors -%}
+                  <li><a href="#dp-c-{{ field }}">{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+
+          {%- unless form.posted_successfully? -%}
+            <div class="dpg-form__row dpg-form__row--2">
+              <div class="dpg-field">
+                <label class="dpg-field__label" for="dp-c-name">{{ 'contact.form.name' | t }}</label>
+                <input class="dpg-input" id="dp-c-name" name="contact[name]" type="text" autocomplete="name" required
+                  value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+                  {% if form.errors contains 'name' %}aria-invalid="true"{% endif %}>
+              </div>
+              <div class="dpg-field">
+                <label class="dpg-field__label" for="dp-c-email">{{ 'contact.form.email' | t }}</label>
+                <input class="dpg-input" id="dp-c-email" name="contact[email]" type="email" autocomplete="email" inputmode="email" required spellcheck="false"
+                  value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+                  {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}>
+              </div>
+            </div>
+
+            <div class="dpg-form__row dpg-form__row--2">
+              <div class="dpg-field">
+                <label class="dpg-field__label" for="dp-c-phone">{{ 'contact.form.phone' | t }} <i>({{ 'contact.form.optional' | t }})</i></label>
+                <input class="dpg-input" id="dp-c-phone" name="contact[phone]" type="tel" autocomplete="tel" inputmode="tel" value="{{ form.phone | escape }}">
+              </div>
+              <div class="dpg-field">
+                <label class="dpg-field__label" for="dp-c-subject">{{ 'contact.form.subject' | t }}</label>
+                <select class="dpg-select" id="dp-c-subject" name="contact[Subiect]" required>
+                  <option value="" disabled selected>{{ 'contact.form.subject_placeholder' | t }}</option>
+                  {%- for sub in subjects -%}
+                    {%- assign sub_clean = sub | strip -%}
+                    {%- if sub_clean != blank -%}<option value="{{ sub_clean | escape }}">{{ sub_clean }}</option>{%- endif -%}
+                  {%- endfor -%}
+                </select>
+              </div>
+            </div>
+
+            <div class="dpg-field">
+              <label class="dpg-field__label" for="dp-c-body">{{ 'contact.form.message' | t }}</label>
+              <textarea class="dpg-textarea" id="dp-c-body" name="contact[body]" rows="6" required {% if form.errors contains 'body' %}aria-invalid="true"{% endif %}>{{ form.body }}</textarea>
+            </div>
+
+            <p class="dpg-form__fine">
+              {%- if policies.privacy_policy != blank -%}
+                {{ 'contact.form.privacy_html' | t: link: policies.privacy_policy.url }}
+              {%- else -%}
+                {{ 'contact.form.privacy_plain' | t }}
+              {%- endif -%}
+            </p>
+
+            <div><button type="submit" class="dpg-btn">{{ 'contact.form.send' | t }} <span aria-hidden="true">&rarr;</span></button></div>
+          {%- endunless -%}
+        {%- endform -%}
+      </div>
+
+      <aside class="dpg-contact__aside" data-dp-reveal>
+        <div class="dpg-glass dpg-details">
+          {%- if c_mail != blank -%}
+            <div class="dpg-details__row">
+              <span class="dpg-details__k">{{ 'contact.details.email' | t }}</span>
+              <span class="dpg-details__v"><a href="mailto:{{ c_mail }}">{{ c_mail }}</a></span>
+            </div>
+          {%- endif -%}
+          {%- if wa_digits != blank -%}
+            <div class="dpg-details__row">
+              <span class="dpg-details__k">WhatsApp</span>
+              <span class="dpg-details__v">
+                {%- if wa_src contains 'http' -%}<a href="{{ wa_src }}" rel="noopener" target="_blank">{{ 'contact.details.write_us' | t }}<span class="dpg-sr"> ({{ 'contact.details.new_tab' | t }})</span></a>
+                {%- else -%}<a href="https://wa.me/{{ wa_digits }}" rel="noopener" target="_blank">{{ wa_src }}<span class="dpg-sr"> ({{ 'contact.details.new_tab' | t }})</span></a>{%- endif -%}
+              </span>
+            </div>
+          {%- endif -%}
+          {%- if ig_url != blank -%}
+            <div class="dpg-details__row">
+              <span class="dpg-details__k">Instagram</span>
+              <span class="dpg-details__v"><a href="{{ ig_url }}" rel="noopener" target="_blank">{{ s.instagram_label | default: 'Instagram' }}<span class="dpg-sr"> ({{ 'contact.details.new_tab' | t }})</span></a></span>
+            </div>
+          {%- endif -%}
+          {%- if s.response_promise != blank or s.hours != blank -%}
+            <div class="dpg-details__row">
+              <span class="dpg-details__k">{{ 'contact.details.response' | t }}</span>
+              {%- if s.response_promise != blank -%}<span class="dpg-details__v">{{ s.response_promise }}</span>{%- endif -%}
+              {%- if s.hours != blank -%}<p class="dpg-details__sub">{{ s.hours }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if s.show_trader -%}
+          <div class="dpg-trader">
+            <span class="dpg-label">{{ 'contact.trader.title' | t }}</span>
+            <dl>
+              {%- if t_company != blank -%}<dt>{{ 'contact.trader.company' | t }}</dt><dd>{{ t_company }}</dd>{%- endif -%}
+              {%- if t_cui != blank -%}<dt>CUI</dt><dd>{{ t_cui }}</dd>{%- endif -%}
+              {%- if t_reg != blank -%}<dt>{{ 'contact.trader.regcom' | t }}</dt><dd>{{ t_reg }}</dd>{%- endif -%}
+              {%- if t_addr != blank -%}<dt>{{ 'contact.trader.address' | t }}</dt><dd>{{ t_addr }}</dd>{%- endif -%}
+              {%- if t_mail != blank -%}<dt>{{ 'contact.details.email' | t }}</dt><dd>{{ t_mail }}</dd>{%- endif -%}
+              {%- if t_phone != blank -%}<dt>{{ 'contact.trader.phone' | t }}</dt><dd>{{ t_phone }}</dd>{%- endif -%}
+            </dl>
+          </div>
+        {%- endif -%}
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page: Contact",
+  "tag": "section",
+  "class": "dp-section-page-contact",
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)", "default": "contact" },
+    { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "scrie-ne" },
+    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Pentru comenzi, piese bespoke, retururi sau presă. Fiecare mesaj este citit de o persoană.</p>" },
+    { "type": "header", "content": "Form" },
+    { "type": "textarea", "id": "subjects", "label": "Subject options (one per line)", "default": "Comandă\nBespoke\nRetur\nPresă\nAltele" },
+    { "type": "text", "id": "success_title", "label": "Success title", "default": "Mesaj trimis" },
+    { "type": "textarea", "id": "success_text", "label": "Success text", "default": "Mulțumim. Ți-am primit mesajul și revenim cât de curând." },
+    { "type": "header", "content": "Details" },
+    { "type": "text", "id": "email", "label": "Contact email (empty = theme legal email, then store email)" },
+    { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number (international format)", "info": "Example: +40 7xx xxx xxx. Leave empty to hide." },
+    { "type": "url", "id": "instagram_url", "label": "Instagram link (empty = theme social setting)" },
+    { "type": "text", "id": "instagram_label", "label": "Instagram label", "default": "Instagram" },
+    { "type": "text", "id": "response_promise", "label": "Response-time promise", "default": "Răspundem în [de completat] zile lucrătoare.", "info": "Replace the placeholder with a promise you can keep." },
+    { "type": "text", "id": "hours", "label": "Hours / note" },
+    { "type": "checkbox", "id": "show_trader", "label": "Show trader identity (from theme settings)", "default": true }
+  ],
+  "presets": [ { "name": "Page: Contact" } ]
+}
+{% endschema %}

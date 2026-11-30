@@ -1,0 +1,231 @@
+{%- comment -%}
+  dp-page-guide | Tabs: Sizes (size-table blocks) · Care (per-material blocks) · Exotic vs embossed leather (explainer).
+  Without JS all three panels are shown stacked. With JS: accessible tabs (arrow keys, deep links #marimi #ingrijire #autentic).
+  Size values are placeholders: the owner must enter the real measurements of the real patterns.
+{%- endcomment -%}
+{{ 'dp-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign h1 = s.heading | default: page.title
+-%}
+
+<div class="dpg dpg-guide" id="dpg-{{ section.id }}">
+  <header class="dpg-page-head" style="padding-bottom:0">
+    <div class="dpg-wrap">
+      <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: page.title }}</span>
+      <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
+      {%- if s.intro != blank -%}<div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>{%- endif -%}
+    </div>
+  </header>
+
+  <div class="dpg-wrap">
+    <dp-tabs>
+      <div class="dpg-tabs__list dpg-glass" role="tablist" aria-label="{{ 'pages.guide.tab_aria' | t }}">
+        <button class="dpg-tab" role="tab" id="tab-marimi" aria-controls="marimi" aria-selected="true" type="button">{{ s.tab_1 }}</button>
+        <button class="dpg-tab" role="tab" id="tab-ingrijire" aria-controls="ingrijire" aria-selected="false" tabindex="-1" type="button">{{ s.tab_2 }}</button>
+        <button class="dpg-tab" role="tab" id="tab-autentic" aria-controls="autentic" aria-selected="false" tabindex="-1" type="button">{{ s.tab_3 }}</button>
+      </div>
+
+      {%- comment -%} ===== 1. SIZES ===== {%- endcomment -%}
+      <section class="dpg-tabpanel" id="marimi" role="tabpanel" aria-labelledby="tab-marimi" tabindex="0">
+        <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_1 }}</h2>
+        {%- if s.sizes_intro != blank -%}<div class="dpg-prose" style="margin-bottom:40px">{{ s.sizes_intro }}</div>{%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'size_table' -%}
+            {%- assign b = block.settings -%}
+            {%- assign lines = b.table | newline_to_br | split: '<br />' -%}
+            {%- assign started = false -%}
+            <div class="dpg-sizeblock" {{ block.shopify_attributes }}>
+              <h3 class="dpg-h3 dpg-sizeblock__t">{{ b.title }}</h3>
+              {%- if b.note != blank -%}<p class="dpg-sizeblock__n">{{ b.note }}</p>{%- endif -%}
+              <div class="dpg-tablewrap" tabindex="0" role="region" aria-label="{{ b.title | escape }}">
+                <table class="dpg-table">
+                  <caption class="dpg-sr">{{ b.title }}</caption>
+                  {%- for line in lines -%}
+                    {%- assign l = line | strip -%}
+                    {%- if l == blank -%}{%- continue -%}{%- endif -%}
+                    {%- assign cells = l | split: '|' -%}
+                    {%- unless started -%}
+                      <thead><tr>{%- for c in cells -%}<th scope="col">{{ c | strip }}</th>{%- endfor -%}</tr></thead><tbody>
+                      {%- assign started = true -%}
+                    {%- else -%}
+                      <tr>{%- for c in cells -%}{%- if forloop.first -%}<th scope="row">{{ c | strip }}</th>{%- else -%}<td>{{ c | strip }}</td>{%- endif -%}{%- endfor -%}</tr>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                  {%- if started -%}</tbody>{%- endif -%}
+                </table>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if s.sizes_howto != blank -%}<div class="dpg-prose">{{ s.sizes_howto }}</div>{%- endif -%}
+      </section>
+
+      {%- comment -%} ===== 2. CARE ===== {%- endcomment -%}
+      <section class="dpg-tabpanel" id="ingrijire" role="tabpanel" aria-labelledby="tab-ingrijire" tabindex="0">
+        <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_2 }}</h2>
+        {%- if s.care_intro != blank -%}<div class="dpg-prose" style="margin-bottom:40px">{{ s.care_intro }}</div>{%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'care' -%}
+            {%- assign b = block.settings -%}
+            {%- assign do_lines = b.do | newline_to_br | split: '<br />' -%}
+            {%- assign dont_lines = b.dont | newline_to_br | split: '<br />' -%}
+            <article class="dpg-glass dpg-care" {{ block.shopify_attributes }}>
+              <h3 class="dpg-h3 dpg-care__t">{{ b.material }}</h3>
+              {%- if b.summary != blank -%}<p class="dpg-care__sum">{{ b.summary }}</p>{%- endif -%}
+              <div class="dpg-care__cols">
+                <div>
+                  <h4 class="dpg-care__h">{{ 'pages.guide.do' | t }}</h4>
+                  <ul class="dpg-care__do">{%- for l in do_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+                </div>
+                <div>
+                  <h4 class="dpg-care__h">{{ 'pages.guide.dont' | t }}</h4>
+                  <ul class="dpg-care__dont">{%- for l in dont_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+                </div>
+              </div>
+              {%- if b.note != blank -%}<p class="dpg-care__note">{{ b.note }}</p>{%- endif -%}
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if s.care_disclaimer != blank -%}<p class="dpg-care__note" style="margin-top:24px;font-size:13px;color:var(--g-dim)">{{ s.care_disclaimer }}</p>{%- endif -%}
+      </section>
+
+      {%- comment -%} ===== 3. EXOTIC vs PRESSED ===== {%- endcomment -%}
+      <section class="dpg-tabpanel" id="autentic" role="tabpanel" aria-labelledby="tab-autentic" tabindex="0">
+        <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_3 }}</h2>
+        {%- if s.compare_intro != blank -%}<div class="dpg-prose">{{ s.compare_intro }}</div>{%- endif -%}
+
+        {%- if s.compare_video != blank or s.compare_poster != blank -%}
+          <figure class="dpg-video" style="margin-inline:0">
+            <div class="dpg-video__frame">
+              {%- if s.compare_video != blank -%}
+                {{ s.compare_video | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '1600x', loop: false, muted: false }}
+              {%- else -%}
+                {{ s.compare_poster | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '800, 1200, 1600', sizes: '(min-width: 1312px) 1280px, 100vw', alt: s.compare_video_caption }}
+              {%- endif -%}
+            </div>
+            {%- if s.compare_video_caption != blank -%}<figcaption class="dpg-media__cap"><span>{{ s.compare_video_caption }}</span></figcaption>{%- endif -%}
+          </figure>
+        {%- endif -%}
+
+        <table class="dpg-cmp">
+          <caption class="dpg-sr">{{ s.tab_3 }}</caption>
+          <thead><tr>
+            <th scope="col">{{ 'pages.guide.aspect' | t }}</th>
+            <th scope="col">{{ 'pages.guide.exotic' | t }}</th>
+            <th scope="col">{{ 'pages.guide.pressed' | t }}</th>
+          </tr></thead>
+          <tbody>
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'compare_row' -%}
+                <tr {{ block.shopify_attributes }}>
+                  <th scope="row">{{ block.settings.aspect }}</th>
+                  <td data-label="{{ 'pages.guide.exotic' | t }}">{{ block.settings.exotic }}</td>
+                  <td data-label="{{ 'pages.guide.pressed' | t }}">{{ block.settings.pressed }}</td>
+                </tr>
+              {%- endif -%}
+            {%- endfor -%}
+          </tbody>
+        </table>
+
+        {%- assign has_howto = false -%}
+        {%- for block in section.blocks -%}{%- if block.type == 'howto' -%}{%- assign has_howto = true -%}{%- endif -%}{%- endfor -%}
+        {%- if has_howto -%}
+          <div class="dpg-howto">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'howto' -%}
+                <div class="dpg-howto__item" {{ block.shopify_attributes }}>
+                  <h3 class="dpg-h3">{{ block.settings.title }}</h3>
+                  <div class="dpg-prose">{{ block.settings.text }}</div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if s.compare_footer != blank -%}<div class="dpg-prose" style="margin-top:40px">{{ s.compare_footer }}</div>{%- endif -%}
+      </section>
+    </dp-tabs>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page: Guide",
+  "tag": "section",
+  "class": "dp-section-page-guide",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)", "default": "ghid" },
+    { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "ghidul pieselor" },
+    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Mărimi, îngrijire și cum deosebești pielea exotică de pielea presată.</p>" },
+    { "type": "header", "content": "Tab names" },
+    { "type": "text", "id": "tab_1", "label": "Tab 1", "default": "Mărimi" },
+    { "type": "text", "id": "tab_2", "label": "Tab 2", "default": "Îngrijire" },
+    { "type": "text", "id": "tab_3", "label": "Tab 3", "default": "Piele exotică vs. piele presată" },
+    { "type": "header", "content": "Tab 1: Sizes" },
+    { "type": "richtext", "id": "sizes_intro", "label": "Intro", "default": "<p>Tabelele de mai jos sunt orientative. Dacă ești între două mărimi, scrie-ne și te ajutăm.</p>" },
+    { "type": "richtext", "id": "sizes_howto", "label": "How to measure", "default": "<p><strong>Cum te măsori.</strong> Piept: în jurul părții celei mai late a pieptului. Talie: în jurul celei mai înguste părți a taliei. Șold: în jurul celei mai late părți a șoldurilor. Folosește o ruletă flexibilă, fără să strângi.</p>" },
+    { "type": "header", "content": "Tab 2: Care" },
+    { "type": "richtext", "id": "care_intro", "label": "Intro", "default": "<p>Pielea exotică este un material natural și se poartă frumos ani la rând dacă este tratată cu grijă. Iată regulile de bază, pe materiale.</p>" },
+    { "type": "textarea", "id": "care_disclaimer", "label": "Disclaimer", "default": "Recomandări generale. Pentru pete, urme de umezeală sau piese deosebite, apelează la un specialist în piele exotică și testează orice produs pe o zonă ascunsă." },
+    { "type": "header", "content": "Tab 3: Exotic vs. embossed" },
+    { "type": "richtext", "id": "compare_intro", "label": "Intro", "default": "<p>Pe piață există piele exotică reală (piton, crocodil, struț, șopârlă) și piele bovină cu model presat, care imită aspectul. Ambele pot fi frumoase, dar sunt materiale diferite și trebuie numite corect. Iată cum le deosebești.</p>" },
+    { "type": "video", "id": "compare_video", "label": "Comparison video (optional)" },
+    { "type": "image_picker", "id": "compare_poster", "label": "Image (used if there is no video)" },
+    { "type": "text", "id": "compare_video_caption", "label": "Video / image caption" },
+    { "type": "richtext", "id": "compare_footer", "label": "Closing note", "default": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică în pagină materialul real, inclusiv atunci când este piele bovină presată.</p>" }
+  ],
+  "blocks": [
+    {
+      "type": "size_table",
+      "name": "Size table",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Îmbrăcăminte" },
+        { "type": "text", "id": "note", "label": "Note" },
+        { "type": "textarea", "id": "table", "label": "Table (one row per line, cells separated by |, first line = header)", "default": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nS | [de completat] | [de completat] | [de completat]\nM | [de completat] | [de completat] | [de completat]\nL | [de completat] | [de completat] | [de completat]" }
+      ]
+    },
+    {
+      "type": "care",
+      "name": "Care: material",
+      "settings": [
+        { "type": "text", "id": "material", "label": "Material", "default": "Piton" },
+        { "type": "textarea", "id": "summary", "label": "Summary" },
+        { "type": "textarea", "id": "do", "label": "Do (one per line)" },
+        { "type": "textarea", "id": "dont", "label": "Avoid (one per line)" },
+        { "type": "text", "id": "note", "label": "Small note" }
+      ]
+    },
+    {
+      "type": "compare_row",
+      "name": "Comparison row",
+      "settings": [
+        { "type": "text", "id": "aspect", "label": "Criterion", "default": "Desenul" },
+        { "type": "textarea", "id": "exotic", "label": "Genuine exotic leather" },
+        { "type": "textarea", "id": "pressed", "label": "Embossed / pressed leather" }
+      ]
+    },
+    {
+      "type": "howto",
+      "name": "How-to step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "1. Privește desenul" },
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Text.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page: Guide",
+      "blocks": [
+        { "type": "size_table" },
+        { "type": "care", "settings": { "material": "Piton", "summary": "Pielea de piton este fină și flexibilă.", "do": "Șterge ușor cu o cârpă moale, uscată.", "dont": "Nu o expune la ploaie sau la soare direct." } },
+        { "type": "compare_row", "settings": { "aspect": "Desenul", "exotic": "Solzii variază ușor ca formă și mărime.", "pressed": "Modelul se repetă uniform." } },
+        { "type": "howto" }
+      ]
+    }
+  ]
+}
+{% endschema %}

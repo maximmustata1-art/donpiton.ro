@@ -1,0 +1,726 @@
+/* ==========================================================================
+   Don Piton — dp-chrome.js (agent A)
+   <dp-header>      header height var, scroll state, home entrance, fullscreen
+                    menu (focus trap, Esc, scroll lock, staggered scramble-in),
+                    search overlay with predictive search (/search/suggest.json)
+   <dp-cart-drawer> right sheet (desktop) / bottom sheet (mobile), refreshed via
+                    the Section Rendering API (?sections=dp-cart-drawer)
+   <dp-cart-page>   full cart page, re-rendered via ?section_id=
+   Delegated:       [data-dp-cart-open] → drawer, [data-dp-autosubmit] → submit form
+   Requires dp-global.js (window.DonPiton), loaded before this file.
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const DP = () => window.DonPiton || {};
+  const cfg = () => window.DonPitonConfig || {};
+  const strings = () => cfg().strings || {};
+  const reduced = () => !!DP().reducedMotion;
+  const raf2 = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+  const NBSP = ' ';
+  const FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), iframe, [contenteditable="true"]';
+
+  const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  function focusables(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE)).filter((n) =>
+      !n.closest('[hidden]') && !n.closest('[inert]') && n.getClientRects().length > 0);
+  }
+
+  function trapTab(container, e) {
+    if (e.key !== 'Tab') return;
+    const items = focusables(container);
+    if (!items.length) { e.preventDefault(); return; }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !container.contains(active))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (active === last || !container.contains(active))) { e.preventDefault(); first.focus(); }
+  }
+
+  // make everything outside `el` inert (siblings up the tree); returns a restore fn
+  function inertOutside(el) {
+    const changed = [];
+    let node = el;
+    while (node && node !== document.body && node.parentElement) {
+      const parent = node.parentElement;
+      Array.from(parent.children).forEach((sib) => {
+        if (sib === node || sib.inert || sib.id === 'dp-toast') return;
+        if (/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(sib.tagName)) return;
+        sib.inert = true;
+        changed.push(sib);
+      });
+      node = parent;
+    }
+    return () => changed.forEach((s) => { s.inert = false; });
+  }
+
+  function lock(on) {
+    const api = DP();
+    if (typeof api.lockScroll === 'function') api.lockScroll(on);
+  }
+
+  function setRootVar(name, value) {
+    document.documentElement.style.setProperty(name, value);
+    // body[data-dp-scheme="light"] declares its own default; inline on body wins over it
+    if (document.body) document.body.style.setProperty(name, value);
+  }
+
+  /* ======================================================================
+     <dp-header>
+     ====================================================================== */
+  class DpHeader extends HTMLElement {
+    connectedCallback() {
+      this.bar = this.querySelector('[data-dp-header-bar]');
+      this.menu = this.querySelector('[data-dp-menu]');
+      this.search = this.querySelector('[data-dp-search]');
+      this.menuBtn = this.querySelector('[data-dp-menu-open]');
+      this.timers = [];
+      this.menuOpen = false;
+      this.searchOpen = false;
+
+      this.onScroll = this.onScroll.bind(this);
+      this.onKey = this.onKey.bind(this);
+      this.onClick = this.onClick.bind(this);
+      this.measure = this.measure.bind(this);
+
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.measure, { passive: true });
+      document.addEventListener('keydown', this.onKey);
+      document.addEventListener('shopify:section:load', this.measure);
+      document.addEventListener('shopify:section:unload', this.measure);
+      this.addEventListener('click', this.onClick);
+
+      if ('ResizeObserver' in window) {
+        this.ro = new ResizeObserver(this.measure);
+        if (this.bar) this.ro.observe(this.bar);
+      }
+      this.measure();
+      this.onScroll();
+      this.setupEntrance();
+      if (this.search) this.setupSearch();
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('scroll', this.onScroll);
+      window.removeEventListener('resize', this.measure);
+      document.removeEventListener('keydown', this.onKey);
+      document.removeEventListener('shopify:section:load', this.measure);
+      document.removeEventListener('shopify:section:unload', this.measure);
+      if (this.ro) this.ro.disconnect();
+      clearTimeout(this.enterTimer);
+      this.timers.forEach(clearTimeout);
+      if (this.menuOpen) this.closeMenu(true, false);
+      if (this.searchOpen) this.closeSearch(true, false);
+    }
+
+    /* --- height var + scroll state --- */
+    measure() {
+      const ann = document.querySelector('.dp-announcement');
+      if (this.ro && ann && ann !== this.observedAnn) { this.observedAnn = ann; this.ro.observe(ann); }
+      let annH = 0;
+      if (ann && ann.getClientRects().length) annH = ann.getBoundingClientRect().height;
+      const barH = this.bar ? this.bar.getBoundingClientRect().height : 80;
+      setRootVar('--dp-ann-h', Math.round(annH) + 'px');
+      setRootVar('--dp-header-h', Math.round(annH + barH) + 'px');
+    }
+
+    onScroll() {
+      if (this.scrollRaf) return;
+      this.scrollRaf = requestAnimationFrame(() => {
+        this.scrollRaf = 0;
+        this.classList.toggle('is-scrolled', window.scrollY > 40);
+      });
+    }
+
+    /* --- home: fade in after the film entrance (dp:home:entered), 4s fallback --- */
+    setupEntrance() {
+      if (!document.body.classList.contains('template-index')) return;
+      const enter = () => { this.classList.add('is-entered'); clearTimeout(this.enterTimer); };
+      if (document.documentElement.hasAttribute('data-dp-home-entered') || reduced() || cfg().designMode) { enter(); return; }
+      window.addEventListener('dp:home:entered', enter, { once: true });
+      this.enterTimer = setTimeout(enter, 4000);
+    }
+
+    /* --- events --- */
+    onClick(e) {
+      const t = e.target;
+      if (t.closest('[data-dp-menu-open]')) { e.preventDefault(); this.openMenu(); return; }
+      if (t.closest('[data-dp-menu-close]')) { e.preventDefault(); this.closeMenu(); return; }
+      if (t.closest('[data-dp-search-open]') && this.search) {
+        e.preventDefault();
+        if (this.menuOpen) this.closeMenu(true, false);
+        this.openSearch();
+        return;
+      }
+      if (t.closest('[data-dp-search-close]')) { e.preventDefault(); this.closeSearch(); return; }
+      // same-page anchors inside the menu: close it so the target is visible
+      const link = t.closest('.dp-menu a[href]');
+      if (link && this.menuOpen) {
+        const url = new URL(link.href, location.href);
+        if (url.pathname === location.pathname && url.hash) this.closeMenu(false, false);
+      }
+    }
+
+    onKey(e) {
+      if (e.key === 'Escape') {
+        if (this.searchOpen) { e.preventDefault(); this.closeSearch(); }
+        else if (this.menuOpen) { e.preventDefault(); this.closeMenu(); }
+        return;
+      }
+      if (this.searchOpen) trapTab(this.search, e);
+      else if (this.menuOpen) trapTab(this.menu, e);
+    }
+
+    /* --- fullscreen menu --- */
+    openMenu() {
+      if (!this.menu || this.menuOpen) return;
+      this.menuOpen = true;
+      this.lastFocus = document.activeElement;
+      this.menu.hidden = false;
+      if (this.menuBtn) this.menuBtn.setAttribute('aria-expanded', 'true');
+      lock(true);
+      this.restoreInert = inertOutside(this.menu);
+      const texts = Array.from(this.menu.querySelectorAll('[data-dp-menu-text]'));
+      const animate = !reduced() && cfg().scramble !== false && typeof DP().scramble === 'function';
+      if (animate) {
+        texts.forEach((el) => {
+          const text = el.dataset.dpScrambleText || el.textContent;
+          el.dataset.dpScrambleText = text;
+          el.textContent = NBSP.repeat(Array.from(text).length);
+        });
+      }
+      raf2(() => {
+        this.menu.classList.add('is-open');
+        const closeBtn = this.menu.querySelector('[data-dp-menu-close]');
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+        if (animate) {
+          texts.forEach((el, i) => {
+            this.timers.push(setTimeout(() => {
+              if (this.menuOpen) DP().scramble(el, el.dataset.dpScrambleText, { mode: 'in', duration: 900 });
+            }, 120 + i * 70));
+          });
+        }
+      });
+    }
+
+    closeMenu(instant, returnFocus = true) {
+      if (!this.menu || !this.menuOpen) return;
+      this.menuOpen = false;
+      this.timers.forEach(clearTimeout);
+      this.timers = [];
+      this.menu.classList.remove('is-open');
+      if (this.menuBtn) this.menuBtn.setAttribute('aria-expanded', 'false');
+      if (this.restoreInert) { this.restoreInert(); this.restoreInert = null; }
+      lock(false);
+      const finish = () => {
+        if (this.menuOpen) return;
+        this.menu.hidden = true;
+        this.menu.querySelectorAll('[data-dp-menu-text]').forEach((el) => {
+          if (el.dataset.dpScrambleText) { el.textContent = el.dataset.dpScrambleText; el.style.opacity = ''; }
+        });
+      };
+      if (instant || reduced()) finish(); else setTimeout(finish, 520);
+      if (returnFocus) {
+        const target = (this.lastFocus && this.lastFocus.isConnected) ? this.lastFocus : this.menuBtn;
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
+
+    /* --- search overlay --- */
+    openSearch() {
+      if (!this.search || this.searchOpen) return;
+      this.searchOpen = true;
+      if (!this.searchReturn) this.searchReturn = document.activeElement;
+      if (this.menuBtn && this.searchReturn && this.menu && this.menu.contains(this.searchReturn)) this.searchReturn = this.menuBtn;
+      this.search.hidden = false;
+      lock(true);
+      this.restoreInertSearch = inertOutside(this.search);
+      raf2(() => {
+        this.search.classList.add('is-open');
+        if (this.input) { this.input.focus({ preventScroll: true }); this.input.select(); }
+      });
+    }
+
+    closeSearch(instant, returnFocus = true) {
+      if (!this.search || !this.searchOpen) return;
+      this.searchOpen = false;
+      this.search.classList.remove('is-open');
+      if (this.restoreInertSearch) { this.restoreInertSearch(); this.restoreInertSearch = null; }
+      lock(false);
+      if (this.abort) this.abort.abort();
+      const finish = () => { if (!this.searchOpen) this.search.hidden = true; };
+      if (instant || reduced()) finish(); else setTimeout(finish, 420);
+      const target = this.searchReturn;
+      this.searchReturn = null;
+      if (returnFocus && target && target.isConnected) target.focus({ preventScroll: true });
+    }
+
+    setupSearch() {
+      this.input = this.search.querySelector('[data-dp-search-input]');
+      this.results = this.search.querySelector('[data-dp-search-results]');
+      this.status = this.search.querySelector('[data-dp-search-status]');
+      this.predictive = !!(this.input && this.results && cfg().predictiveSearch !== false && this.input.getAttribute('role') === 'combobox');
+      if (!this.predictive) return;
+      let t = 0;
+      this.input.addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(() => this.query(this.input.value.trim()), 200);
+      });
+      this.input.addEventListener('keydown', (e) => this.onSearchKey(e));
+      this.results.addEventListener('mousemove', (e) => {
+        const opt = e.target.closest('[role="option"]');
+        if (opt) this.setActive(this.options().indexOf(opt), false);
+      });
+    }
+
+    options() { return this.results ? Array.from(this.results.querySelectorAll('[role="option"]')) : []; }
+
+    setActive(i, scroll = true) {
+      const opts = this.options();
+      opts.forEach((o) => { o.classList.remove('is-active'); o.setAttribute('aria-selected', 'false'); });
+      this.activeIndex = i;
+      if (i < 0 || i >= opts.length) { this.input.removeAttribute('aria-activedescendant'); return; }
+      const o = opts[i];
+      o.classList.add('is-active');
+      o.setAttribute('aria-selected', 'true');
+      this.input.setAttribute('aria-activedescendant', o.id);
+      if (scroll) o.scrollIntoView({ block: 'nearest' });
+    }
+
+    onSearchKey(e) {
+      const opts = this.options();
+      if (!opts.length || this.results.hidden) return;
+      const cur = typeof this.activeIndex === 'number' ? this.activeIndex : -1;
+      switch (e.key) {
+        case 'ArrowDown': e.preventDefault(); this.setActive(cur + 1 >= opts.length ? 0 : cur + 1); break;
+        case 'ArrowUp': e.preventDefault(); this.setActive(cur - 1 < 0 ? opts.length - 1 : cur - 1); break;
+        case 'Home': if (cur > -1) { e.preventDefault(); this.setActive(0); } break;
+        case 'End': if (cur > -1) { e.preventDefault(); this.setActive(opts.length - 1); } break;
+        case 'Enter':
+          if (cur > -1 && opts[cur]) { e.preventDefault(); window.location.href = opts[cur].href; }
+          break;
+        default: break;
+      }
+    }
+
+    async query(q) {
+      if (this.abort) this.abort.abort();
+      if (q.length < 2) { this.renderResults(null, q); return; }
+      const routes = (DP().routes || cfg().routes || {});
+      const base = routes.predictive_search || '/search/suggest';
+      const url = `${base}.json?q=${encodeURIComponent(q)}&resources[type]=product,collection,page,article&resources[limit]=6&resources[limit_scope]=each&resources[options][unavailable_products]=last`;
+      this.abort = new AbortController();
+      this.search.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(url, { signal: this.abort.signal, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        this.renderResults(data, q);
+      } catch (err) {
+        if (err.name !== 'AbortError') this.renderResults({ resources: { results: {} } }, q);
+      } finally {
+        this.search.removeAttribute('aria-busy');
+      }
+    }
+
+    renderResults(data, q) {
+      if (!data) {
+        this.results.hidden = true;
+        this.results.innerHTML = '';
+        this.input.setAttribute('aria-expanded', 'false');
+        this.input.removeAttribute('aria-activedescendant');
+        if (this.status) this.status.textContent = '';
+        return;
+      }
+      const s = strings();
+      const r = (data.resources && data.resources.results) || {};
+      const groups = [
+        ['products', s.searchProducts || 'Products'],
+        ['collections', s.searchCollections || 'Collections'],
+        ['pages', s.searchPages || 'Pages'],
+        ['articles', s.searchArticles || 'Journal']
+      ];
+      const uid = this.results.id;
+      let n = 0;
+      let total = 0;
+      let html = '';
+      const withWidth = (src, w) => (src ? src + (src.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : '');
+      groups.forEach(([key, label], gi) => {
+        const items = r[key] || [];
+        if (!items.length) return;
+        total += items.length;
+        html += `<div class="dp-search__group" role="group" aria-labelledby="${uid}-g${gi}"><p class="dp-label dp-search__group-title" id="${uid}-g${gi}">${esc(label)}</p>`;
+        items.forEach((it) => {
+          const id = `${uid}-o${n++}`;
+          if (key === 'products') {
+            const img = (it.featured_image && it.featured_image.url) || it.image || '';
+            const alt = (it.featured_image && it.featured_image.alt) || '';
+            const price = it.price != null ? DP().formatMoney(it.price) : '';
+            html += `<a class="dp-search__option" role="option" aria-selected="false" tabindex="-1" id="${id}" href="${esc(it.url)}">`
+              + `<span class="dp-search__thumb">${img ? `<img src="${esc(withWidth(img, 160))}" alt="${esc(alt)}" width="56" height="70" loading="lazy">` : ''}</span>`
+              + `<span class="dp-search__name">${esc(it.title)}</span>`
+              + `<span class="dp-search__meta">${esc(price)}</span></a>`;
+          } else {
+            html += `<a class="dp-search__option dp-search__option--text" role="option" aria-selected="false" tabindex="-1" id="${id}" href="${esc(it.url)}">`
+              + `<span class="dp-search__name">${esc(it.title)}</span><span class="dp-search__meta" aria-hidden="true">→</span></a>`;
+          }
+        });
+        html += '</div>';
+      });
+      if (!total) {
+        html += `<p class="dp-search__empty">${esc((s.searchNoResults || 'No results for [[terms]]').replace('[[terms]]', q))}</p>`;
+      }
+      const routes = (DP().routes || cfg().routes || {});
+      const all = `${routes.search || '/search'}?q=${encodeURIComponent(q)}&options%5Bprefix%5D=last`;
+      html += `<a class="dp-search__all" role="option" aria-selected="false" tabindex="-1" id="${uid}-all" href="${esc(all)}"><span>${esc(s.searchViewAll || 'View all results')}</span><span aria-hidden="true">→</span></a>`;
+      this.results.innerHTML = html;
+      this.results.hidden = false;
+      this.activeIndex = -1;
+      this.input.setAttribute('aria-expanded', 'true');
+      this.input.removeAttribute('aria-activedescendant');
+      if (this.status) {
+        this.status.textContent = total
+          ? (s.searchResultsCount || '[[n]]').replace('[[n]]', total)
+          : (s.searchNoResults || '').replace('[[terms]]', q);
+      }
+    }
+  }
+  if (!customElements.get('dp-header')) customElements.define('dp-header', DpHeader);
+
+  /* ======================================================================
+     Shared cart behaviour (drawer + page)
+     ====================================================================== */
+  class DpCartBase extends HTMLElement {
+    connectedCallback() {
+      this.onCartChange = this.onCartChange.bind(this);
+      this.onClickBase = this.onClickBase.bind(this);
+      this.onChangeBase = this.onChangeBase.bind(this);
+      this.pending = new Map();
+      this.reqId = 0;
+      document.addEventListener('dp:cart:change', this.onCartChange);
+      this.addEventListener('click', this.onClickBase);
+      this.addEventListener('change', this.onChangeBase);
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('dp:cart:change', this.onCartChange);
+      this.pending.forEach((t) => clearTimeout(t));
+    }
+
+    content() { return this.querySelector('[data-dp-cart-content]'); }
+
+    onCartChange() { this.refreshing = this.refresh(); }
+
+    async refresh() {
+      const id = ++this.reqId;
+      try {
+        const html = await this.fetchFresh();
+        if (id !== this.reqId || !html) return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fresh = doc.querySelector('[data-dp-cart-content]');
+        const current = this.content();
+        if (!fresh || !current) return;
+        const focusKey = document.activeElement && current.contains(document.activeElement)
+          ? (document.activeElement.closest('[data-line-key]') || {}).dataset : null;
+        const focusRole = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dpQty || (document.activeElement.hasAttribute('data-dp-qty-input') ? 'input' : '') : '';
+        current.innerHTML = fresh.innerHTML;
+        this.afterRender(doc);
+        if (focusKey && focusKey.lineKey) {
+          const line = current.querySelector(`[data-line-key="${CSS.escape(focusKey.lineKey)}"]`);
+          let target = null;
+          if (line) target = focusRole === 'input' ? line.querySelector('[data-dp-qty-input]') : (focusRole ? line.querySelector(`[data-dp-qty="${focusRole}"]`) : null);
+          if (!target || target.disabled) target = this.fallbackFocus();
+          if (target) target.focus({ preventScroll: true });
+        }
+      } catch (e) { /* keep current markup */ }
+    }
+
+    afterRender() {}
+    fallbackFocus() { return null; }
+
+    setBusy(on) { this.setAttribute('aria-busy', on ? 'true' : 'false'); }
+
+    async changeLine(key, qty) {
+      const line = this.querySelector(`[data-line-key="${CSS.escape(key)}"]`);
+      if (line) line.classList.add('is-loading');
+      this.setBusy(true);
+      try {
+        const before = DP().cart.state;
+        const cart = await DP().cart.change(key, qty);
+        if (this.refreshing) await this.refreshing;
+        // Shopify caps quantities at available stock without an error: tell the customer
+        const item = cart && cart.items ? cart.items.find((it) => it.key === key) : null;
+        if (qty > 0 && item && item.quantity < qty) DP().toast((strings().quantityError || '').replace('[[n]]', item.quantity) || strings().cartError);
+        if (qty === 0 && strings().removed) DP().toast(strings().removed);
+        return before;
+      } catch (err) {
+        DP().toast(err.message || strings().cartError);
+        this.refreshing = this.refresh();
+        await this.refreshing;
+      } finally {
+        this.setBusy(false);
+      }
+      return null;
+    }
+
+    scheduleChange(key, qty) {
+      clearTimeout(this.pending.get(key));
+      this.pending.set(key, setTimeout(() => { this.pending.delete(key); this.changeLine(key, qty); }, 280));
+    }
+
+    onClickBase(e) {
+      const step = e.target.closest('[data-dp-qty]');
+      if (step) {
+        e.preventDefault();
+        const line = step.closest('[data-line-key]');
+        const input = line && line.querySelector('[data-dp-qty-input]');
+        if (!input) return;
+        const max = input.max ? parseInt(input.max, 10) : Infinity;
+        let v = parseInt(input.value, 10) || 0;
+        v = step.dataset.dpQty === 'plus' ? Math.min(max, v + 1) : Math.max(0, v - 1);
+        input.value = v;
+        this.updateStepper(line, v, max);
+        this.scheduleChange(line.dataset.lineKey, v);
+        return;
+      }
+      const remove = e.target.closest('[data-dp-remove]');
+      if (remove) {
+        e.preventDefault();
+        const line = remove.closest('[data-line-key]');
+        if (line) this.changeLine(line.dataset.lineKey, 0);
+      }
+    }
+
+    onChangeBase(e) {
+      const input = e.target.closest('[data-dp-qty-input]');
+      if (!input) return;
+      const line = input.closest('[data-line-key]');
+      const max = input.max ? parseInt(input.max, 10) : Infinity;
+      let v = parseInt(input.value, 10);
+      if (!isFinite(v) || v < 0) v = 0;
+      v = Math.min(max, v);
+      input.value = v;
+      this.updateStepper(line, v, max);
+      this.scheduleChange(line.dataset.lineKey, v);
+    }
+
+    updateStepper(line, v, max) {
+      const plus = line.querySelector('[data-dp-qty="plus"]');
+      if (plus) plus.disabled = v >= max;
+    }
+  }
+
+  /* ======================================================================
+     <dp-cart-drawer>
+     ====================================================================== */
+  class DpCartDrawer extends DpCartBase {
+    connectedCallback() {
+      super.connectedCallback();
+      this.panel = this.querySelector('[data-dp-drawer-panel]');
+      this.isOpen = false;
+      this.onOpen = () => this.open();
+      this.onClose = () => this.close();
+      this.onKey = this.onKey.bind(this);
+      this.onClickDrawer = this.onClickDrawer.bind(this);
+      this.onEditorSelect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.open(); };
+      this.onEditorDeselect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.close(); };
+      document.addEventListener('dp:cart:open', this.onOpen);
+      document.addEventListener('dp:cart:close', this.onClose);
+      document.addEventListener('keydown', this.onKey);
+      document.addEventListener('shopify:section:select', this.onEditorSelect);
+      document.addEventListener('shopify:section:deselect', this.onEditorDeselect);
+      this.addEventListener('click', this.onClickDrawer);
+    }
+
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      document.removeEventListener('dp:cart:open', this.onOpen);
+      document.removeEventListener('dp:cart:close', this.onClose);
+      document.removeEventListener('keydown', this.onKey);
+      document.removeEventListener('shopify:section:select', this.onEditorSelect);
+      document.removeEventListener('shopify:section:deselect', this.onEditorDeselect);
+      if (this.isOpen) { this.isOpen = false; if (this.restoreInert) this.restoreInert(); lock(false); }
+    }
+
+    fetchFresh() {
+      const routes = DP().routes || cfg().routes || {};
+      let root = routes.root || '/';
+      if (!root.endsWith('/')) root += '/';
+      return fetch(`${root}?sections=dp-cart-drawer`, { headers: { Accept: 'application/json' } })
+        .then((r) => r.json())
+        .then((json) => json && json['dp-cart-drawer']);
+    }
+
+    afterRender(doc) {
+      const freshCount = doc.querySelector('[data-dp-drawer-count]');
+      const count = this.querySelector('[data-dp-drawer-count]');
+      if (freshCount && count) count.textContent = freshCount.textContent;
+    }
+
+    fallbackFocus() { return this.querySelector('[data-dp-drawer-close]'); }
+
+    onClickDrawer(e) {
+      if (e.target.closest('[data-dp-drawer-close]')) { e.preventDefault(); this.close(); }
+    }
+
+    onKey(e) {
+      if (!this.isOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); this.close(); return; }
+      if (this.panel) trapTab(this.panel, e);
+    }
+
+    open() {
+      if (this.isOpen) return;
+      this.isOpen = true;
+      this.lastFocus = document.activeElement;
+      this.hidden = false;
+      lock(true);
+      this.restoreInert = inertOutside(this);
+      raf2(() => {
+        this.classList.add('is-open');
+        const target = this.querySelector('[data-dp-drawer-close]') || this.panel;
+        if (target) target.focus({ preventScroll: true });
+      });
+    }
+
+    close() {
+      if (!this.isOpen) return;
+      this.isOpen = false;
+      this.classList.remove('is-open');
+      if (this.restoreInert) { this.restoreInert(); this.restoreInert = null; }
+      lock(false);
+      const finish = () => { if (!this.isOpen) this.hidden = true; };
+      if (reduced()) finish(); else setTimeout(finish, 620);
+      if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus({ preventScroll: true });
+    }
+  }
+  if (!customElements.get('dp-cart-drawer')) customElements.define('dp-cart-drawer', DpCartDrawer);
+
+  /* ======================================================================
+     <dp-cart-page>
+     ====================================================================== */
+  class DpCartPage extends DpCartBase {
+    onChangeBase(e) {
+      const note = e.target.closest('[data-dp-cart-note]');
+      if (note) {
+        const routes = DP().routes || cfg().routes || {};
+        fetch(`${(routes.cart_update || '/cart/update').replace(/\/$/, '')}.js`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ note: note.value })
+        }).catch(() => {});
+        return;
+      }
+      super.onChangeBase(e);
+    }
+    fetchFresh() {
+      const id = this.dataset.sectionId;
+      return fetch(`${window.location.pathname}?section_id=${encodeURIComponent(id)}`).then((r) => r.text());
+    }
+    fallbackFocus() { return this.querySelector('[data-dp-cart-heading]'); }
+  }
+  if (!customElements.get('dp-cart-page')) customElements.define('dp-cart-page', DpCartPage);
+
+  /* ======================================================================
+     <dp-modal-details> — <details> used as a modal (password page owner login)
+     ====================================================================== */
+  class DpModalDetails extends HTMLElement {
+    connectedCallback() {
+      this.details = this.querySelector('details');
+      if (!this.details) return;
+      this.summary = this.details.querySelector('summary');
+      this.backdrop = this.querySelector('[data-dp-modal-backdrop]');
+      this.card = this.querySelector('[role="dialog"]') || this.backdrop;
+      this.locked = false;
+      this.onToggle = () => this.sync(true);
+      this.onKey = (e) => {
+        if (!this.details.open) return;
+        if (e.key === 'Escape') { e.preventDefault(); this.close(); return; }
+        if (this.card) trapTab(this.card, e);
+      };
+      this.details.addEventListener('toggle', this.onToggle);
+      document.addEventListener('keydown', this.onKey);
+      this.addEventListener('click', (e) => {
+        if (e.target.closest('[data-dp-modal-close]') || e.target === this.backdrop) { e.preventDefault(); this.close(); }
+      });
+      if (this.details.open) this.sync(false);
+    }
+    disconnectedCallback() {
+      if (!this.details) return;
+      this.details.removeEventListener('toggle', this.onToggle);
+      document.removeEventListener('keydown', this.onKey);
+      if (this.locked) { this.locked = false; lock(false); }
+    }
+    sync(returnFocus) {
+      if (this.details.open) {
+        if (!this.locked) { this.locked = true; lock(true); }
+        const first = this.card && (this.card.querySelector('input:not([type="hidden"])') || focusables(this.card)[0]);
+        if (first) requestAnimationFrame(() => first.focus({ preventScroll: true }));
+      } else {
+        if (this.locked) { this.locked = false; lock(false); }
+        if (returnFocus && this.summary) this.summary.focus({ preventScroll: true });
+      }
+    }
+    close() { this.details.open = false; }
+  }
+  if (!customElements.get('dp-modal-details')) customElements.define('dp-modal-details', DpModalDetails);
+
+  /* ======================================================================
+     Delegated behaviour
+     ====================================================================== */
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-dp-cart-open]');
+    if (!trigger) return;
+    if (cfg().cartType === 'page') return;
+    if (document.body.classList.contains('template-cart')) return;
+    if (!document.querySelector('dp-cart-drawer')) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    if (DP().cart) DP().cart.open();
+  });
+
+  /* Cookie preferences: "Setări cookie-uri" reopens Shopify's native privacy banner.
+     The button stays hidden unless that API exists. */
+  function cookiePrefsFn() {
+    const cp = window.Shopify && window.Shopify.customerPrivacy;
+    if (cp && typeof cp.showPreferences === 'function') return () => cp.showPreferences();
+    const pb = window.privacyBanner;
+    if (pb && typeof pb.showPreferences === 'function') return () => pb.showPreferences();
+    return null;
+  }
+  function syncCookieButtons() {
+    const fn = cookiePrefsFn();
+    document.querySelectorAll('[data-dp-cookie-prefs-item]').forEach((el) => { el.hidden = !fn; });
+    return !!fn;
+  }
+  let cookieTries = 0;
+  const pollCookie = () => {
+    if (syncCookieButtons() || ++cookieTries > 12) return;
+    setTimeout(pollCookie, 750);
+  };
+  const initCookie = () => {
+    const S = window.Shopify;
+    if (S && typeof S.loadFeatures === 'function' && !S.customerPrivacy) {
+      try { S.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], () => syncCookieButtons()); } catch (e) { /* optional */ }
+    }
+    pollCookie();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCookie); else initCookie();
+  document.addEventListener('visitorConsentCollected', syncCookieButtons);
+  document.addEventListener('shopify:section:load', syncCookieButtons);
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dp-cookie-prefs]');
+    if (!btn) return;
+    const fn = cookiePrefsFn();
+    if (fn) { e.preventDefault(); fn(); }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-dp-autosubmit]');
+    if (!el || !el.form) return;
+    if (typeof el.form.requestSubmit === 'function') el.form.requestSubmit();
+    else el.form.submit();
+  });
+})();

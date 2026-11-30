@@ -1,0 +1,142 @@
+{%- comment -%}
+  dp-product-filters — toolbar (filter + sort + active chips) and slide-in filter sheet.
+  Works for collection and search (Search & Discovery filters). Progressive enhancement: the form is a plain GET form,
+  assets/dp-collection.js upgrades it to Section Rendering API fetches.
+  Params:
+    results       collection or search object (needs .filters, .sort_options, .sort_by, .current_vendor-free)
+    sort_options  array (results.sort_options)
+    sort_by       current sort key
+    default_sort  default sort key
+    form_id       unique DOM id for the form
+    q             search terms (search only)
+    show_filters / show_sort  booleans (nil = true)
+{%- endcomment -%}
+{%- liquid
+  assign filters = results.filters
+  assign has_filters = false
+  if filters.size > 0 and show_filters != false
+    assign has_filters = true
+  endif
+  assign has_sort = false
+  if sort_options.size > 0 and show_sort != false
+    assign has_sort = true
+  endif
+  assign active_count = 0
+  for f in filters
+    case f.type
+      when 'price_range'
+        if f.min_value.value != nil or f.max_value.value != nil
+          assign active_count = active_count | plus: 1
+        endif
+      else
+        assign active_count = active_count | plus: f.active_values.size
+    endcase
+  endfor
+-%}
+<div class="dp-tools" data-dp-tools>
+  <div class="dp-tools__row">
+    {%- if has_filters -%}
+      <button type="button" class="dp-pill dp-tools__btn" data-dp-fsheet-open aria-haspopup="dialog" aria-controls="{{ form_id }}-sheet">
+        <span>{{ 'collections.filter' | t }}</span>
+        {%- if active_count > 0 -%}<span class="dp-tools__badge" aria-hidden="true">{{ active_count }}</span>{%- endif -%}
+      </button>
+    {%- endif -%}
+
+    {%- if has_sort -%}
+      <label class="dp-tools__sort">
+        <span class="dp-label">{{ 'collections.sort_by' | t }}</span>
+        <span class="dp-select">
+          <select name="sort_by" form="{{ form_id }}" data-dp-sort aria-label="{{ 'collections.sort_by' | t }}">
+            {%- for option in sort_options -%}
+              <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name }}</option>
+            {%- endfor -%}
+          </select>
+        </span>
+      </label>
+    {%- endif -%}
+  </div>
+
+  {%- if active_count > 0 -%}
+    <ul class="dp-chips" aria-label="{{ 'collections.active_filters' | t }}">
+      {%- for f in filters -%}
+        {%- if f.type == 'price_range' -%}
+          {%- if f.min_value.value != nil or f.max_value.value != nil -%}
+            <li><a class="dp-chip" href="{{ f.url_to_remove }}" data-dp-filter-link>
+              <span>{{ f.label }}: {% if f.min_value.value != nil %}{{ f.min_value.value | money }}{% else %}{{ 0 | money }}{% endif %} – {% if f.max_value.value != nil %}{{ f.max_value.value | money }}{% else %}{{ f.range_max | money }}{% endif %}</span>
+              <span aria-hidden="true">×</span><span class="dp-sr">{{ 'collections.remove_filter' | t: label: f.label }}</span>
+            </a></li>
+          {%- endif -%}
+        {%- else -%}
+          {%- for v in f.active_values -%}
+            <li><a class="dp-chip" href="{{ v.url_to_remove }}" data-dp-filter-link>
+              <span>{{ v.label }}</span><span aria-hidden="true">×</span><span class="dp-sr">{{ 'collections.remove_filter' | t: label: v.label }}</span>
+            </a></li>
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <li><a class="dp-chip dp-chip--clear" href="{{ results.url }}{% if q != blank %}?q={{ q | url_encode }}&amp;options%5Bprefix%5D=last{% endif %}" data-dp-filter-link>{{ 'collections.clear_all' | t }}</a></li>
+    </ul>
+  {%- endif -%}
+</div>
+
+{%- if has_filters -%}
+  <dialog class="dp-fsheet" id="{{ form_id }}-sheet" data-dp-fsheet aria-labelledby="{{ form_id }}-title">
+    <form class="dp-fsheet__panel dp-glass" id="{{ form_id }}" method="get" action="{{ results.url }}" data-dp-filter-form>
+      {%- if q != blank -%}
+        <input type="hidden" name="q" value="{{ q | escape }}">
+        <input type="hidden" name="options[prefix]" value="last">
+      {%- endif -%}
+      <header class="dp-fsheet__head">
+        <h2 class="dp-fsheet__title dp-label" id="{{ form_id }}-title">{{ 'collections.filters' | t }}</h2>
+        <button type="button" class="dp-fsheet__close" data-dp-fsheet-close aria-label="{{ 'collections.close' | t }}">×</button>
+      </header>
+
+      <div class="dp-fsheet__body">
+        {%- for f in filters -%}
+          <details class="dp-facet" {% if forloop.index <= 3 or f.active_values.size > 0 %}open{% endif %}>
+            <summary class="dp-facet__summary"><span class="dp-label">{{ f.label }}</span><span class="dp-facet__sign" aria-hidden="true"></span></summary>
+            <div class="dp-facet__content">
+              {%- case f.type -%}
+                {%- when 'price_range' -%}
+                  <div class="dp-price-range">
+                    <label class="dp-field">
+                      <span class="dp-label">{{ 'collections.price_from' | t }}</span>
+                      <input type="number" inputmode="numeric" min="0" max="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}" step="1"
+                        name="{{ f.min_value.param_name }}" placeholder="0"
+                        value="{% if f.min_value.value != nil %}{{ f.min_value.value | money_without_currency | replace: ',', '' | replace: ' ', '' }}{% endif %}">
+                    </label>
+                    <label class="dp-field">
+                      <span class="dp-label">{{ 'collections.price_to' | t }}</span>
+                      <input type="number" inputmode="numeric" min="0" max="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}" step="1"
+                        name="{{ f.max_value.param_name }}" placeholder="{{ f.range_max | money_without_currency | replace: ',', '' | replace: ' ', '' }}"
+                        value="{% if f.max_value.value != nil %}{{ f.max_value.value | money_without_currency | replace: ',', '' | replace: ' ', '' }}{% endif %}">
+                    </label>
+                  </div>
+                  {%- assign max_money = f.range_max | money -%}
+                  <p class="dp-facet__hint">{{ 'collections.price_max_hint' | t: price: max_money }}</p>
+                {%- else -%}
+                  <ul class="dp-facet__list">
+                    {%- for v in f.values -%}
+                      <li>
+                        <label class="dp-check {% if v.count == 0 and v.active == false %}is-disabled{% endif %}">
+                          <input type="checkbox" name="{{ v.param_name }}" value="{{ v.value | escape }}" {% if v.active %}checked{% endif %} {% if v.count == 0 and v.active == false %}disabled{% endif %}>
+                          <span class="dp-check__box" aria-hidden="true"></span>
+                          <span class="dp-check__label">{{ v.label }}</span>
+                          <span class="dp-check__count">{{ v.count }}</span>
+                        </label>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endcase -%}
+            </div>
+          </details>
+        {%- endfor -%}
+      </div>
+
+      <footer class="dp-fsheet__foot">
+        <a class="dp-link dp-fsheet__clear" href="{{ results.url }}{% if q != blank %}?q={{ q | url_encode }}&amp;options%5Bprefix%5D=last{% endif %}" data-dp-filter-link>{{ 'collections.clear' | t }}</a>
+        <button type="submit" class="dp-btn dp-fsheet__apply">{{ 'collections.show_results' | t }}</button>
+      </footer>
+    </form>
+  </dialog>
+{%- endif -%}

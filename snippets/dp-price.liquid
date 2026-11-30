@@ -1,0 +1,73 @@
+{%- comment -%}
+  dp-price (agent A) — shared price block. BUILD-SPEC §6.
+  Params:
+    product  (required)
+    variant  (optional) exact variant; without it the product minimum is shown ("de la …" when prices vary)
+    class    (optional) extra class on the wrapper
+    hide_vat (optional) true to drop the "TVA inclus" note (e.g. dense cards that show it elsewhere)
+  Rules:
+    · prices include VAT → "TVA inclus" note
+    · compare-at price is shown ONLY when it is higher AND metafield dp.lowest_price_30d exists,
+      together with the Omnibus line "Cel mai mic preț din ultimele 30 de zile: …"
+    · sold out → label
+  Unknown params are ignored.
+{%- endcomment -%}
+{%- liquid
+  assign dp_has_variant = false
+  if variant != blank
+    assign dp_has_variant = true
+    assign dp_price = variant.price
+    assign dp_compare = variant.compare_at_price
+    assign dp_available = variant.available
+  else
+    assign dp_price = product.price
+    assign dp_compare = product.compare_at_price
+    assign dp_available = product.available
+  endif
+
+  assign dp_from = false
+  if dp_has_variant == false and product.price_varies
+    assign dp_from = true
+  endif
+
+  assign dp_lowest = product.metafields.dp.lowest_price_30d.value
+  assign dp_price_fmt = dp_price | money
+  assign dp_show_compare = false
+  if dp_compare != blank and dp_lowest != blank
+    if dp_compare > dp_price
+      assign dp_show_compare = true
+      assign dp_lowest_fmt = dp_lowest | money
+    endif
+  endif
+-%}
+{%- if product != blank -%}
+  <div class="dp-price{% if dp_show_compare %} dp-price--compare{% endif %}{% unless dp_available %} dp-price--soldout{% endunless %}{% if class != blank %} {{ class }}{% endif %}">
+    <span class="dp-price__row">
+      {%- if dp_show_compare -%}
+        <span class="dp-sr">{{ 'general.price.sale_price' | t }}</span>
+      {%- else -%}
+        <span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>
+      {%- endif -%}
+      <span class="dp-price__current">
+        {%- if dp_from -%}
+          {{- 'general.price.from_html' | t: price: dp_price_fmt -}}
+        {%- else -%}
+          {{- dp_price_fmt -}}
+        {%- endif -%}
+      </span>
+      {%- if dp_show_compare -%}
+        <span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>
+        <s class="dp-price__compare">{{ dp_compare | money }}</s>
+      {%- endif -%}
+      {%- unless hide_vat -%}
+        <span class="dp-price__vat">{{ 'general.price.vat_included' | t }}</span>
+      {%- endunless -%}
+    </span>
+    {%- if dp_show_compare -%}
+      <span class="dp-price__omnibus">{{ 'general.price.lowest_30d' | t: price: dp_lowest_fmt }}</span>
+    {%- endif -%}
+    {%- unless dp_available -%}
+      <span class="dp-price__soldout">{{ 'general.price.sold_out' | t }}</span>
+    {%- endunless -%}
+  </div>
+{%- endif -%}

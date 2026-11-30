@@ -1,0 +1,115 @@
+<!doctype html>
+{%- liquid
+  assign dp_scheme = 'dark'
+  if template.suffix == 'runway'
+    assign dp_scheme = 'light'
+  endif
+  assign dp_theme_color = '#050505'
+  if dp_scheme == 'light'
+    assign dp_theme_color = '#ffffff'
+  endif
+  assign dp_free_ship_cents = 0
+  if settings.free_shipping_threshold != blank and settings.free_shipping_threshold > 0
+    assign dp_free_ship_cents = settings.free_shipping_threshold | times: 100 | round
+  endif
+-%}
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="{{ dp_theme_color }}">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- endif -%}
+
+    {%- render 'dp-meta-tags' -%}
+
+    {%- comment -%}
+      Font preloads: the URLs are printed without the ?v= query so they match the
+      relative url() in dp-base.css exactly (same request, no double download).
+    {%- endcomment -%}
+    <link rel="preload" href="{{ 'dp-interdisplay-300.woff' | asset_url | split: '?' | first }}" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="{{ 'dp-inter-400.woff' | asset_url | split: '?' | first }}" as="font" type="font/woff" crossorigin>
+
+    {{ 'dp-base.css' | asset_url | stylesheet_tag }}
+    {{ 'dp-chrome.css' | asset_url | stylesheet_tag }}
+    {%- if request.page_type == 'policy' -%}
+      {{ 'dp-pages.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
+
+    <script>
+      window.DonPitonConfig = {
+        moneyFormat: {{ shop.money_format | json }},
+        currency: {{ cart.currency.iso_code | json }},
+        shopCurrency: {{ shop.currency | json }},
+        locale: {{ request.locale.iso_code | json }},
+        cartType: {{ settings.cart_type | default: 'drawer' | json }},
+        freeShippingThreshold: {{ dp_free_ship_cents | json }},
+        predictiveSearch: {% if settings.predictive_search == false %}false{% else %}true{% endif %},
+        scramble: {% if settings.motion_scramble == false %}false{% else %}true{% endif %},
+        designMode: {{ request.design_mode | json }},
+        template: {{ template.name | json }},
+        templateSuffix: {{ template.suffix | json }},
+        scheme: {{ dp_scheme | json }},
+        routes: {
+          root: {{ routes.root_url | json }},
+          cart: {{ routes.cart_url | json }},
+          cart_add: {{ routes.cart_add_url | json }},
+          cart_change: {{ routes.cart_change_url | json }},
+          cart_update: {{ routes.cart_update_url | json }},
+          predictive_search: {{ routes.predictive_search_url | json }},
+          search: {{ routes.search_url | json }},
+          all_products: {{ routes.all_products_collection_url | json }}
+        },
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        strings: {
+          cartError: {{ 'cart.errors.generic' | t | json }},
+          addedToCart: {{ 'cart.added' | t | json }},
+          removed: {{ 'cart.removed' | t | json }},
+          quantityError: {{ 'cart.errors.quantity' | t: number: '[[n]]' | json }},
+          loading: {{ 'general.loading' | t | json }},
+          soldOut: {{ 'general.price.sold_out' | t | json }},
+          cartCountLabel: {{ 'header.cart.label' | t: items: '[[count]]' | json }},
+          searchNoResults: {{ 'header.search.no_results' | t: terms: '[[terms]]' | json }},
+          searchViewAll: {{ 'header.search.view_all' | t | json }},
+          searchProducts: {{ 'header.search.products' | t | json }},
+          searchCollections: {{ 'header.search.collections' | t | json }},
+          searchPages: {{ 'header.search.pages' | t | json }},
+          searchArticles: {{ 'header.search.articles' | t | json }},
+          searchResultsCount: {{ 'header.search.results_count' | t: number: '[[n]]' | json }},
+          copied: {{ 'general.copied' | t | json }}
+        }
+      };
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+    </script>
+
+    <script src="{{ 'dp-global.js' | asset_url }}" defer></script>
+    <script src="{{ 'dp-chrome.js' | asset_url }}" defer></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body
+    class="template-{{ template.name }} template-suffix-{{ template.suffix | default: 'none' }}"
+    data-dp-scheme="{{ dp_scheme }}"
+    data-dp-cart-type="{{ settings.cart_type | default: 'drawer' }}"
+  >
+    <a class="dp-skip" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="dp-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% section 'dp-cart-drawer' %}
+
+    <div id="dp-toast" class="dp-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

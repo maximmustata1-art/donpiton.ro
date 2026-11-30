@@ -1,0 +1,179 @@
+{%- comment -%}
+  dp-page-withdrawal | EU "withdrawal function" (Directive (EU) 2023/2673): clearly labelled form -> confirmation step -> submit
+  via {% form 'contact' %} with structured fields -> on-screen acknowledgement with submitted content + date/time.
+  The whole interface sits INSIDE the form tag so the posted state is known. No bank details are requested.
+  The emailed acknowledgement to the customer is NOT possible with the native contact form (needs Shopify Forms/Flow or an app).
+  Legal text is editable and MUST be checked by a lawyer (see _notes/F.md).
+{%- endcomment -%}
+{{ 'dp-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign h1 = s.heading | default: page.title
+  assign t_mail = settings.legal_email | default: shop.email
+-%}
+
+<div class="dpg dpg-withdrawal" id="dpg-{{ section.id }}">
+  <header class="dpg-page-head">
+    <div class="dpg-wrap">
+      <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: page.title }}</span>
+      <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
+      {%- if s.intro != blank -%}<div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>{%- endif -%}
+    </div>
+  </header>
+
+  <div class="dpg-wrap">
+
+    <div class="dpg-glass dpg-legal" data-dp-reveal>
+      <h2 class="dpg-h3 dpg-legal__t">{{ s.legal_title }}</h2>
+      <div class="dpg-prose">{{ s.legal_text }}</div>
+      <div class="dpg-legal__dl">
+        {%- if s.model_form_url != blank -%}
+          <a class="dpg-btn dpg-btn--ghost" href="{{ s.model_form_url }}" download rel="noopener">{{ s.model_form_label }} <span aria-hidden="true">&darr;</span></a>
+        {%- elsif request.design_mode -%}
+          <p class="dpg-legal__note">{{ 'withdrawal.model_form_missing' | t }}</p>
+        {%- endif -%}
+      </div>
+      {%- if s.return_address != blank -%}
+        <p class="dpg-legal__note"><strong>{{ 'withdrawal.return_address' | t }}:</strong> {{ s.return_address }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="dpg-wd">
+      {%- form 'contact', id: 'dp-withdrawal-form', class: 'dpg-wd__form' -%}
+        <dp-withdrawal
+          data-posted="{% if form.posted_successfully? %}true{% else %}false{% endif %}"
+          data-email="{{ customer.email | escape }}"
+          data-title="{{ 'withdrawal.type_value' | t | escape }}"
+          data-sent-label="{{ 'withdrawal.sent_label' | t | escape }}"
+          data-declaration="{{ s.declaration | strip_html | escape }}"
+          data-ack-endpoint="{{ s.ack_endpoint | escape }}">
+
+          <ol class="dpg-wd__steps" aria-label="{{ 'withdrawal.steps_label' | t }}">
+            <li data-wd-ind="1">{{ 'withdrawal.step1' | t }}</li>
+            <li data-wd-ind="2">{{ 'withdrawal.step2' | t }}</li>
+            <li data-wd-ind="3">{{ 'withdrawal.step3' | t }}</li>
+          </ol>
+
+          {%- if form.errors -%}
+            <div class="dpg-alert" role="alert" tabindex="-1" data-dp-focus>
+              <h2 class="dpg-alert__t">{{ 'contact.form.error_title' | t }}</h2>
+              <ul>{%- for field in form.errors -%}<li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>{%- endfor -%}</ul>
+            </div>
+          {%- endif -%}
+
+          <noscript><p class="dpg-alert">{{ 'withdrawal.noscript' | t: email: t_mail }}</p></noscript>
+
+          {%- unless form.posted_successfully? -%}
+            <input type="hidden" name="contact[Tip cerere]" value="{{ 'withdrawal.type_value' | t | escape }}">
+            <input type="hidden" name="contact[Declaratie]" value="" data-wd-declaration>
+            <input type="hidden" name="contact[Data trimiterii]" value="" data-wd-sent>
+            <input type="hidden" name="contact[body]" value="" data-wd-body>
+
+            {%- comment -%} STEP 1: fill {%- endcomment -%}
+            <div class="dpg-wd__panel" data-wd-step="1">
+              <h2 class="dpg-h2" style="margin-bottom:32px" data-wd-focus>{{ 'withdrawal.fill_title' | t }}</h2>
+              <div class="dpg-form">
+                <div class="dpg-form__row dpg-form__row--2">
+                  <div class="dpg-field">
+                    <label class="dpg-field__label" for="dp-w-name">{{ 'withdrawal.name' | t }}</label>
+                    <input class="dpg-input" id="dp-w-name" name="contact[name]" type="text" autocomplete="name" required data-wd-field data-label="{{ 'withdrawal.name' | t | escape }}" value="{{ customer.name | escape }}">
+                  </div>
+                  <div class="dpg-field">
+                    <label class="dpg-field__label" for="dp-w-email">{{ 'withdrawal.email' | t }}</label>
+                    <input class="dpg-input" id="dp-w-email" name="contact[email]" type="email" autocomplete="email" inputmode="email" required spellcheck="false" data-wd-field data-label="{{ 'withdrawal.email' | t | escape }}" value="{{ customer.email | escape }}">
+                  </div>
+                </div>
+                <div class="dpg-form__row dpg-form__row--2">
+                  <div class="dpg-field">
+                    <label class="dpg-field__label" for="dp-w-order">{{ 'withdrawal.order' | t }}</label>
+                    <input class="dpg-input" id="dp-w-order" name="contact[Numar comanda]" type="text" required autocomplete="off" placeholder="#1001" data-wd-field data-label="{{ 'withdrawal.order' | t | escape }}">
+                  </div>
+                  <div class="dpg-field">
+                    <label class="dpg-field__label" for="dp-w-date">{{ 'withdrawal.date_received' | t }}</label>
+                    <input class="dpg-input" id="dp-w-date" name="contact[Data primirii]" type="date" required data-wd-date data-wd-field data-label="{{ 'withdrawal.date_received' | t | escape }}">
+                  </div>
+                </div>
+                <div class="dpg-field">
+                  <label class="dpg-field__label" for="dp-w-products">{{ 'withdrawal.products' | t }}</label>
+                  <textarea class="dpg-textarea" id="dp-w-products" name="contact[Produse]" rows="3" required data-wd-field data-label="{{ 'withdrawal.products' | t | escape }}" aria-describedby="dp-w-products-h"></textarea>
+                  <p class="dpg-field__hint" id="dp-w-products-h">{{ 'withdrawal.products_hint' | t }}</p>
+                </div>
+                <div class="dpg-field">
+                  <label class="dpg-field__label" for="dp-w-reason">{{ 'withdrawal.reason' | t }} <i>({{ 'contact.form.optional' | t }})</i></label>
+                  <textarea class="dpg-textarea" id="dp-w-reason" name="contact[Motiv]" rows="3" style="min-height:96px" data-wd-field data-label="{{ 'withdrawal.reason' | t | escape }}"></textarea>
+                </div>
+                <p class="dpg-wd__nobank">{{ s.no_bank_note }}</p>
+                <div class="dpg-wd__actions">
+                  <button type="button" class="dpg-btn" data-wd-next>{{ s.next_label }} <span aria-hidden="true">&rarr;</span></button>
+                </div>
+              </div>
+            </div>
+
+            {%- comment -%} STEP 2: confirm {%- endcomment -%}
+            <div class="dpg-wd__panel" data-wd-step="2" hidden>
+              <h2 class="dpg-h2" style="margin-bottom:12px" data-wd-focus>{{ 'withdrawal.confirm_title' | t }}</h2>
+              <p class="dpg-decl">{{ 'withdrawal.confirm_intro' | t }}</p>
+              <dl class="dpg-sum" data-wd-summary></dl>
+              <p class="dpg-alert" data-wd-late hidden>{{ 'withdrawal.late_note' | t }}</p>
+              <p class="dpg-decl"><strong>{{ s.declaration | strip_html }}</strong></p>
+              <div class="dpg-wd__actions">
+                <button type="submit" class="dpg-btn">{{ s.confirm_label }}</button>
+                <button type="button" class="dpg-btn dpg-btn--ghost" data-wd-back>&larr; {{ 'withdrawal.edit' | t }}</button>
+              </div>
+            </div>
+          {%- endunless -%}
+
+          {%- comment -%} STEP 3: acknowledgement (shown after the form is posted) {%- endcomment -%}
+          {%- if form.posted_successfully? -%}
+            <div class="dpg-glass dpg-ack" data-wd-step="3">
+              <h2 class="dpg-h2 dpg-ack__t" data-wd-focus>{{ s.ack_title }}</h2>
+              <p class="dpg-ack__time"><span>{{ 'withdrawal.sent_label' | t }}:</span> <time data-wd-ack-time>{{ 'now' | date: '%d.%m.%Y, %H:%M' }}</time></p>
+              <p data-wd-ack-nodata hidden>{{ 'withdrawal.ack_nodata' | t }}</p>
+              <dl class="dpg-sum" data-wd-ack-summary></dl>
+              <p class="dpg-decl" data-wd-ack-decl>{{ s.declaration | strip_html }}</p>
+              <p class="dpg-ack__mail" data-wd-ack-email hidden>{{ 'withdrawal.ack_email' | t }}</p>
+              <div class="dpg-wd__actions"><button type="button" class="dpg-btn dpg-btn--ghost" data-wd-print>{{ 'withdrawal.print' | t }}</button></div>
+              {%- if s.ack_note != blank -%}<div class="dpg-ack__fine dpg-prose">{{ s.ack_note }}</div>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </dp-withdrawal>
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page: Withdrawal",
+  "tag": "section",
+  "class": "dp-section-page-withdrawal",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)", "default": "retragere" },
+    { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "retragere din contract" },
+    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Ai dreptul să te retragi dintr-un contract încheiat la distanță, fără să invoci un motiv, în 14 zile calendaristice de la primirea produselor. Completează formularul de mai jos.</p>" },
+    { "type": "header", "content": "Legal information (have a lawyer check it)" },
+    { "type": "text", "id": "legal_title", "label": "Title", "default": "Informații despre dreptul de retragere" },
+    {
+      "type": "richtext",
+      "id": "legal_text",
+      "label": "Legal text",
+      "default": "<p><strong>Dreptul de retragere.</strong> Ai dreptul să te retragi din contractul la distanță, fără a invoca vreun motiv, în termen de 14 zile calendaristice de la data la care tu sau o terță parte desemnată de tine, alta decât transportatorul, intră în posesia fizică a produselor. Dacă ai comandat mai multe produse livrate separat, termenul curge de la primirea ultimului produs.</p><p><strong>Cum te retragi.</strong> Ne informezi printr-o declarație neechivocă: prin formularul de pe această pagină, prin formularul-tip de mai jos sau printr-un alt mesaj scris trimis la adresa de email din pagina de contact. Este suficient să trimiți comunicarea înainte de expirarea termenului.</p><p><strong>Efectele retragerii.</strong> Îți rambursăm toate sumele primite, inclusiv costurile standard de livrare, fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau până la dovada expedierii lor. Rambursarea se face prin același mijloc de plată folosit la comandă, cu excepția cazului în care ai convenit altfel; pentru plata ramburs te vom contacta separat.</p><p><strong>Returnarea produselor.</strong> Returnezi produsele fără întârziere, cel târziu în 14 zile de la comunicarea retragerii. Costul direct al returnării: [de completat]. Răspunzi doar pentru diminuarea valorii produselor rezultată din manipulare, alta decât cea necesară pentru a stabili natura, calitățile și funcționarea lor.</p><p><strong>Excepții.</strong> Dreptul de retragere nu se aplică produselor confecționate după specificațiile tale sau personalizate în mod clar (piese bespoke), precum și celorlalte situații prevăzute de lege. [de completat: confirmă excepțiile aplicabile]</p>"
+    },
+    { "type": "url", "id": "model_form_url", "label": "Model withdrawal form: file/link (PDF uploaded in Content → Files)" },
+    { "type": "text", "id": "model_form_label", "label": "Model form link label", "default": "Descarcă formularul-tip" },
+    { "type": "textarea", "id": "return_address", "label": "Return address (empty = hide)", "default": "[de completat: adresa de retur]" },
+    { "type": "header", "content": "Form" },
+    { "type": "text", "id": "no_bank_note", "label": "No-bank-details note", "default": "Nu îți cerem date bancare aici. Rambursarea se face prin același mijloc de plată folosit la comandă; dacă ai plătit ramburs, te contactăm separat." },
+    { "type": "text", "id": "next_label", "label": "Step 1 button", "default": "Continuă" },
+    { "type": "text", "id": "confirm_label", "label": "Confirmation button (keep it clear)", "default": "Confirmați retragerea" },
+    { "type": "textarea", "id": "declaration", "label": "Declaration (included in the message)", "default": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus." },
+    { "type": "header", "content": "Acknowledgement" },
+    { "type": "text", "id": "ack_title", "label": "Title", "default": "Cererea ta a fost trimisă" },
+    { "type": "url", "id": "ack_endpoint", "label": "Email-copy service URL (optional)", "info": "Required by EU law (art. 11a): the customer must get the acknowledgement on a durable medium, e.g. email. Paste the endpoint of a form service or app that emails the submitter a copy; the form posts there first, then to Shopify. Name that service in the privacy policy." },
+    { "type": "richtext", "id": "ack_note", "label": "Note under the acknowledgement", "default": "<p>Păstrează această pagină ca dovadă: o poți tipări sau salva ca PDF.</p>" }
+  ],
+  "presets": [ { "name": "Page: Withdrawal" } ]
+}
+{% endschema %}

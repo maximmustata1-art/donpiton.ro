@@ -1,0 +1,31 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement": {
+      "type": "dp-announcement",
+      "disabled": true,
+      "settings": {
+        "text": "",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "header": {
+      "type": "dp-header",
+      "settings": {
+        "menu": "main-menu",
+        "inline_links": 4,
+        "show_children": true,
+        "menu_lowercase": true,
+        "show_search": true,
+        "show_language": true,
+        "solid_on_scroll": true,
+        "menu_tagline": "rare by nature. scarce by design.",
+        "legal_menu": "",
+        "menu_show_country": false
+      }
+    }
+  },
+  "order": ["announcement", "header"]
+}

@@ -1,0 +1,272 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Don Piton",
+    "theme_version": "1.0.0",
+    "theme_author": "Don Piton",
+    "theme_documentation_url": "https://donpiton.ro",
+    "theme_support_url": "https://donpiton.ro/pages/contact"
+  },
+  {
+    "name": "Logo & favicon",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Without an uploaded logo the theme draws the built-in \"dp\" stroke monogram next to the lowercase wordmark \"don piton\"."
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image",
+        "info": "Transparent PNG or SVG. Replaces the built-in monogram in the header, menu and password page."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width",
+        "min": 24,
+        "max": 240,
+        "step": 4,
+        "unit": "px",
+        "default": 32
+      },
+      {
+        "type": "select",
+        "id": "logo_tint",
+        "label": "Monogram colour",
+        "info": "Applies to the built-in monogram only. The rest of the interface stays monochrome.",
+        "options": [
+          { "value": "white", "label": "White (black on light pages)" },
+          { "value": "copper", "label": "Copper" }
+        ],
+        "default": "white"
+      },
+      {
+        "type": "checkbox",
+        "id": "logo_show_wordmark",
+        "label": "Show \"don piton\" wordmark next to the logo",
+        "default": true
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Square, at least 180 × 180 px."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "text",
+        "id": "social_instagram",
+        "label": "Instagram URL",
+        "default": "https://www.instagram.com/donpiton.ro/"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok",
+        "label": "TikTok URL",
+        "placeholder": "https://www.tiktok.com/@donpiton.ro"
+      },
+      {
+        "type": "text",
+        "id": "social_whatsapp",
+        "label": "WhatsApp link",
+        "placeholder": "https://wa.me/40700000000",
+        "info": "Use the wa.me format with the full international number."
+      },
+      {
+        "type": "text",
+        "id": "social_facebook",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube",
+        "label": "YouTube URL"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest",
+        "label": "Pinterest URL"
+      }
+    ]
+  },
+  {
+    "name": "Trader identity (legal)",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Romanian / EU law requires the trader's identity on the website. These fields appear in the footer, menu and contact areas. Empty fields are hidden on the live store and shown as reminders in the theme editor."
+      },
+      {
+        "type": "text",
+        "id": "legal_company_name",
+        "label": "Company name",
+        "placeholder": "DON PITON S.R.L."
+      },
+      {
+        "type": "text",
+        "id": "legal_cui",
+        "label": "CUI (fiscal code)",
+        "placeholder": "RO00000000"
+      },
+      {
+        "type": "text",
+        "id": "legal_reg_com",
+        "label": "Trade register no. (Reg. Com.)",
+        "placeholder": "J40/0000/2025"
+      },
+      {
+        "type": "textarea",
+        "id": "legal_address",
+        "label": "Registered address",
+        "placeholder": "Strada, nr., oraș, județ, cod poștal, România"
+      },
+      {
+        "type": "text",
+        "id": "legal_email",
+        "label": "Contact email",
+        "placeholder": "contact@donpiton.ro"
+      },
+      {
+        "type": "text",
+        "id": "legal_phone",
+        "label": "Contact phone",
+        "placeholder": "+40 700 000 000"
+      },
+      {
+        "type": "textarea",
+        "id": "legal_gpsr",
+        "label": "Product safety (GPSR) — manufacturer / EU responsible person",
+        "info": "Name, postal address and email. Shown on product pages when a product has no own dp.gpsr metafield."
+      },
+      {
+        "type": "header",
+        "content": "ANPC"
+      },
+      {
+        "type": "image_picker",
+        "id": "anpc_sal_image",
+        "label": "ANPC SAL pictogram",
+        "info": "Upload the official ANPC SAL pictogram (250 × 50 px). Without it a text badge is shown."
+      },
+      {
+        "type": "text",
+        "id": "anpc_sal_url",
+        "label": "ANPC SAL link",
+        "default": "https://reclamatiisal.anpc.ro/",
+        "info": "ANPC SAL platform (Order 270/2026). The pictogram is shown at 250 × 50 px. No SOL/ODR link is shown (that EU platform closed on 20 July 2025)."
+      },
+      {
+        "type": "header",
+        "content": "Legal guarantee notice"
+      },
+      {
+        "type": "image_picker",
+        "id": "legal_guarantee_image",
+        "label": "Harmonised legal-guarantee notice",
+        "info": "The official notice from Commission Implementing Regulation (EU) 2025/1960, Romanian version. Shown in the footer and on product pages; without it the text below is shown."
+      },
+      {
+        "type": "textarea",
+        "id": "legal_guarantee_text",
+        "label": "Legal guarantee text",
+        "default": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
+      },
+      {
+        "type": "url",
+        "id": "legal_guarantee_url",
+        "label": "Legal guarantee details link",
+        "info": "E.g. your returns / refund policy."
+      },
+      {
+        "type": "header",
+        "content": "Right of withdrawal"
+      },
+      {
+        "type": "url",
+        "id": "legal_withdrawal_url",
+        "label": "Withdrawal page (\"Retrageți-vă din contract aici\")",
+        "info": "Link the page that uses the \"page.withdrawal\" template. Falls back to /pages/retragere."
+      }
+    ]
+  },
+  {
+    "name": "Shopping",
+    "settings": [
+      {
+        "type": "text",
+        "id": "delivery_promise",
+        "label": "Delivery promise",
+        "default": "Livrare în România prin curier",
+        "info": "Shown next to Add to cart. Only promise what you deliver."
+      },
+      {
+        "type": "text",
+        "id": "returns_promise",
+        "label": "Returns promise",
+        "default": "Drept de retragere 14 zile de la primire",
+        "info": "Made-to-measure (bespoke) pieces may be excluded from withdrawal — keep this consistent with your Terms."
+      },
+      {
+        "type": "text",
+        "id": "payment_note",
+        "label": "Payment methods note",
+        "default": "Card, Apple Pay, Google Pay, ramburs",
+        "info": "Shown in the footer and cart. List only methods that are active at checkout."
+      },
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "options": [
+          { "value": "drawer", "label": "Drawer" },
+          { "value": "page", "label": "Page" }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold (store currency)",
+        "info": "Optional. Only set this if a real free-shipping rate exists at checkout. Shown as a progress line in the cart, in the store currency only."
+      },
+      {
+        "type": "collection",
+        "id": "cart_runway_collection",
+        "label": "Empty cart: clothing (runway) collection"
+      },
+      {
+        "type": "collection",
+        "id": "cart_vault_collection",
+        "label": "Empty cart: accessories (vault) collection"
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search",
+        "label": "Show product suggestions while typing",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Motion",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "motion_scramble",
+        "label": "Text scramble effects",
+        "info": "Always off for visitors who prefer reduced motion.",
+        "default": true
+      }
+    ]
+  }
+]

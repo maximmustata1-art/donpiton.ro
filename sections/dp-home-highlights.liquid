@@ -1,0 +1,63 @@
+{%- comment -%}
+  Don Piton — Home highlights (agent B): eyebrow + heading + glass cards with 01/02/03 badges.
+  Adapted from the 1Brain "Why 1Brain" section. Transparent: the film shows through.
+  Copy rule: no comparative price claims, no certifications; "exotic" wording only for the exotic line.
+{%- endcomment -%}
+{{ 'dp-home.css' | asset_url | stylesheet_tag }}
+
+<section class="dp-home-section dp-home-highlights" id="dp-highlights">
+  <div class="dp-home-wrap">
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="dp-home-eyebrow">{{ section.settings.eyebrow }}</span>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="dp-home-h2">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="dp-cards">
+        {%- for block in section.blocks -%}
+          <article class="dp-glass dp-card" {{ block.shopify_attributes }}>
+            <div class="dp-glass__inner">
+              <span class="dp-card__badge" aria-hidden="true">{{ forloop.index | prepend: '0' }}</span>
+              {%- if block.settings.title != blank -%}<h3 class="dp-card__title">{{ block.settings.title }}</h3>{%- endif -%}
+              {%- if block.settings.text != blank -%}<p class="dp-card__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Home: Highlights",
+  "class": "dp-home-highlights-section",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "De ce don piton" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Puține piese. Făcute să dureze." }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Glass card",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Titlu" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Descriere scurtă." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home: Highlights",
+      "blocks": [
+        { "type": "card", "settings": { "title": "Piele exotică, pe linia exotică", "text": "Piesele din linia exotică sunt din piele naturală de piton sau de șopârlă. Pe fiecare pagină de produs găsești materialul exact — nu lăsăm loc de presupuneri." } },
+        { "type": "card", "settings": { "title": "1 of 1 — ediții limitate", "text": "Unele piese există într-un singur exemplar, altele într-o serie foarte mică. Numărul exact apare pe produs, doar atunci când este real." } },
+        { "type": "card", "settings": { "title": "Croită la comandă", "text": "Altă mărime, altă culoare, alt croi? Discutăm și realizăm piesa pe măsura ta. Scrie-ne și îți spunem ce este posibil." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

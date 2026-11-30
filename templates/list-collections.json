@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "dp-list-collections", "settings": { "columns_desktop": "2" } }
+  },
+  "order": ["main"]
+}

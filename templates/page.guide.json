@@ -1,0 +1,186 @@
+{
+  "sections": {
+    "main": {
+      "type": "dp-page-guide",
+      "settings": {
+        "eyebrow": "ghid",
+        "heading": "ghidul pieselor",
+        "intro": "<p>Mărimi, îngrijire și cum deosebești pielea exotică de pielea presată.</p>",
+        "tab_1": "Mărimi",
+        "tab_2": "Îngrijire",
+        "tab_3": "Piele exotică vs. piele presată",
+        "sizes_intro": "<p>Tabelele de mai jos sunt orientative. Dacă ești între două mărimi, scrie-ne și te ajutăm.</p>",
+        "sizes_howto": "<p><strong>Cum te măsori.</strong> Piept: în jurul părții celei mai late a pieptului. Talie: în jurul celei mai înguste părți a taliei. Șold: în jurul celei mai late părți a șoldurilor. Folosește o ruletă flexibilă, fără să strângi.</p>",
+        "care_intro": "<p>Pielea exotică este un material natural și se poartă frumos ani la rând dacă este tratată cu grijă. Iată regulile de bază, pe materiale.</p>",
+        "care_disclaimer": "Recomandări generale. Pentru pete, urme de umezeală sau piese deosebite, apelează la un specialist în piele exotică și testează orice produs pe o zonă ascunsă.",
+        "compare_intro": "<p>Pe piață există piele exotică reală (piton, crocodil, struț, șopârlă) și piele bovină cu model presat, care imită aspectul. Ambele pot fi frumoase, dar sunt materiale diferite și trebuie numite corect.</p>",
+        "compare_video_caption": "",
+        "compare_footer": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică în pagină materialul real, inclusiv atunci când este piele bovină presată.</p>"
+      },
+      "blocks": {
+        "b1": {
+          "type": "size_table",
+          "settings": {
+            "title": "Îmbrăcăminte (unisex)",
+            "note": "Măsuri ale corpului, în centimetri.",
+            "table": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nXS | [de completat] | [de completat] | [de completat]\nS | [de completat] | [de completat] | [de completat]\nM | [de completat] | [de completat] | [de completat]\nL | [de completat] | [de completat] | [de completat]\nXL | [de completat] | [de completat] | [de completat]"
+          }
+        },
+        "b2": {
+          "type": "size_table",
+          "settings": {
+            "title": "Curele",
+            "note": "Alege mărimea după lungimea curelei purtate la cataramă.",
+            "table": "Mărime | Lungime totală (cm) | Talie pantalon (cm)\nS | [de completat] | [de completat]\nM | [de completat] | [de completat]\nL | [de completat] | [de completat]"
+          }
+        },
+        "b3": {
+          "type": "size_table",
+          "settings": {
+            "title": "Curele de ceas",
+            "note": "Lățimea se măsoară între cornițe.",
+            "table": "Lățime (mm) | Lungime (mm)\n[de completat] | [de completat]"
+          }
+        },
+        "b4": {
+          "type": "care",
+          "settings": {
+            "material": "Piton",
+            "summary": "Pielea de piton este fină și flexibilă, cu solzi mici și plați. Cere blândețe.",
+            "do": "Șterge ușor cu o cârpă moale, uscată, pe direcția solzilor.\nPăstrează-o într-un săculeț textil, departe de lumină directă și de surse de căldură.\nLasă-o să se aerisească după purtare, înainte de depozitare.\nFolosește doar produse destinate pielii exotice și testează pe o zonă ascunsă.",
+            "dont": "Nu o expune la ploaie, la umezeală prelungită sau la soare direct.\nNu folosi uleiuri, creme obișnuite, alcool sau solvenți.\nNu o usca cu foehnul sau lângă calorifer.\nNu o lăsa în contact cu obiecte ascuțite care pot agăța solzii.",
+            "note": ""
+          }
+        },
+        "b5": {
+          "type": "care",
+          "settings": {
+            "material": "Crocodil",
+            "summary": "Plăcile late, cu relief marcat, sunt rezistente, dar apa și uscăciunea le pot afecta.",
+            "do": "Curăță cu o cârpă moale, ușor umedă, apoi usucă imediat prin tamponare.\nPăstrează forma genții cu hârtie fără acid sau un suport moale.\nHidratează rar, cu un produs pentru piele exotică, în strat foarte subțire.",
+            "dont": "Nu aplica cantități mari de cremă: se acumulează între plăci.\nNu încărca geanta peste capacitate; marginile și cusăturile suferă.\nEvită frecarea cu materiale care transferă culoare, precum denimul închis.",
+            "note": ""
+          }
+        },
+        "b6": {
+          "type": "care",
+          "settings": {
+            "material": "Struț",
+            "summary": "Se recunoaște după punctele în relief, lăsate de foliculii penelor. Este suplă și rezistentă, dar sensibilă la zgârieturi.",
+            "do": "Șterge cu o cârpă moale și uscată.\nDepozitează în săculeț, fără să strângi sau să îndoi puternic.\nTratează rar, cu un produs special pentru piele exotică.",
+            "dont": "Nu freca puternic zona cu puncte: poți netezi relieful.\nNu o expune la ploaie sau la căldură puternică, de pildă într-o mașină la soare.\nEvită obiectele ascuțite și suprafețele aspre.",
+            "note": ""
+          }
+        },
+        "b7": {
+          "type": "care",
+          "settings": {
+            "material": "Șopârlă",
+            "summary": "Solzii mici și fini o fac delicată. Este potrivită pentru portofele, card holdere și accesorii mici.",
+            "do": "Șterge ușor cu o cârpă din microfibră, uscată.\nȚine-o separat de chei, monede și obiecte metalice.\nPăstrează-o într-un săculeț, ferită de lumină directă.",
+            "dont": "Nu o îndoi forțat și nu o strânge în buzunare foarte înguste.\nNu folosi apă, șervețele umede sau produse de curățat.\nNu o lăsa la căldură, de exemplu pe bordul mașinii sau lângă calorifer.",
+            "note": ""
+          }
+        },
+        "b8": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Desenul",
+            "exotic": "Solzii variază ușor ca formă, mărime și poziție; desenul nu se repetă identic.",
+            "pressed": "Modelul este imprimat în relief și se repetă uniform, la intervale regulate."
+          }
+        },
+        "b9": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Zonele pielii",
+            "exotic": "Pielea are zone diferite (burtă, flanc, spate), cu solzi de mărimi diferite.",
+            "pressed": "Modelul este același pe toată suprafața."
+          }
+        },
+        "b10": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Marginile",
+            "exotic": "Solzii continuă natural până la margine, iar pe tăietură se vede fibra pielii.",
+            "pressed": "Modelul este doar la suprafață; pe muchie se poate vedea un strat de finisaj peste piele bovină."
+          }
+        },
+        "b11": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Atingerea",
+            "exotic": "Relief neregulat, cu zone suple între solzi.",
+            "pressed": "Relief uniform, adesea mai rigid sau cu aspect lucios, ca de plastic."
+          }
+        },
+        "b12": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "În timp",
+            "exotic": "Se patinează natural; poate fi sensibilă la umezeală.",
+            "pressed": "Stratul imprimat se poate crăpa sau decolora pe pliurile des îndoite."
+          }
+        },
+        "b13": {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Eticheta produsului",
+            "exotic": "Materialul real este indicat clar (specia, originea).",
+            "pressed": "Trebuie indicat ca piele bovină presată sau imprimată. Dacă lipsește, cere clarificări."
+          }
+        },
+        "b14": {
+          "type": "howto",
+          "settings": {
+            "title": "1. Privește desenul de aproape",
+            "text": "<p>Caută mici diferențe între solzi. Dacă același grup de solzi apare identic în mai multe locuri, modelul este probabil presat.</p>"
+          }
+        },
+        "b15": {
+          "type": "howto",
+          "settings": {
+            "title": "2. Verifică marginile și cusăturile",
+            "text": "<p>Observă cum se termină modelul la margini și în dreptul cusăturilor. La pielea exotică, solzii sunt tăiați natural; la cea presată, modelul pare „tăiat” fără logică.</p>"
+          }
+        },
+        "b16": {
+          "type": "howto",
+          "settings": {
+            "title": "3. Atinge și îndoaie ușor",
+            "text": "<p>Pielea exotică are relief neregulat și se mișcă suplu. Cea presată are, de regulă, un relief mai uniform.</p>"
+          }
+        },
+        "b17": {
+          "type": "howto",
+          "settings": {
+            "title": "4. Cere declarația materialului",
+            "text": "<p>Un vânzător corect spune clar din ce este făcut produsul. Dacă răspunsul este vag, ia-l ca pe un semnal de alarmă.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5",
+        "b6",
+        "b7",
+        "b8",
+        "b9",
+        "b10",
+        "b11",
+        "b12",
+        "b13",
+        "b14",
+        "b15",
+        "b16",
+        "b17"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

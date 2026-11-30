@@ -1,0 +1,74 @@
+{
+  "sections": {
+    "runway": {
+      "type": "dp-runway",
+      "blocks": {
+        "look_1": {
+          "type": "look",
+          "settings": {
+            "name": "LZRD Nocturn"
+          }
+        },
+        "look_2": {
+          "type": "look",
+          "settings": {
+            "name": "Piton de oraș"
+          }
+        },
+        "look_3": {
+          "type": "look",
+          "settings": {
+            "name": "Galerie"
+          }
+        },
+        "look_4": {
+          "type": "look",
+          "settings": {
+            "name": "Studio"
+          }
+        },
+        "look_5": {
+          "type": "look",
+          "settings": {
+            "name": "Weekend"
+          }
+        },
+        "look_6": {
+          "type": "look",
+          "settings": {
+            "name": "Seară"
+          }
+        }
+      },
+      "block_order": [
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5",
+        "look_6"
+      ],
+      "settings": {
+        "title": "Încearcă look-ul.",
+        "title_tag": "h1",
+        "subtitle": "Șase ținute, de la cap la picioare. Atinge un punct pentru a vedea piesa.",
+        "style": "ring",
+        "mobile_style": "classic",
+        "autoplay": true,
+        "speed": 5,
+        "after_add": "stay",
+        "bundle_discount_percent": 0
+      }
+    },
+    "main": {
+      "type": "dp-main-collection",
+      "settings": {
+        "show_header": false
+      }
+    }
+  },
+  "order": [
+    "runway",
+    "main"
+  ]
+}

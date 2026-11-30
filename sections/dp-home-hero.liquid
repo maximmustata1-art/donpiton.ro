@@ -1,0 +1,197 @@
+{%- comment -%}
+  Don Piton — Home hero (agent B).
+  Fixed fullscreen film scrubbed by scroll (never played), scramble headings, dot grid,
+  bottom progressive blur. Inspired by the 1Brain reference; fonts = DP Display / DP Text.
+  Video priority: video_url -> Shopify video (largest mp4 <= 1920px) -> poster -> generative fallback.
+{%- endcomment -%}
+{{ 'dp-home.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign video_src = s.video_url | strip
+  if video_src == blank and s.video != blank
+    assign best_w = 0
+    for src in s.video.sources
+      if src.format == 'mp4' and src.width <= 1920 and src.width >= best_w
+        assign best_w = src.width
+        assign video_src = src.url
+      endif
+    endfor
+    if video_src == blank
+      for src in s.video.sources
+        if src.format == 'mp4' and video_src == blank
+          assign video_src = src.url
+        endif
+      endfor
+    endif
+  endif
+  assign poster_img = s.poster
+  if poster_img == blank and s.video != blank
+    assign poster_img = s.video.preview_image
+  endif
+  assign uid = section.id
+-%}
+
+<div
+  class="dp-hero"
+  data-dp-hero
+  data-section-id="{{ section.id }}"
+  data-lenis-src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js"
+>
+  {%- comment -%} z 1: fixed film. No overlay above it. {%- endcomment -%}
+  <div class="dp-hero__film" data-dp-film aria-hidden="true">
+    {%- if poster_img != blank -%}
+      <div class="dp-hero__still" data-dp-still>
+        {{ poster_img | image_url: width: 2000 | image_tag: widths: '800, 1200, 1600, 2000', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: '' }}
+      </div>
+    {%- else -%}
+      <div class="dp-hero__still dp-hero__fallback" data-dp-still>
+        <svg class="dp-hero__scales" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="dpg-{{ uid }}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".17"/>
+              <stop offset=".55" stop-color="#fff" stop-opacity=".03"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="dpp-{{ uid }}" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-24) scale(1.35)">
+              <g fill="url(#dpg-{{ uid }})" stroke="#fff" stroke-opacity=".11">
+                <path d="M32 3 61 32 32 61 3 32Z"/>
+                <path d="M0 -29 29 0 0 29 -29 0Z"/>
+                <path d="M64 -29 93 0 64 29 35 0Z"/>
+                <path d="M0 35 29 64 0 93 -29 64Z"/>
+                <path d="M64 35 93 64 64 93 35 64Z"/>
+              </g>
+              <path d="M32 18 46 32 32 46 18 32Z" fill="none" stroke="#fff" stroke-opacity=".05"/>
+            </pattern>
+            <filter id="dpf-{{ uid }}" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency=".004 .006" numOctaves="2" seed="7" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="dpn-{{ uid }}">
+              <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+            <radialGradient id="dpv-{{ uid }}" cx=".5" cy=".42" r=".75">
+              <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+              <stop offset="1" stop-color="#000" stop-opacity=".75"/>
+            </radialGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#dpp-{{ uid }})" filter="url(#dpf-{{ uid }})"/>
+          <rect width="1600" height="900" filter="url(#dpn-{{ uid }})" opacity=".07"/>
+          <rect width="1600" height="900" fill="url(#dpv-{{ uid }})"/>
+        </svg>
+        <div class="dp-hero__sweep"></div>
+      </div>
+    {%- endif -%}
+
+    {%- if video_src != blank -%}
+      <video
+        class="dp-hero__video"
+        data-dp-video
+        src="{{ video_src }}"
+        {% if poster_img != blank %}poster="{{ poster_img | image_url: width: 1600 }}"{% endif %}
+        loop
+        muted
+        playsinline
+        preload="auto"
+        disablepictureinpicture
+        tabindex="-1"
+        aria-hidden="true"
+      ></video>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} z 10: hero content (scroll fades/scales it out; inner wrapper fades in after the entrance) {%- endcomment -%}
+  <div class="dp-hero__section" data-dp-hero-section>
+    {%- if s.show_dots -%}<div class="dp-hero__dots dp-dotgrid" aria-hidden="true"></div>{%- endif -%}
+    <div class="dp-hero__inner">
+      <div class="dp-hero__top">
+        <h1 class="dp-hero__h">
+          <span class="dp-sr">{{ s.left_1 }} {{ s.left_2 }}</span>
+          {%- if s.left_1 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0">{{ s.left_1 }}</span>{%- endif -%}
+          {%- if s.left_2 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.15">{{ s.left_2 }}</span>{%- endif -%}
+        </h1>
+        <div class="dp-hero__spacer" aria-hidden="true"></div>
+      </div>
+
+      <div class="dp-hero__bottom">
+        <div class="dp-hero__desc" data-dp-hero-desc>
+          <div class="dp-hero__desc-in">
+            {%- if s.description != blank -%}<p style="margin:0">{{ s.description | escape }}</p>{%- endif -%}
+            {%- if s.cta_label != blank and s.cta_url != blank -%}
+              <a class="dp-hero__cta" href="{{ s.cta_url }}">{{ s.cta_label }}</a>
+            {%- endif -%}
+            {%- if s.ai_disclosure != blank -%}<p class="dp-hero__ai">{{ s.ai_disclosure | escape }}</p>{%- endif -%}
+          </div>
+        </div>
+        <div class="dp-hero__right">
+          <h2 class="dp-hero__h">
+            <span class="dp-sr">{{ s.right_1 }} {{ s.right_2 }}</span>
+            {%- if s.right_1 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.3">{{ s.right_1 }}</span>{%- endif -%}
+            {%- if s.right_2 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.45">{{ s.right_2 }}</span>{%- endif -%}
+          </h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} z 30: the only frame darkener {%- endcomment -%}
+  <div class="dp-hero__blur" data-dp-hero-blur aria-hidden="true"></div>
+
+  <noscript>
+    <style>
+      .dp-hero__film{opacity:1;transform:none}
+      .dp-hero__inner,.dp-hero__desc-in{opacity:1;transform:none}
+    </style>
+  </noscript>
+</div>
+
+<script src="{{ 'dp-home.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Home: Hero film",
+  "class": "dp-home-hero",
+  "settings": [
+    { "type": "header", "content": "Film (scrubbed by scroll)" },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Direct MP4 URL (preferred)",
+      "info": "Best: an all-intra mp4 (every frame a keyframe), 6-10 s, 1920x1080, no audio, under ~25 MB. Upload as a generic file in Content > Files and paste the file URL. Takes priority over the video below."
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Or Shopify-hosted video",
+      "info": "Used only when the URL above is empty. Shopify re-encodes videos (not all-intra), so scrubbing is less smooth."
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster / still image",
+      "info": "Shown before the first frame, with reduced-motion, and as the film when no video is set. If nothing is set the page shows a generated python-scale texture."
+    },
+    { "type": "text", "id": "ai_disclosure", "label": "AI disclosure caption (optional)", "info": "Show a small caption if the film or poster is AI-generated, e.g. 'Imagine generata cu AI'." },
+    { "type": "header", "content": "Headings (brand tagline stays in English)" },
+    { "type": "text", "id": "left_1", "label": "Left, line 1", "default": "Rare" },
+    { "type": "text", "id": "left_2", "label": "Left, line 2", "default": "by nature." },
+    { "type": "text", "id": "right_1", "label": "Right, line 1", "default": "Scarce" },
+    { "type": "text", "id": "right_2", "label": "Right, line 2", "default": "by design." },
+    { "type": "header", "content": "Description" },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Haine, genți și accesorii de lux, create la comandă sau în serii foarte mici, cu o linie dedicată din piele exotică. Puține piese, făcute să dureze — iar fiecare produs își spune deschis din ce material este."
+    },
+    { "type": "text", "id": "cta_label", "label": "Link label (optional)", "default": "Descoperă colecțiile" },
+    { "type": "url", "id": "cta_url", "label": "Link URL" },
+    { "type": "header", "content": "Decoration" },
+    { "type": "checkbox", "id": "show_dots", "label": "Ambient dot grid", "default": true }
+  ],
+  "presets": [
+    { "name": "Home: Hero film" }
+  ]
+}
+{% endschema %}

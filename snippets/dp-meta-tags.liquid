@@ -1,0 +1,105 @@
+{%- comment -%}
+  dp-meta-tags (agent A): <title>, description, canonical, Open Graph, Twitter,
+  Organization + WebSite JSON-LD on the home page. Product JSON-LD is agent E's (dp-product-jsonld).
+{%- endcomment -%}
+{%- liquid
+  assign dp_title = page_title
+  if current_tags
+    assign dp_tags = current_tags | join: ', '
+    assign dp_title = dp_title | append: ' – ' | append: dp_tags
+  endif
+  if current_page != 1
+    assign dp_page_label = 'general.meta.page' | t: page: current_page
+    assign dp_title = dp_title | append: ' – ' | append: dp_page_label
+  endif
+  unless dp_title contains shop.name
+    assign dp_title = dp_title | append: ' – ' | append: shop.name
+  endunless
+  if request.page_type == 'index' and page_title == shop.name
+    assign dp_title = shop.name | append: ' – ' | append: 'rare by nature. scarce by design.'
+  endif
+
+  assign dp_desc_fallback = 'general.meta.default_description' | t
+  assign dp_desc = page_description | default: shop.description | default: dp_desc_fallback
+  assign dp_og_type = 'website'
+  if request.page_type == 'product'
+    assign dp_og_type = 'product'
+  elsif request.page_type == 'article'
+    assign dp_og_type = 'article'
+  endif
+  assign dp_og_title = page_title | default: shop.name
+-%}
+<title>{{ dp_title | strip_html | escape }}</title>
+<meta name="description" content="{{ dp_desc | strip_html | strip_newlines | truncate: 300 | escape }}">
+<link rel="canonical" href="{{ canonical_url }}">
+
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ dp_og_title | strip_html | escape }}">
+<meta property="og:type" content="{{ dp_og_type }}">
+<meta property="og:description" content="{{ dp_desc | strip_html | strip_newlines | truncate: 300 | escape }}">
+<meta property="og:locale" content="{{ request.locale.iso_code | replace: '-', '_' }}">
+{%- if page_image -%}
+  <meta property="og:image" content="https:{{ page_image | image_url: width: 1200 }}">
+  <meta property="og:image:secure_url" content="https:{{ page_image | image_url: width: 1200 }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="{{ 1200 | divided_by: page_image.aspect_ratio | round }}">
+  {%- if page_image.alt != blank -%}<meta property="og:image:alt" content="{{ page_image.alt | escape }}">{%- endif -%}
+{%- endif -%}
+{%- if request.page_type == 'product' and product -%}
+  <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html | escape }}">
+  <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif -%}
+
+<meta name="twitter:card" content="{% if page_image %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:title" content="{{ dp_og_title | strip_html | escape }}">
+<meta name="twitter:description" content="{{ dp_desc | strip_html | strip_newlines | truncate: 200 | escape }}">
+
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign dp_same_as = ''
+    assign dp_social_keys = 'social_instagram,social_tiktok,social_facebook,social_youtube,social_pinterest' | split: ','
+    for dp_key in dp_social_keys
+      assign dp_url = settings[dp_key] | strip
+      if dp_url != blank
+        assign dp_same_as = dp_same_as | append: dp_url | append: '|'
+      endif
+    endfor
+    assign dp_same_list = dp_same_as | split: '|'
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      {%- if settings.legal_company_name != blank %}
+      "legalName": {{ settings.legal_company_name | json }},
+      {%- endif %}
+      {%- if settings.legal_email != blank %}
+      "email": {{ settings.legal_email | json }},
+      {%- endif %}
+      {%- if settings.legal_cui != blank %}
+      "vatID": {{ settings.legal_cui | json }},
+      {%- endif %}
+      {%- if settings.logo != blank %}
+      "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }},
+      {%- endif %}
+      "slogan": "rare by nature. scarce by design.",
+      "sameAs": {{ dp_same_list | json }}
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }},
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}

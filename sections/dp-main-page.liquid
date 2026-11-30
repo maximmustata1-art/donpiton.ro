@@ -1,0 +1,27 @@
+{{ 'dp-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
+
+<div class="dpg dpg-page" id="dpg-{{ section.id }}">
+  <header class="dpg-page-head">
+    <div class="dpg-wrap{% if section.settings.width == 'narrow' %} dpg-narrow{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}<span class="dpg-label" data-dp-reveal>{{ section.settings.eyebrow }}</span>{%- endif -%}
+      {%- if section.settings.show_title -%}<h1 class="dpg-h1" data-dp-scramble>{{ page.title }}</h1>{%- endif -%}
+    </div>
+  </header>
+  <div class="dpg-wrap dpg-page__body{% if section.settings.width == 'narrow' %} dpg-narrow{% endif %}">
+    <div class="dpg-prose" data-dp-reveal>{{ page.content }}</div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page: Content",
+  "tag": "section",
+  "class": "dp-section-main-page",
+  "settings": [
+    { "type": "checkbox", "id": "show_title", "label": "Show page title", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "select", "id": "width", "label": "Content width", "default": "narrow", "options": [ { "value": "narrow", "label": "Narrow (reading)" }, { "value": "wide", "label": "Wide" } ] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,146 @@
+{%- layout none -%}
+{%- comment -%}
+  gift_card (agent A) — the page customers open from the gift-card email.
+  Standalone (layout none): black, monogram, value, code (copy), QR code, Apple Wallet, print.
+{%- endcomment -%}
+{%- liquid
+  assign dp_initial = gift_card.initial_value | money_without_trailing_zeros
+  assign dp_balance = gift_card.balance | money
+  assign dp_title = 'general.gift_card.title' | t: value: dp_initial, shop: shop.name
+-%}
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050505">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ dp_title | strip_html | escape }}</title>
+    <meta name="description" content="{{ 'general.gift_card.description' | t: shop: shop.name | escape }}">
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
+    <link rel="preload" href="{{ 'dp-interdisplay-300.woff' | asset_url | split: '?' | first }}" as="font" type="font/woff" crossorigin>
+    {{ 'dp-base.css' | asset_url | stylesheet_tag }}
+    {{ 'dp-chrome.css' | asset_url | stylesheet_tag }}
+    {{ 'vendor/qrcode.js' | shopify_asset_url | script_tag }}
+    {{ content_for_header }}
+    <style>
+      .dp-gift { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; background: #050505; color: #fff; }
+      .dp-gift__top { display: flex; justify-content: space-between; align-items: center; min-height: 80px; padding: 0 16px; }
+      .dp-gift__main { display: grid; justify-items: center; align-content: center; gap: 28px; padding: 32px 16px 64px; text-align: center; }
+      .dp-gift__card { position: relative; width: min(520px, 100%); aspect-ratio: 1.586; display: grid; align-content: space-between; padding: 28px; text-align: left; }
+      .dp-gift__card .dp-logo__mark { width: 28px !important; height: 28px !important; }
+      .dp-gift__value { font-family: var(--dp-font-display); font-size: clamp(44px, 9vw, 84px); font-weight: 300; letter-spacing: -.035em; line-height: .95; }
+      .dp-gift__balance { font-size: 14px; color: rgba(255, 255, 255, .72); }
+      .dp-gift__title { font-size: clamp(32px, 5vw, 56px); max-width: 16ch; }
+      .dp-gift__code { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+      .dp-gift__code-value { padding: 12px 20px; border: 1px dashed rgba(255, 255, 255, .4); border-radius: 14px; font-size: 18px; font-weight: 500; letter-spacing: .14em; font-variant-numeric: tabular-nums; user-select: all; }
+      .dp-gift__qr { padding: 12px; background: #fff; border-radius: 14px; }
+      .dp-gift__qr img, .dp-gift__qr canvas { width: 120px; height: 120px; }
+      .dp-gift__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .dp-gift__note { font-size: 13px; color: rgba(255, 255, 255, .72); max-width: 46ch; }
+      .dp-gift__foot { padding: 20px 16px 28px; font-size: 12px; color: rgba(255, 255, 255, .6); text-align: center; border-top: 1px solid rgba(255, 255, 255, .1); }
+      .dp-gift__expired { color: #ffb4b4; }
+      @media print {
+        .dp-gift { background: #fff; color: #000; }
+        .dp-gift__actions, .dp-gift__top a, .dp-skip { display: none !important; }
+        .dp-gift__card { border: 1px solid #000; box-shadow: none; background: #fff; color: #000; }
+        .dp-gift__card::before, .dp-gift__card::after { display: none; }
+        .dp-gift__balance, .dp-gift__note, .dp-gift__foot { color: #000; }
+      }
+    </style>
+  </head>
+
+  <body class="template-gift-card" data-dp-scheme="dark">
+    <div class="dp-gift">
+      <header class="dp-gift__top">
+        <a class="dp-logo-pill" href="{{ shop.url }}" aria-label="{{ shop.name | escape }}">{%- render 'dp-logo', size: 20 -%}</a>
+        <span class="dp-label">{{ 'general.gift_card.label' | t }}</span>
+      </header>
+
+      <main class="dp-gift__main" id="MainContent">
+        <h1 class="dp-gift__title">{{ 'general.gift_card.heading' | t }}</h1>
+
+        <div class="dp-gift__card dp-glass">
+          <span class="dp-logo">{%- render 'dp-logo', size: 28 -%}</span>
+          <div>
+            <p class="dp-gift__value">{{ dp_initial }}</p>
+            {%- if gift_card.balance != gift_card.initial_value -%}
+              <p class="dp-gift__balance">{{ 'general.gift_card.balance' | t: balance: dp_balance }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if gift_card.expired or gift_card.enabled == false -%}
+          <p class="dp-gift__note dp-gift__expired" role="status">
+            {%- if gift_card.expired -%}
+              {{ 'general.gift_card.expired' | t }}
+            {%- else -%}
+              {{ 'general.gift_card.disabled' | t }}
+            {%- endif -%}
+          </p>
+        {%- elsif gift_card.expires_on -%}
+          {%- assign dp_expiry = gift_card.expires_on | date: '%d.%m.%Y' -%}
+          <p class="dp-gift__note">{{ 'general.gift_card.expires_on' | t: date: dp_expiry }}</p>
+        {%- endif -%}
+
+        <div class="dp-gift__code">
+          <span class="dp-label">{{ 'general.gift_card.code_label' | t }}</span>
+          <span class="dp-gift__code-value" id="DpGiftCode">{{ gift_card.code | format_code }}</span>
+          <button type="button" class="dp-btn dp-btn--ghost dp-btn--small" data-dp-copy="{{ gift_card.code | escape }}">{{ 'general.gift_card.copy' | t }}</button>
+        </div>
+
+        <div class="dp-gift__qr" id="DpGiftQr" data-identifier="{{ gift_card.qr_identifier }}" role="img" aria-label="{{ 'general.gift_card.qr_label' | t }}"></div>
+
+        <div class="dp-gift__actions">
+          <a class="dp-btn" href="{{ shop.url }}">{{ 'general.gift_card.shop' | t }}</a>
+          {%- if gift_card.pass_url -%}
+            <a class="dp-btn dp-btn--ghost" href="{{ gift_card.pass_url }}">{{ 'general.gift_card.apple_wallet' | t }}</a>
+          {%- endif -%}
+          <button type="button" class="dp-btn dp-btn--ghost" data-dp-print>{{ 'general.gift_card.print' | t }}</button>
+        </div>
+
+        <p class="dp-gift__note">{{ 'general.gift_card.how_to' | t }}</p>
+      </main>
+
+      <footer class="dp-gift__foot">
+        <p>rare by nature. scarce by design. · &copy; {{ 'now' | date: '%Y' }} {{ settings.legal_company_name | default: shop.name }}</p>
+      </footer>
+    </div>
+
+    <div id="dp-toast" class="dp-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+      (function () {
+        document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+        var qr = document.getElementById('DpGiftQr');
+        if (qr && window.QRCode) {
+          try { new window.QRCode(qr, { text: qr.getAttribute('data-identifier'), width: 120, height: 120 }); } catch (e) { qr.hidden = true; }
+        } else if (qr) { qr.hidden = true; }
+        var toast = function (msg) {
+          var t = document.getElementById('dp-toast');
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add('is-visible');
+          setTimeout(function () { t.classList.remove('is-visible'); }, 2600);
+        };
+        document.addEventListener('click', function (e) {
+          var copy = e.target.closest('[data-dp-copy]');
+          if (copy) {
+            var code = copy.getAttribute('data-dp-copy');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code).then(function () { toast({{ 'general.copied' | t | json }}); });
+            } else {
+              var range = document.createRange();
+              range.selectNodeContents(document.getElementById('DpGiftCode'));
+              var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+            }
+          }
+          if (e.target.closest('[data-dp-print]')) window.print();
+        });
+      })();
+    </script>
+  </body>
+</html>

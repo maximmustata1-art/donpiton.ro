@@ -1,0 +1,122 @@
+{%- comment -%}
+  Don Piton — Home contact / newsletter (agent B). id="contact".
+  Adapted from the 1Brain Contact glass panel. Newsletter = customer form tagged "newsletter",
+  UNTICKED required consent checkbox, success + error states. Pill CTA decodes on hover.
+{%- endcomment -%}
+{{ 'dp-home.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign contact_email = s.email | strip
+  if contact_email == blank
+    assign contact_email = shop.email
+  endif
+  assign cta_text = 'home.contact.submit' | t
+-%}
+
+<section class="dp-home-section dp-home-contact" id="contact">
+  <div class="dp-home-wrap">
+    <div class="dp-glass dp-contact">
+      <div class="dp-glass__inner">
+        {%- if s.eyebrow != blank -%}<span class="dp-home-eyebrow">{{ s.eyebrow }}</span>{%- endif -%}
+        {%- if s.heading != blank -%}<h2 class="dp-home-h2">{{ s.heading }}</h2>{%- endif -%}
+        {%- if s.text != blank -%}<p class="dp-contact__p">{{ s.text | escape }}</p>{%- endif -%}
+
+        {%- form 'customer', id: 'dp-home-newsletter', class: 'dp-contact__form' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="dp-contact__msg dp-contact__msg--ok" role="status">{{ 'home.contact.success' | t }}</p>
+          {%- else -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            {%- if form.errors -%}
+              <div class="dp-contact__msg dp-contact__msg--err" role="alert">
+                <strong>{{ 'home.contact.error' | t }}</strong>
+                {{ form.errors | default_errors }}
+              </div>
+            {%- endif -%}
+            <div class="dp-contact__row">
+              <label class="dp-sr" for="dp-home-email">{{ 'home.contact.email_label' | t }}</label>
+              <input
+                class="dp-contact__input"
+                id="dp-home-email"
+                type="email"
+                name="contact[email]"
+                autocomplete="email"
+                inputmode="email"
+                placeholder="{{ 'home.contact.email_placeholder' | t }}"
+                required
+                {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}
+              >
+              <button type="submit" class="dp-btn dp-home-btn" data-dp-decode>
+                <span class="dp-sr">{{ cta_text }}</span>
+                <span class="dp-home-btn__text" aria-hidden="true" data-dp-decode-text="{{ cta_text | escape }}">{{ cta_text }}</span>
+              </button>
+            </div>
+            <label class="dp-contact__consent" for="dp-home-consent">
+              <input type="checkbox" id="dp-home-consent" name="dp-home-consent" value="1" required>
+              <span>
+                {{ s.consent_text | escape }}
+                {%- if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url }}">{{ 'home.contact.privacy' | t }}</a>{% endif -%}
+              </span>
+            </label>
+          {%- endif -%}
+        {%- endform -%}
+
+        <dl class="dp-contact__details" style="margin-bottom:0">
+          {%- if contact_email != blank -%}
+            <div>
+              <dt class="dp-contact__k">{{ 'home.contact.email' | t }}</dt>
+              <dd class="dp-contact__v" style="margin-inline-start:0"><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></dd>
+            </div>
+          {%- endif -%}
+          {%- if s.atelier != blank -%}
+            <div>
+              <dt class="dp-contact__k">{{ 'home.contact.atelier' | t }}</dt>
+              <dd class="dp-contact__v" style="margin-inline-start:0">{{ s.atelier }}</dd>
+            </div>
+          {%- endif -%}
+          <div>
+            <dt class="dp-contact__k">{{ 'home.contact.social' | t }}</dt>
+            <dd class="dp-contact__v" style="margin-inline-start:0">
+              {%- if s.instagram_url != blank -%}<a href="{{ s.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{%- endif -%}
+              {%- if s.social_2_label != blank and s.social_2_url != blank -%}<a href="{{ s.social_2_url }}" target="_blank" rel="noopener">{{ s.social_2_label }}</a>{%- endif -%}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'dp-home.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Home: Contact & signup",
+  "class": "dp-home-contact-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Intră în cerc" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Primii care află de piesele noi." },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Paragraph",
+      "default": "Piesele noastre apar în serii mici și se termină. Lasă-ne adresa ta de email și îți scriem când intră o piesă sau o ediție nouă — fără zgomot, doar când contează."
+    },
+    {
+      "type": "textarea",
+      "id": "consent_text",
+      "label": "Consent text (checkbox is required and unticked)",
+      "default": "Sunt de acord să primesc emailuri de la don piton despre piese noi și ediții limitate. Mă pot dezabona oricând."
+    },
+    { "type": "header", "content": "Details" },
+    { "type": "text", "id": "email", "label": "Email", "info": "Leave empty to use the store contact email." },
+    { "type": "text", "id": "atelier", "label": "Atelier", "default": "România", "info": "Replace with the real atelier / showroom address, or clear it to hide the cell." },
+    { "type": "url", "id": "instagram_url", "label": "Instagram URL" },
+    { "type": "text", "id": "social_2_label", "label": "Second social label (optional)" },
+    { "type": "url", "id": "social_2_url", "label": "Second social URL" }
+  ],
+  "presets": [
+    { "name": "Home: Contact & signup" }
+  ]
+}
+{% endschema %}
