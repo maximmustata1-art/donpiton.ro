@@ -13,7 +13,8 @@
     },
     "meta": {
       "page": "Page {{ page }}",
-      "default_description": "Leather clothing and accessories, one-of-one and made-to-order pieces. rare by nature. scarce by design."
+      "default_description": "Leather clothing and accessories, one-of-one and made-to-order pieces. rare by nature. scarce by design.",
+      "search_title": "Search: “{{ terms }}”"
     },
     "price": {
       "from_html": "from {{ price }}",

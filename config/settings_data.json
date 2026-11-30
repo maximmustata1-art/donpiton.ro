@@ -21,7 +21,7 @@
       "anpc_sal_url": "https://reclamatiisal.anpc.ro/",
       "delivery_promise": "Livrare în România prin curier",
       "returns_promise": "Drept de retragere 14 zile de la primire",
-      "payment_note": "Card, Apple Pay, Google Pay, ramburs",
+      "payment_note": "",
       "cart_type": "drawer",
       "predictive_search": true,
       "motion_scramble": true,

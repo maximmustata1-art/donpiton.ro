@@ -52,6 +52,12 @@
         "id": "favicon",
         "label": "Favicon",
         "info": "Square, at least 180 × 180 px."
+      },
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Social sharing image",
+        "info": "Shown when a page without its own image is shared (home page, content pages). 1200 × 630 px."
       }
     ]
   },
@@ -215,8 +221,7 @@
         "type": "text",
         "id": "payment_note",
         "label": "Payment methods note",
-        "default": "Card, Apple Pay, Google Pay, ramburs",
-        "info": "Shown in the footer and cart. List only methods that are active at checkout."
+        "info": "Shown in the footer, cart and product page. Leave empty until payments are set up, then list only the methods that are active at checkout (for example: Card, Apple Pay, ramburs)."
       },
       {
         "type": "select",

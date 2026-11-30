@@ -13,7 +13,8 @@
     },
     "meta": {
       "page": "Pagina {{ page }}",
-      "default_description": "Haine și accesorii din piele, piese unicat și la comandă. rare by nature. scarce by design."
+      "default_description": "Haine și accesorii din piele, piese unicat și la comandă. rare by nature. scarce by design.",
+      "search_title": "Căutare: „{{ terms }}”"
     },
     "price": {
       "from_html": "de la {{ price }}",
