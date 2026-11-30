@@ -5,7 +5,8 @@
   assign picks = section.settings.bestsellers.products
 -%}
 <section class="dp-404 dp-container" data-dp-404>
-  <div class="dp-404__hero dp-dotgrid">
+  <div class="dp-404__hero">
+    <div class="dp-dotgrid" aria-hidden="true"></div>
     <p class="dp-label dp-404__eyebrow">{{ 'notfound.eyebrow' | t }}</p>
     <h1 class="dp-404__title" data-dp-scramble>{{ 'notfound.title' | t }}</h1>
     <p class="dp-404__body">{{ 'notfound.body' | t }}</p>

@@ -64,7 +64,7 @@
       {%- endfor -%}
       {%- if total == 0 -%}
         <li class="dp-gal__slide dp-gal__slide--empty" data-dp-slide aria-hidden="true">
-          <div class="dp-gal__placeholder dp-dotgrid">{{ 'image' | placeholder_svg_tag: 'dp-gal__img' }}</div>
+          <div class="dp-gal__placeholder"><div class="dp-dotgrid" aria-hidden="true"></div>{{ 'image' | placeholder_svg_tag: 'dp-gal__img' }}</div>
         </li>
       {%- endif -%}
     </ul>

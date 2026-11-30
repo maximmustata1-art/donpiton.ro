@@ -15,7 +15,8 @@
           {%- for c in collections -%}
             <li class="dp-lc__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
               <a class="dp-lc__tile" href="{{ c.url }}">
-                <span class="dp-lc__media dp-dotgrid">
+                <span class="dp-lc__media">
+                  <span class="dp-dotgrid" aria-hidden="true"></span>
                   {%- assign img = c.image | default: c.products.first.featured_image -%}
                   {%- if img -%}
                     {%- assign img_alt = img.alt | default: c.title -%}
