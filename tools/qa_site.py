@@ -1,6 +1,6 @@
 """Static QA for the rendered preview site.
 
-usage: python3 -I qa_site.py <site_dir> <base_path e.g. /donpiton.ro/> <out_dir> [--shots]
+usage: python3 -I qa_site.py <site_dir> <base_path e.g. /donpiton.ro/> <out_dir> [--shots] [--port=8765]
 
 Serves <site_dir> under <base_path> on localhost, visits every index.html at a
 desktop and a mobile viewport, and reports per page:
@@ -8,7 +8,9 @@ desktop and a mobile viewport, and reports per page:
   - local requests that failed (404 etc.)  -- external hosts are ignored (no network here)
   - internal links pointing at files that do not exist
   - horizontal overflow (scrollWidth > viewport width)
-  - template leftovers: '{{', '{%', 'Liquid error', 'translation missing'
+  - template leftovers: '{{', '{%', 'Liquid error', 'translation missing', '[de completat'
+  - document structure: duplicate ids, number of <h1>, images without alt, form controls without a
+    label, links and buttons without an accessible name
 Writes <out_dir>/qa-report.md (+ PNGs with --shots).
 """
 import http.server
@@ -29,7 +31,7 @@ out = Path(sys.argv[3]).resolve()
 shots = "--shots" in sys.argv
 out.mkdir(parents=True, exist_ok=True)
 
-PORT = 8765
+PORT = next((int(a.split('=')[1]) for a in sys.argv if a.startswith('--port=')), 8765)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -57,7 +59,7 @@ pages = sorted(
 )
 pages = [base + p.strip("/") + ("/" if p.strip("/") else "") for p in pages]
 
-LEFTOVER = re.compile(r"\{\{|\{%|Liquid error|translation missing", re.I)
+LEFTOVER = re.compile(r"\{\{|\{%|Liquid error|translation missing|\[de completat|\[to be completed", re.I)
 VIEWPORTS = {"desktop": (1440, 900, False), "mobile": (390, 844, True)}
 
 rows = []
@@ -94,7 +96,19 @@ with sync_playwright() as pw:
                 }
               }
               const links = [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href'));
-              return { sw: document.documentElement.scrollWidth, vw, over, links,
+              const ids = {}; document.querySelectorAll('[id]').forEach(e => { ids[e.id] = (ids[e.id] || 0) + 1; });
+              const dupIds = Object.keys(ids).filter(k => ids[k] > 1);
+              const desc = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+              const named = (el) => !!((el.getAttribute('aria-label') || '').trim() || el.getAttribute('aria-labelledby') || (el.getAttribute('title') || '').trim() || (el.textContent || '').trim() || el.querySelector('img[alt]:not([alt=""]), svg title'));
+              const noAlt = [...document.querySelectorAll('img:not([alt])')].map(desc);
+              const unlabelled = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea')].filter(el => {
+                if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title')) return false;
+                if (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')) return false;
+                return !el.closest('label');
+              }).map(desc);
+              const unnamed = [...document.querySelectorAll('a[href], button, [role=button]')].filter(el => !named(el)).map(desc);
+              return { sw: document.documentElement.scrollWidth, vw, over, links, dupIds, noAlt, unlabelled, unnamed,
+                       h1: document.querySelectorAll('h1').length,
                        text: document.body ? document.body.innerText : '', title: document.title };
             }""")
             leftovers = sorted(set(m.group(0) for m in LEFTOVER.finditer(info["text"])))
@@ -120,6 +134,16 @@ with sync_playwright() as pw:
                 prob.append(f"h-overflow {info['sw']}>{info['vw']}: " + "; ".join(info["over"]))
             if leftovers:
                 prob.append("leftovers: " + ", ".join(leftovers))
+            if info["dupIds"]:
+                prob.append("duplicate ids: " + ", ".join(info["dupIds"][:8]))
+            if info["h1"] != 1:
+                prob.append("h1 count = %d" % info["h1"])
+            if info["noAlt"]:
+                prob.append("img without alt: " + ", ".join(info["noAlt"][:6]))
+            if info["unlabelled"]:
+                prob.append("form controls without a label: " + ", ".join(info["unlabelled"][:6]))
+            if info["unnamed"]:
+                prob.append("links/buttons without a name: " + ", ".join(info["unnamed"][:6]))
             issues_total += len(prob)
             rows.append((vp, url, info["title"], prob))
             if shots:

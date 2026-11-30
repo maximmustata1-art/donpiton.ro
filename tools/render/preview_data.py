@@ -336,3 +336,9 @@ PREVIEW_MEDIA = {
 }
 
 SEARCH_TERMS = 'piele'
+
+# Shopify's rich-text editor stores block elements on separate lines
+for _p in PRODUCTS:
+    _p['description'] = _p['description'].replace('</p><p>', '</p>\n<p>')
+for _a in BLOG['articles']:
+    _a['content'] = _a['content'].replace('</p><p>', '</p>\n<p>')
