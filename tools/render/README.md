@@ -1,3 +1,14 @@
-- `assets/dp-chrome.css:707` — `<dp-cart-page>` is a custom element and therefore `display: inline` by default, so its `padding-top: calc(header + 32px)` and bottom padding had no effect: **the cart page title sat under the fixed header**. Added `display: block` (and an 80 px fallback for `--dp-header-h`).
-- `snippets/dp-product-gallery.liquid:12` + `assets/dp-product.css:61` — on desktop the gallery grid is `76px | 1fr` (thumbnails | image), but thumbnails are only rendered when there are 2+ media, so **a product with a single photo or video showed it squeezed into the 76 px thumbnail column**. The gallery now gets `dp-gal--single` when it has one slide, which switches to one full-width column.
-- `sections/dp-main-404.liquid:8`, `sections/dp-list-collections.liquid:18`, `snippets/dp-product-gallery.liquid:67` — the base utility `.dp-dotgrid` (`dp-base.css:237`) is a decorative overlay (`opacity: .05; pointer-events: none; position: absolute`), but it was put on the content wrappers. Result: **the whole 404 page (title, search, links) rendered at 5 % opacity and could not be clicked**, and the collection-list tiles showed their images at 5 % opacity. The dot grid is now a separate empty `aria-hidden` layer inside each wrapper (same look, content untouched).
+# Preview renderer
+
+Renders the Shopify theme into the static, browsable preview published on the `gh-pages` branch. It is a Python Liquid interpreter with sample data (`preview_data.py`) and a browser shim (`preview-shim.js`) that fakes the cart, section rendering, predictive search and form posts. It approximates Shopify; it does not replace testing on a real preview theme.
+
+## How to run
+
+```bash
+cd <repository root>
+python3 -I tools/render/build.py --base /donpiton.ro/ --out /tmp/donpiton-site     # renders 32 pages + this report
+node tools/render/shoot.mjs /tmp/donpiton-site /tmp/donpiton-shots /donpiton.ro/       # screenshots + checks.json
+node tools/render/interact.mjs /tmp/donpiton-site /tmp/donpiton-shots /donpiton.ro/    # 20 behaviour checks
+```
+Publish: copy the contents of the output folder to the `gh-pages` branch root (it already contains `.nojekyll`, `404.html`, `robots.txt`).
+Other options: `--origin URL` (default https://maximmustata1-art.github.io), `--theme DIR` (default: the repo root two levels up).

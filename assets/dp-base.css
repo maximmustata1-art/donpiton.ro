@@ -463,3 +463,19 @@ html.dp-scroll-locked body { padding-right: var(--dp-scrollbar-w); overscroll-be
   }
   .dp-btn:hover, .dp-btn:active { transform: none; }
 }
+
+/* ---------- Windows high-contrast (forced colours) ----------
+   The system repaints backgrounds, so anything DRAWN with a background colour (the link
+   underline, the checkbox tick box) is given a system colour here to stay visible. */
+@media (forced-colors: active) {
+  .dp-link::after { background: LinkText; }
+  .dp-glass, .dp-toast { border: 1px solid CanvasText; }
+  .dp-btn { border-color: ButtonText; }
+  .dp-btn[disabled], .dp-btn[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
+  .dp-check input { border-color: CanvasText; }
+  .dp-check input:checked { background: Highlight; border-color: Highlight; }
+  .dp-check input:checked::before { border-color: HighlightText; }
+  .dp-input, .dp-textarea, .dp-select { border-color: CanvasText; }
+  .dp-input[aria-invalid="true"] { border-color: Mark; outline: 1px solid Mark; }
+  :focus-visible { outline-color: Highlight; }
+}
