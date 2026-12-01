@@ -1,5 +1,7 @@
 /* Don Piton — product page: gallery, 360° scrub, variants, add to cart, sticky bar, related products.
-   Vanilla ES2020, custom elements <dp-product>, <dp-related>. Uses window.DonPiton (dp-global.js) when present. */
+   Vanilla ES2020, custom elements <dp-product>, <dp-related>. Uses window.DonPiton (dp-global.js) when present.
+   Each element sets itself up in connectedCallback and tears down in disconnectedCallback, so the theme
+   editor can re-render the section (shopify:section:load / unload) without doubled listeners. */
 (() => {
   if (window.__dpProductLoaded) return;
   window.__dpProductLoaded = true;
@@ -13,8 +15,9 @@
 
   /* ---------- 360° scrub (mouse/drag scrubs a turntable video; seek guard + lerp) ---------- */
   class Scrub {
-    constructor(root) {
+    constructor(root, signal) {
       this.root = root;
+      this.signal = signal;
       this.video = $('video', root);
       this.range = $('[data-dp-scrub-range]', root);
       this.hint = $('.dp-scrub__hint', root);
@@ -24,17 +27,22 @@
       this.lr = !!(this.anchors && 'leftMax' in this.anchors);
       this.pos = this.lr ? 0.5 : 0;       // 0..1 across the stage
       this.target = 0; this.current = 0;   // seconds
-      this.raf = 0; this.loaded = false; this.active = false; this.drag = null;
-      this.range.value = String(Math.round(this.pos * 1000));
+      this.raf = 0; this.loaded = false; this.full = false; this.active = false; this.drag = null;
+      if (this.range) this.range.value = String(Math.round(this.pos * 1000));
       this.bind();
     }
+    /* Attach the source with metadata only; the whole file is fetched once the customer actually turns the piece. */
     load() {
-      if (this.loaded || !this.src) return;
+      if (this.loaded || !this.src || !this.video) return;
       this.loaded = true;
-      this.video.preload = 'auto';
+      this.video.preload = 'metadata';
       this.video.src = this.src;
-      this.video.addEventListener('loadedmetadata', () => { this.setPos(this.pos, true); }, { once: true });
+      this.video.addEventListener('loadedmetadata', () => { this.setPos(this.pos, true); }, { once: true, signal: this.signal });
       this.video.load();
+    }
+    engage() {
+      this.load();
+      if (!this.full && this.video) { this.full = true; this.video.preload = 'auto'; }
     }
     time(pos) {
       const d = this.video.duration || 0;
@@ -49,7 +57,7 @@
     setPos(pos, snap) {
       this.pos = clamp(pos, 0, 1);
       this.target = clamp(this.time(this.pos), 0, Math.max(0, (this.video.duration || 0) - 0.05));
-      this.range.value = String(Math.round(this.pos * 1000));
+      if (this.range) this.range.value = String(Math.round(this.pos * 1000));
       if (snap || reduced()) this.current = this.target;
       this.tick();
     }
@@ -67,9 +75,11 @@
     }
     bind() {
       const r = this.root;
+      const opt = { signal: this.signal };
       r.addEventListener('pointermove', (e) => {
         if (!this.active) return;
         if (e.pointerType === 'mouse' && !reduced()) {
+          this.engage();
           const b = r.getBoundingClientRect();
           this.setPos((e.clientX - b.left) / b.width);
           this.hideHint();
@@ -78,91 +88,133 @@
           this.setPos(this.drag.pos + (e.clientX - this.drag.x) / b.width * 1.2);
           this.hideHint();
         }
-      });
+      }, opt);
       r.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse') return;
+        this.engage();
         this.drag = { x: e.clientX, pos: this.pos };
         try { r.setPointerCapture(e.pointerId); } catch (_) {}
-      });
+      }, opt);
       const end = () => { this.drag = null; };
-      r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
-      this.range.addEventListener('input', () => { this.setPos(Number(this.range.value) / 1000); this.hideHint(); });
+      r.addEventListener('pointerup', end, opt); r.addEventListener('pointercancel', end, opt);
+      if (this.range) this.range.addEventListener('input', () => { this.engage(); this.setPos(Number(this.range.value) / 1000); this.hideHint(); }, opt);
     }
     hideHint() { if (this.hint) this.hint.classList.add('is-hidden'); }
-    activate(on) {
-      this.active = on;
-      if (on) this.load();
+    activate(on) { this.active = on; }
+    destroy() {
+      if (this.raf) cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      if (this.video) { try { this.video.pause(); } catch (_) {} }
     }
   }
 
-  /* ---------- Lightbox zoom ---------- */
+  /* ---------- Lightbox zoom (one native modal dialog per page) ---------- */
+  const PAN_STEP = 10; // % of the image per arrow key press when zoomed
   class Lightbox {
-    constructor() {
+    constructor(labels) {
       this.dlg = document.createElement('dialog');
       this.dlg.className = 'dp-lightbox';
-      this.dlg.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Zoom' : 'Zoom imagine');
-      this.dlg.innerHTML = '<button type="button" class="dp-lightbox__close" aria-label="×">×</button><div class="dp-lightbox__stage"><img alt="" draggable="false"></div>';
+      this.dlg.setAttribute('aria-label', labels.lightbox || '');
+      this.dlg.innerHTML = '<button type="button" class="dp-lightbox__close"><span aria-hidden="true">×</span></button><div class="dp-lightbox__stage" role="button" tabindex="0" aria-pressed="false"><img alt="" draggable="false"></div>';
       document.body.appendChild(this.dlg);
+      this.closeBtn = $('.dp-lightbox__close', this.dlg);
+      this.closeBtn.setAttribute('aria-label', labels.close || '');
       this.img = $('img', this.dlg);
       this.stage = $('.dp-lightbox__stage', this.dlg);
-      this.zoomed = false;
-      $('.dp-lightbox__close', this.dlg).addEventListener('click', () => this.close());
+      this.stage.setAttribute('aria-label', labels.zoom || '');
+      this.zoomed = false; this.ox = 50; this.oy = 50;
+      this.closeBtn.addEventListener('click', () => this.close());
       this.dlg.addEventListener('click', (e) => { if (e.target === this.dlg) this.close(); });
-      this.dlg.addEventListener('close', () => { this.set(false); if (window.DonPiton) window.DonPiton.lockScroll(false); if (this.opener) this.opener.focus(); });
+      this.dlg.addEventListener('close', () => { this.set(false); if (window.DonPiton) window.DonPiton.lockScroll(false); if (this.opener && this.opener.isConnected) this.opener.focus(); });
       this.stage.addEventListener('click', () => this.set(!this.zoomed));
+      this.stage.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.set(!this.zoomed); return; }
+        if (!this.zoomed) return;
+        const d = { ArrowLeft: [-PAN_STEP, 0], ArrowRight: [PAN_STEP, 0], ArrowUp: [0, -PAN_STEP], ArrowDown: [0, PAN_STEP] }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        this.origin(this.ox + d[0], this.oy + d[1]);
+      });
       this.stage.addEventListener('pointermove', (e) => {
         if (!this.zoomed) return;
         const b = this.stage.getBoundingClientRect();
-        this.img.style.transformOrigin = `${((e.clientX - b.left) / b.width) * 100}% ${((e.clientY - b.top) / b.height) * 100}%`;
+        this.origin(((e.clientX - b.left) / b.width) * 100, ((e.clientY - b.top) / b.height) * 100);
       });
     }
-    set(z) { this.zoomed = z; this.dlg.classList.toggle('is-zoomed', z); if (!z) this.img.style.transformOrigin = '50% 50%'; }
+    origin(x, y) {
+      this.ox = clamp(x, 0, 100); this.oy = clamp(y, 0, 100);
+      this.img.style.transformOrigin = `${this.ox}% ${this.oy}%`;
+    }
+    set(z) {
+      this.zoomed = z;
+      this.dlg.classList.toggle('is-zoomed', z);
+      this.stage.setAttribute('aria-pressed', z ? 'true' : 'false');
+      if (!z) this.origin(50, 50);
+    }
     open(src, alt, opener) {
       this.opener = opener; this.img.src = src; this.img.alt = alt || '';
       this.dlg.showModal(); if (window.DonPiton) window.DonPiton.lockScroll(true);
     }
-    close() { this.dlg.close(); }
+    close() { if (this.dlg.open) this.dlg.close(); }
   }
   let lightbox = null;
 
   /* ---------- Gallery ---------- */
   class Gallery {
-    constructor(root) {
+    constructor(root, signal) {
       this.root = root;
+      const opt = { signal };
       this.track = $('[data-dp-gallery-track]', root);
       this.slides = $$('[data-dp-slide]', root);
       this.thumbs = $$('[data-dp-thumb]', root);
       this.counter = $('[data-dp-counter-cur]', root);
       this.scrub = null;
+      this.observers = [];
       const sr = $('[data-dp-scrub]', root);
-      if (sr) this.scrub = new Scrub(sr);
-      this.index = 0;
-      this.io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting && en.intersectionRatio > 0.6) this.setCurrent(this.slides.indexOf(en.target));
+      if (sr) {
+        this.scrub = new Scrub(sr, signal);
+        // Only attach the 360° source once the view is actually on screen.
+        const seen = new IntersectionObserver((entries) => {
+          if (!entries.some((en) => en.isIntersecting)) return;
+          seen.disconnect();
+          if (this.slides[this.index] && this.slides[this.index].dataset.mediaType === 'scrub') this.scrub.load();
         });
-      }, { root: this.track, threshold: [0.6] });
-      this.slides.forEach((s) => this.io.observe(s));
-      this.thumbs.forEach((t) => t.addEventListener('click', () => this.goToId(t.dataset.dpThumb)));
+        seen.observe(sr);
+        this.observers.push(seen);
+      }
+      this.index = 0;
+      if (this.track) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting && en.intersectionRatio > 0.6) this.setCurrent(this.slides.indexOf(en.target));
+          });
+        }, { root: this.track, threshold: [0.6] });
+        this.slides.forEach((s) => io.observe(s));
+        this.observers.push(io);
+        this.track.addEventListener('keydown', (e) => {
+          if (e.target !== this.track) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.index + 1); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.index - 1); }
+        }, opt);
+      }
+      this.thumbs.forEach((t) => t.addEventListener('click', () => this.goToId(t.dataset.dpThumb), opt));
       const prev = $('[data-dp-prev]', root), next = $('[data-dp-next]', root);
-      if (prev) prev.addEventListener('click', () => this.go(this.index - 1));
-      if (next) next.addEventListener('click', () => this.go(this.index + 1));
-      this.track.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.index + 1); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.index - 1); }
-      });
+      if (prev) prev.addEventListener('click', () => this.go(this.index - 1), opt);
+      if (next) next.addEventListener('click', () => this.go(this.index + 1), opt);
       root.addEventListener('click', (e) => {
         const z = e.target.closest('[data-dp-zoom]');
         if (!z || z.disabled) return;
-        lightbox = lightbox || new Lightbox();
+        lightbox = lightbox || new Lightbox({ close: root.dataset.labelClose, lightbox: root.dataset.labelLightbox, zoom: root.dataset.labelZoom });
         lightbox.open(z.dataset.full, z.dataset.alt, z);
-      });
-      // 3D model: load Shopify's viewer UI lazily on first interaction.
+      }, opt);
+      // 3D model: interaction is a fallback; the viewer also loads as soon as its slide is shown.
       $$('[data-dp-model]', root).forEach((m) => {
-        m.addEventListener('pointerdown', () => this.loadModel(m), { once: true });
-        m.addEventListener('focusin', () => this.loadModel(m), { once: true });
+        m.addEventListener('pointerdown', () => this.loadModel(m), { once: true, signal });
+        m.addEventListener('focusin', () => this.loadModel(m), { once: true, signal });
       });
-      this.setCurrent(0, true);
+      this.setCurrent(0);
+      const start = root.dataset.startMedia;
+      if (start) this.goToId(start, true);
     }
     loadModel(m) {
       const mv = $('model-viewer', m);
@@ -174,17 +226,18 @@
         }
       } catch (_) { /* model-viewer still works without Shopify UI */ }
     }
-    go(i) {
+    go(i, instant) {
       i = clamp(i, 0, this.slides.length - 1);
       const s = this.slides[i];
-      if (!s) return;
-      this.track.scrollTo({ left: s.offsetLeft - this.track.offsetLeft, behavior: reduced() ? 'auto' : 'smooth' });
+      if (!s || !this.track) return;
+      this.track.scrollTo({ left: s.offsetLeft - this.track.offsetLeft, behavior: (instant || reduced()) ? 'auto' : 'smooth' });
+      if (instant) this.setCurrent(i);
     }
-    goToId(id) {
+    goToId(id, instant) {
       const i = this.slides.findIndex((s) => s.dataset.mediaId === String(id));
-      if (i > -1) this.go(i);
+      if (i > -1) this.go(i, instant);
     }
-    setCurrent(i, first) {
+    setCurrent(i) {
       if (i < 0) return;
       this.index = i;
       if (this.counter) this.counter.textContent = String(i + 1);
@@ -195,87 +248,158 @@
         t.classList.toggle('is-current', !!on);
         if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
       });
-      if (this.scrub) {
-        const on = cur && cur.dataset.mediaType === 'scrub';
-        this.scrub.activate(!!on);
-        if (first || on) this.scrub.load();
-      }
-      // pause videos that left the viewport
+      if (this.scrub) this.scrub.activate(!!(cur && cur.dataset.mediaType === 'scrub'));
+      if (cur && cur.dataset.mediaType === 'model') { const m = $('[data-dp-model]', cur); if (m) this.loadModel(m); }
+      this.pauseOthers(i);
+    }
+    // Pause videos that left the view.
+    pauseOthers(i) {
       this.slides.forEach((s, k) => { if (k !== i) $$('video', s).forEach((v) => { if (!v.closest('[data-dp-scrub]') && !v.paused) v.pause(); }); });
+    }
+    destroy() {
+      this.observers.forEach((o) => o.disconnect());
+      this.observers = [];
+      if (this.scrub) this.scrub.destroy();
+      $$('video', this.root).forEach((v) => { try { v.pause(); } catch (_) {} });
     }
   }
 
   /* ---------- <dp-product> ---------- */
   class DPProduct extends HTMLElement {
     connectedCallback() {
+      if (this._ready) return;
       this.form = $('[data-dp-form]', this);
       if (!this.form) return;
+      this._ready = true;
       this.sectionId = this.dataset.sectionId;
       this.variants = [];
-      try { this.variants = JSON.parse($('[data-dp-variants]', this).textContent || '[]'); } catch (_) {}
+      try { this.variants = JSON.parse(($('[data-dp-variants]', this) || {}).textContent || '[]'); } catch (_) { this.variants = []; }
       this.idInput = $('[data-dp-variant-id]', this);
       this.atc = $('[data-dp-atc]', this);
       this.atcLabel = $('[data-dp-atc-label]', this);
       this.qty = $('[data-dp-qty-input]', this);
       this.err = $('[data-dp-error]', this);
+      this.status = $('[data-dp-variant-status]', this);
       this.sticky = $('[data-dp-sticky]', this);
       this.stickyBtn = $('[data-dp-sticky-atc]', this);
       this.openCart = this.dataset.openCart !== 'false';
+      if (!this.idInput || !this.atc || !this.atcLabel) return;
+      // With JavaScript the hidden field carries the variant; the <noscript> select is not rendered.
+      this.idInput.name = 'id';
+      // Every listener hangs off one controller, so a re-connected element never binds twice.
+      this.ac = new AbortController();
+      const opt = { signal: this.ac.signal };
       this.gallery = null;
       const g = $('[data-dp-gallery]', this);
-      if (g) this.gallery = new Gallery(g);
+      if (g) this.gallery = new Gallery(g, this.ac.signal);
 
-      this.form.addEventListener('change', (e) => { if (e.target.matches('.dp-pillopt input')) this.onOption(); });
-      this.form.addEventListener('submit', (e) => this.onSubmit(e));
-      if (this.stickyBtn) this.stickyBtn.addEventListener('click', () => this.add());
+      this.form.addEventListener('change', (e) => { if (e.target.matches('.dp-pillopt input')) this.onOption(); }, opt);
+      this.form.addEventListener('submit', (e) => this.onSubmit(e), opt);
+      if (this.stickyBtn) this.stickyBtn.addEventListener('click', () => this.add(this.stickyBtn), opt);
       const minus = $('[data-dp-qty-minus]', this), plus = $('[data-dp-qty-plus]', this);
-      if (minus) minus.addEventListener('click', () => this.stepQty(-1));
-      if (plus) plus.addEventListener('click', () => this.stepQty(1));
-      if (this.qty && this.qty.type === 'number') this.qty.addEventListener('change', () => { this.qty.value = String(clamp(parseInt(this.qty.value, 10) || 1, 1, 99)); });
+      if (minus) minus.addEventListener('click', () => this.stepQty(-1), opt);
+      if (plus) plus.addEventListener('click', () => this.stepQty(1), opt);
+      if (this.qty && this.qty.type === 'number') this.qty.addEventListener('change', () => this.setQty(parseInt(this.qty.value, 10)), opt);
 
       this.initSticky();
       this.updateAvailability();
-      window.addEventListener('popstate', () => { /* variant URL state is cosmetic; no-op */ });
     }
-    stepQty(d) { const v = clamp((parseInt(this.qty.value, 10) || 1) + d, 1, 99); this.qty.value = String(v); }
+    disconnectedCallback() {
+      if (!this._ready) return;
+      this._ready = false;
+      if (this.ac) this.ac.abort();
+      if (this.gallery) this.gallery.destroy();
+      if (this.stickyOff) this.stickyOff();
+      if (this.addedTimer) clearTimeout(this.addedTimer);
+      if (lightbox) lightbox.close();
+    }
 
+    /* ---------- quantity (respects the variant's quantity rule) ---------- */
+    current() { return this.variants.find((v) => v.id === Number(this.idInput.value)) || null; }
+    rule() {
+      const v = this.current();
+      const min = Math.max(1, Number(v && v.qmin) || 1);
+      const step = Math.max(1, Number(v && v.qstep) || 1);
+      const max = v && v.qmax ? Number(v.qmax) : Infinity;
+      return { min, step, max };
+    }
+    setQty(n) {
+      if (!this.qty) return;
+      const { min, step, max } = this.rule();
+      let v = Number.isFinite(n) ? n : min;
+      v = min + Math.round((v - min) / step) * step; // snap to the allowed increments
+      v = clamp(v, min, max);
+      this.qty.value = String(v);
+    }
+    stepQty(d) { if (this.qty) this.setQty((parseInt(this.qty.value, 10) || this.rule().min) + d * this.rule().step); }
+    syncQtyRule() {
+      if (!this.qty || this.qty.type !== 'number') { if (this.qty) this.qty.value = String(this.rule().min); return; }
+      const { min, step, max } = this.rule();
+      this.qty.min = String(min); this.qty.step = String(step);
+      if (Number.isFinite(max)) this.qty.max = String(max); else this.qty.removeAttribute('max');
+      this.setQty(parseInt(this.qty.value, 10));
+    }
+
+    /* ---------- variants ---------- */
     selected() {
       return $$('.dp-opt', this).map((fs) => { const c = $('input:checked', fs); return c ? c.value : null; });
     }
     findVariant(sel) {
       return this.variants.find((v) => v.options.every((o, i) => sel[i] == null || o === sel[i])) || null;
     }
+    announce(text) {
+      if (!this.status) return;
+      // Clear first so the same message is read again after a repeat selection.
+      this.status.textContent = '';
+      requestAnimationFrame(() => { this.status.textContent = text; });
+    }
     onOption() {
       $$('.dp-opt', this).forEach((fs) => { const c = $('input:checked', fs); const out = $('[data-dp-opt-selected]', fs); if (c && out) out.textContent = c.value; });
-      const v = this.findVariant(this.selected());
+      const sel = this.selected();
+      const v = this.findVariant(sel);
       this.updateAvailability();
-      if (!v) { this.setState('unavailable'); return; }
+      const L = this.atc.dataset;
+      const what = sel.filter(Boolean).join(' / ');
+      if (!v) {
+        this.setState('unavailable');
+        this.announce(`${what} · ${L.labelUnavailable}`);
+        return;
+      }
       this.idInput.value = v.id;
       this.setState(v.available ? 'ready' : 'sold');
+      this.announce(`${what} · ${v.available ? L.labelAdd : L.labelSold}`);
+      this.syncQtyRule();
       const sku = $('[data-dp-sku]', this); if (sku) sku.textContent = v.sku || '';
       if (this.gallery && v.media) this.gallery.goToId(v.media);
-      const url = new URL(location.href); url.searchParams.set('variant', v.id);
-      history.replaceState({}, '', url);
+      try {
+        const url = new URL(location.href); url.searchParams.set('variant', v.id);
+        history.replaceState(history.state, '', url);
+      } catch (_) { /* the URL is a convenience for sharing; the page works without it */ }
       this.refreshPrice(v);
     }
     updateAvailability() {
       const sel = this.selected();
+      const unavailableText = this.dataset.labelOptionUnavailable ? `, ${this.dataset.labelOptionUnavailable}` : '';
       $$('.dp-opt', this).forEach((fs, i) => {
         $$('.dp-pillopt', fs).forEach((lab) => {
-          const val = $('input', lab).value;
-          const test = sel.slice(); test[i] = val;
+          const input = $('input', lab);
+          if (!input) return;
+          const test = sel.slice(); test[i] = input.value;
           const exists = this.variants.some((v) => v.options.every((o, k) => o === test[k]));
           const avail = this.variants.some((v) => v.available && v.options.every((o, k) => o === test[k]));
           lab.classList.toggle('is-soldout', exists && !avail);
           lab.classList.toggle('is-missing', !exists);
+          const state = $('[data-dp-opt-state]', lab);
+          if (state) state.textContent = avail ? '' : unavailableText;
         });
       });
     }
     setState(s) {
       const L = this.atc.dataset;
       const map = { ready: [L.labelAdd, false], sold: [L.labelSold, true], unavailable: [L.labelUnavailable, true], adding: [L.labelAdding, true], added: [L.labelAdded, false] };
-      const [txt, dis] = map[s];
+      const [txt, dis] = map[s] || map.ready;
       this.atcLabel.textContent = txt; this.atc.disabled = dis; this.atc.dataset.state = s;
+      if (s === 'adding') this.atc.setAttribute('aria-busy', 'true'); else this.atc.removeAttribute('aria-busy');
       if (this.stickyBtn) {
         this.stickyBtn.disabled = dis;
         this.stickyBtn.textContent = (s === 'ready' || s === 'added') ? this.stickyBtn.dataset.label : txt;
@@ -288,45 +412,67 @@
       if (sp) sp.textContent = money(v.price);
       if (!holder) return;
       try {
-        const res = await fetch(`${this.dataset.productUrl}?variant=${v.id}&section_id=${this.sectionId}`);
+        const res = await fetch(`${this.dataset.productUrl}?variant=${v.id}&section_id=${encodeURIComponent(this.sectionId)}`);
+        if (!res.ok) return;
         const html = await res.text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const fresh = $('[data-dp-price]', doc);
         if (fresh && this.idInput.value === String(v.id)) holder.innerHTML = fresh.innerHTML;
-      } catch (_) { /* price stays; sticky already updated */ }
+      } catch (_) { /* the price stays as rendered; the sticky price is already updated */ }
     }
+
+    /* ---------- add to cart ---------- */
     onSubmit(e) {
       if (!window.DonPiton || !window.DonPiton.cart) return; // native submit fallback
       e.preventDefault();
-      this.add();
+      this.add(this.atc);
     }
-    async add() {
-      if (this.atc.disabled) return;
+    /* opener: the button the customer pressed; the cart drawer returns focus to it when it closes. */
+    async add(opener) {
+      if (this.atc.disabled || !window.DonPiton || !window.DonPiton.cart) return;
       const id = Number(this.idInput.value);
-      const quantity = parseInt(this.qty.value, 10) || 1;
-      this.err.hidden = true;
+      const quantity = parseInt(this.qty && this.qty.value, 10) || this.rule().min;
+      if (this.err) this.err.hidden = true;
       this.setState('adding');
+      const settle = () => { const cur = this.current(); this.setState(cur && !cur.available ? 'sold' : 'ready'); };
       try {
         await window.DonPiton.cart.add([{ id, quantity }]);
         this.setState('added');
-        if (this.openCart) window.DonPiton.cart.open();
+        if (this.openCart) window.DonPiton.cart.open({ opener: (opener && opener.isConnected) ? opener : this.atc, source: 'add' });
         else if (window.DonPiton.toast) window.DonPiton.toast(this.atc.dataset.labelAdded);
-        setTimeout(() => { const cur = this.variants.find((v) => v.id === Number(this.idInput.value)); this.setState(cur && !cur.available ? 'sold' : 'ready'); }, 1800);
+        if (this.addedTimer) clearTimeout(this.addedTimer);
+        this.addedTimer = setTimeout(settle, 1800);
       } catch (err) {
-        this.err.textContent = (err && err.message) || this.atc.dataset.labelUnavailable;
-        this.err.hidden = false;
-        const cur = this.variants.find((v) => v.id === Number(this.idInput.value));
-        this.setState(cur && !cur.available ? 'sold' : 'ready');
+        if (this.err) {
+          this.err.textContent = (err && err.message) || this.atc.dataset.labelError || '';
+          this.err.hidden = false;
+        }
+        settle();
       }
     }
+
+    /* ---------- sticky bar (phones): visible only while the main button is scrolled above the viewport ---------- */
     initSticky() {
       if (!this.sticky) return;
-      const show = (on) => { this.sticky.classList.toggle('is-visible', on); this.sticky.setAttribute('aria-hidden', on ? 'false' : 'true'); if (on) this.sticky.removeAttribute('inert'); else this.sticky.setAttribute('inert', ''); };
-      const io = new IntersectionObserver(([en]) => {
-        const above = en.boundingClientRect.top < 0;
-        show(!en.isIntersecting && above);
-      }, { threshold: 0 });
+      const show = (on) => {
+        if (this.sticky.classList.contains('is-visible') === on) return;
+        this.sticky.classList.toggle('is-visible', on);
+        this.sticky.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) this.sticky.removeAttribute('inert'); else this.sticky.setAttribute('inert', '');
+      };
+      // Reads the button's real position, so instant jumps (Home key, skip link, anchors) are handled too.
+      let raf = 0;
+      const check = () => { raf = 0; show(this.atc.getBoundingClientRect().bottom < 0); };
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(check); };
+      window.addEventListener('scroll', schedule, { passive: true, signal: this.ac.signal });
+      window.addEventListener('resize', schedule, { passive: true, signal: this.ac.signal });
+      const io = new IntersectionObserver(schedule, { threshold: 0 });
       io.observe(this.atc);
+      check();
+      this.stickyOff = () => {
+        io.disconnect();
+        if (raf) cancelAnimationFrame(raf);
+      };
     }
   }
   if (!customElements.get('dp-product')) customElements.define('dp-product', DPProduct);
@@ -335,17 +481,22 @@
   class DPRelated extends HTMLElement {
     connectedCallback() {
       const url = this.dataset.url;
-      if (!url || this.querySelector('.dp-rel__inner')) return;
-      const io = new IntersectionObserver((entries) => {
+      if (this.io || !url || this.querySelector('.dp-rel__inner')) return;
+      this.io = new IntersectionObserver((entries) => {
         if (!entries[0].isIntersecting) return;
-        io.disconnect();
-        fetch(url).then((r) => r.text()).then((t) => {
+        this.io.disconnect();
+        fetch(url).then((r) => (r.ok ? r.text() : '')).then((t) => {
+          if (!t || !this.isConnected) return;
           const doc = new DOMParser().parseFromString(t, 'text/html');
           const fresh = doc.querySelector('dp-related');
+          // Nothing to show → the section stays empty and collapses (heading included).
           if (fresh && fresh.querySelector('.dp-rel__inner')) this.innerHTML = fresh.innerHTML;
         }).catch(() => {});
       }, { rootMargin: '400px 0px' });
-      io.observe(this);
+      this.io.observe(this);
+    }
+    disconnectedCallback() {
+      if (this.io) { this.io.disconnect(); this.io = null; }
     }
   }
   if (!customElements.get('dp-related')) customElements.define('dp-related', DPRelated);

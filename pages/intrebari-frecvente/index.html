@@ -14,13 +14,13 @@
 <meta property="og:title" content="Întrebări frecvente">
 <meta property="og:type" content="website">
 <meta property="og:description" content="rare by nature. scarce by design.">
-<meta property="og:locale" content="ro"><meta name="twitter:card" content="summary">
+<meta property="og:locale" content="ro_RO"><meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Întrebări frecvente">
 <meta name="twitter:description" content="rare by nature. scarce by design."><link rel="preload" href="/donpiton.ro/assets/dp-interdisplay-300.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/donpiton.ro/assets/dp-inter-400.woff" as="font" type="font/woff" crossorigin>
 
-    <link href="/donpiton.ro/assets/dp-base.css?v=50d921e9ff" rel="stylesheet" type="text/css" media="all" />
-    <link href="/donpiton.ro/assets/dp-chrome.css?v=5f1b67ce1f" rel="stylesheet" type="text/css" media="all" /><script>
+    <link href="/donpiton.ro/assets/dp-base.css?v=82644538b5" rel="stylesheet" type="text/css" media="all" />
+    <link href="/donpiton.ro/assets/dp-chrome.css?v=2949bb5572" rel="stylesheet" type="text/css" media="all" /><script>
       window.DonPitonConfig = {
         moneyFormat: "{{amount_no_decimals_with_comma_separator}} lei",
         currency: "RON",
@@ -52,7 +52,11 @@
           quantityError: "Cantitatea disponibilă: [[n]].",
           loading: "Se încarcă…",
           soldOut: "Epuizat",
-          cartCountLabel: "Coș, articole: [[count]]",
+          cartCount: {
+            one: "Coș, 1 produs",
+            few: "Coș, 2 produse",
+            other: "Coș, 20 de produse"
+          },
           searchNoResults: "Niciun rezultat pentru „[[terms]]”.",
           searchViewAll: "Vezi toate rezultatele",
           searchProducts: "Produse",
@@ -60,14 +64,17 @@
           searchPages: "Pagini",
           searchArticles: "Jurnal",
           searchResultsCount: "Rezultate: [[n]]",
+          searchError: "Sugestiile nu s-au încărcat. Apasă Enter pentru toate rezultatele.",
+          videoPause: "Oprește filmul",
+          videoPlay: "Pornește filmul",
           copied: "Codul a fost copiat."
         }
       };
       document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
     </script>
 
-    <script src="/donpiton.ro/assets/dp-global.js?v=2815157900" defer></script>
-    <script src="/donpiton.ro/assets/dp-chrome.js?v=be96b18e12" defer></script>
+    <script src="/donpiton.ro/assets/dp-global.js?v=6aff9ddc66" defer></script>
+    <script src="/donpiton.ro/assets/dp-chrome.js?v=ce23788681" defer></script>
 
     <meta name="robots" content="noindex,nofollow">
 <script>window.Shopify=Object.assign(window.Shopify||{},{"shop": "donpiton.myshopify.com", "locale": "ro", "currency": {"active": "RON", "rate": "1.0"}, "country": "RO", "routes": {"root": "/donpiton.ro/"}, "designMode": false, "theme": {"name": "Don Piton (preview)", "role": "unpublished"}});window.__DP_PREVIEW__={"base": "/donpiton.ro/", "data": "/donpiton.ro/preview/data.json", "toast": "Previzualizare — nimic nu se trimite", "page": {"path": "/pages/intrebari-frecvente", "template": "page.faq", "type": "page"}};try{if(localStorage.getItem("dp-preview-banner")==="hidden")document.documentElement.classList.add("dp-pv-hide")}catch(e){}</script>
@@ -87,6 +94,8 @@ html.dp-pv-hide .dp-pv{display:none}
 @media (max-width:749px){.dp-pv{font-size:7.5px;line-height:1.2;letter-spacing:.05em;padding:1px 28px 1px 10px}}
 @media print{.dp-pv{display:none}}
 </style>
+<link rel="stylesheet" href="/donpiton.ro/preview/looks/looks.css">
+<script src="/donpiton.ro/preview/looks/looks.js"></script>
   </head>
 
   <body
@@ -102,7 +111,7 @@ html.dp-pv-hide .dp-pv{display:none}
   data-section-id="sections--24000000000001__header"
   data-scheme="dark"
 >
-  <div class="dp-header__bar" data-dp-header-bar>
+  <header class="dp-header__bar" data-dp-header-bar>
     <a class="dp-header__brand dp-logo-pill" href="/donpiton.ro/" aria-label="don piton — pagina principală"><span class="dp-logo"><svg class="dp-logo__mark" style="width: 20px; height: 20px;" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <circle cx="8.6" cy="19.4" r="5"/>
       <path d="M13.6 24.4V7.4c0-2-1.4-3.4-3.2-3.4-1.2 0-2.2.7-2.6 1.7"/>
@@ -113,10 +122,10 @@ html.dp-pv-hide .dp-pv{display:none}
     </svg><span class="dp-logo__word">don piton</span></span>
 </a><div class="dp-header__actions"><a class="dp-header__text dp-header__search-toggle" href="/donpiton.ro/search/" data-dp-search-open aria-haspopup="dialog" aria-controls="DpSearch-sections--24000000000001__header">
           <span data-dp-scramble aria-hidden="true">Caută</span>
-          <span class="dp-sr">Deschide căutarea</span>
+          <span class="dp-sr">Caută – deschide căutarea</span>
         </a><div class="dp-header__lang"><form method="post" action="/donpiton.ro/localization" id="DpLocHeader" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/intrebari-frecvente" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -126,7 +135,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -137,15 +146,13 @@ html.dp-pv-hide .dp-pv{display:none}
           </button></div></form></div><button type="button" class="dp-header__text dp-header__menu-toggle" data-dp-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="DpMenu-sections--24000000000001__header">
         <span data-dp-scramble aria-hidden="true">Meniu</span>
         <span class="dp-sr">Deschide meniul</span>
-      </button>
-
-      <a class="dp-header__cart" href="/donpiton.ro/cart/" data-dp-cart-open>
+      </button><a class="dp-header__cart" href="/donpiton.ro/cart/" data-dp-cart-open>
         <span class="dp-header__cart-word" data-dp-scramble aria-hidden="true">Coș</span>
         <span class="dp-header__cart-count" data-dp-cart-count aria-hidden="true">0</span>
-        <span class="dp-sr" data-dp-cart-count-label>Coș, articole: 0</span>
+        <span class="dp-sr" data-dp-cart-count-label>Coș, 0 produse</span>
       </a>
     </div>
-  </div><div class="dp-menu" id="DpMenu-sections--24000000000001__header" role="dialog" aria-modal="true" aria-label="Meniu" data-dp-menu hidden>
+  </header><div class="dp-menu" id="DpMenu-sections--24000000000001__header" role="dialog" aria-modal="true" aria-label="Meniu" data-dp-menu hidden>
     <div class="dp-menu__top">
       <a class="dp-logo-pill dp-menu__brand" href="/donpiton.ro/" aria-label="don piton — pagina principală"><span class="dp-logo"><svg class="dp-logo__mark" style="width: 20px; height: 20px;" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <circle cx="8.6" cy="19.4" r="5"/>
@@ -199,7 +206,7 @@ html.dp-pv-hide .dp-pv{display:none}
       <div class="dp-menu__foot">
         <div class="dp-menu__col dp-menu__col--utility"><a class="dp-link dp-link--quiet dp-menu__search" href="/donpiton.ro/search/" data-dp-search-open>Caută</a><form method="post" action="/donpiton.ro/localization" id="DpLocMenu" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/intrebari-frecvente" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -209,7 +216,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -227,8 +234,7 @@ html.dp-pv-hide .dp-pv{display:none}
 
         <div class="dp-menu__col">
           <p class="dp-label">Legal</p>
-          <ul class="dp-menu__small" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li>
-            <li><a class="dp-link dp-link--quiet" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">ANPC – SAL<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li>
+          <ul class="dp-menu__small" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li><li><a class="dp-link dp-link--quiet" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">ANPC – SAL<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li>
           </ul>
         </div>
 
@@ -271,7 +277,7 @@ html.dp-pv-hide .dp-pv{display:none}
           </button>
         </form>
         <p class="dp-sr" aria-live="polite" aria-atomic="true" data-dp-search-status></p>
-        <div class="dp-search__results" id="DpSearchResults-sections--24000000000001__header" role="listbox" aria-label="Sugestii" data-dp-search-results hidden></div>
+        <div class="dp-search__results" id="DpSearchResults-sections--24000000000001__header" role="listbox" aria-label="Sugestii" data-dp-search-results data-loading-text="Se încarcă…" data-error-text="Sugestiile nu s-au încărcat. Apasă Enter pentru toate rezultatele." hidden></div>
       </div>
     </div></dp-header>
 
@@ -279,198 +285,63 @@ html.dp-pv-hide .dp-pv{display:none}
 </div>
 
     <main id="MainContent" class="dp-main" role="main" tabindex="-1">
-      <section id="shopify-section-template--24000000007083__main" class="shopify-section dp-section-page-faq"><link href="/donpiton.ro/assets/dp-pages.css?v=b9ece1f458" rel="stylesheet" type="text/css" media="all" />
-<script src="/donpiton.ro/assets/dp-pages.js?v=7f053f08c1" defer></script><dp-faq class="dpg dpg-faq" id="dpg-template--24000000007083__main">
+      <section id="shopify-section-template--24000000007083__main" class="shopify-section dp-section-page-faq"><link href="/donpiton.ro/assets/dp-pages.css?v=b3532be1ca" rel="stylesheet" type="text/css" media="all" />
+<script src="/donpiton.ro/assets/dp-pages.js?v=ae173dfaba" defer></script><dp-faq class="dpg dpg-faq" id="dpg-template--24000000007083__main"
+  data-count-one="[[count]] întrebare găsită"
+  data-count-few="[[count]] întrebări găsite"
+  data-count-other="[[count]] de întrebări găsite">
   <header class="dpg-page-head">
     <div class="dpg-wrap">
       <span class="dpg-label" data-dp-reveal>întrebări frecvente</span>
       <h1 class="dpg-h1" data-dp-scramble>răspunsuri</h1><div class="dpg-lede" data-dp-reveal><p>Tot ce ne întrebi cel mai des. Dacă nu găsești răspunsul, scrie-ne.</p></div><nav aria-label="Grupuri de întrebări" data-dp-reveal>
           <ul class="dpg-faq-nav"><li><a class="dpg-chip" href="#faq-b1">Comenzi</a></li><li><a class="dpg-chip" href="#faq-b5">Livrare</a></li><li><a class="dpg-chip" href="#faq-b10">Plată</a></li><li><a class="dpg-chip" href="#faq-b16">Retur & dreptul de retragere</a></li><li><a class="dpg-chip" href="#faq-b22">Materiale & îngrijire</a></li><li><a class="dpg-chip" href="#faq-b27">Autenticitate & origine</a></li><li><a class="dpg-chip" href="#faq-b33">Bespoke</a></li></ul>
-        </nav><div class="dpg-faq-search dpg-field" data-dp-reveal>
+        </nav><div class="dpg-faq-search dpg-field" data-dp-reveal data-faq-search-box hidden>
           <label class="dpg-field__label" for="dpg-faq-q-template--24000000007083__main">Caută în întrebări</label>
           <input class="dpg-input" id="dpg-faq-q-template--24000000007083__main" type="search" data-faq-search autocomplete="off" placeholder="ex.: livrare, retur, îngrijire">
           <span class="dpg-sr" role="status" aria-live="polite" data-faq-live></span>
         </div></div>
   </header>
 
-  <div class="dpg-wrap" style="padding-bottom: clamp(64px, 9vw, 130px)"><section class="dpg-faq-group" id="faq-b1" aria-labelledby="faq-h-b1" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b1"><span aria-hidden="true">01</span>Comenzi</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b2" >
-          <summary>Cum plasez o comandă?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Alegi produsul, îl adaugi în coș și finalizezi comanda. Prețurile afișate includ TVA. După plasare primești confirmarea pe email.</p></div>
-        </details><details class="dpg-q" id="q-b3" >
-          <summary>Pot modifica sau anula o comandă?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Scrie-ne cât mai repede, cu numărul comenzii, prin pagina de contact. Dacă produsul nu a fost expediat, încercăm să facem modificarea. Termen limită: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b4" >
-          <summary>Stocul afișat este real?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Da. Multe piese sunt unicate sau în serii foarte mici, iar stocul afișat este cel real.</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b5" aria-labelledby="faq-h-b5" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b5"><span aria-hidden="true">02</span>Livrare</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b6" >
-          <summary>În ce țări livrați?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Începem cu România. Livrarea în Belgia, Olanda și Franța: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b7" >
-          <summary>Cât durează și cât costă livrarea?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Termen de livrare: [de completat]. Cost: [de completat]. Costul exact apare la finalizarea comenzii, înainte de plată.</p></div>
-        </details><details class="dpg-q" id="q-b8" >
-          <summary>Cum urmăresc coletul?</summary>
-          <div class="dpg-q__a dpg-prose"><p>După expediere primești un email cu numărul de urmărire. Curier: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b9" >
-          <summary>Ce fac dacă coletul sosește deteriorat?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Verifică coletul la primire, în prezența curierului, și scrie-ne în aceeași zi, cu fotografii ale coletului și ale produsului.</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b10" aria-labelledby="faq-h-b10" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b10"><span aria-hidden="true">03</span>Plată</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b11" >
-          <summary>Ce metode de plată acceptați?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Card bancar: [de completat: rețelele acceptate]. Ramburs (plata la livrare): [de completat: disponibil sau nu]. Alte metode: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b12" >
-          <summary>Prețurile includ TVA?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Da, prețurile afișate includ TVA.</p></div>
-        </details><details class="dpg-q" id="q-b13" >
-          <summary>Plata cu cardul este sigură?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Plata este procesată de procesatorul de plăți al magazinului, iar datele complete ale cardului nu sunt stocate de don piton.</p></div>
-        </details><details class="dpg-q" id="q-b14" >
-          <summary>Cum funcționează plata ramburs?</summary>
-          <div class="dpg-q__a dpg-prose"><p>[de completat: condiții, costuri, limite].</p></div>
-        </details><details class="dpg-q" id="q-b15" >
-          <summary>Primesc factură?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Da. Factura se trimite pe email. [de completat]</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b16" aria-labelledby="faq-h-b16" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b16"><span aria-hidden="true">04</span>Retur & dreptul de retragere</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b17" >
-          <summary>Pot returna un produs?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Da. Ai dreptul să te retragi din contract în 14 zile calendaristice de la primirea produselor, fără a invoca un motiv. Poți folosi formularul online de pe pagina „Retragere din contract”.</p></div>
-        </details><details class="dpg-q" id="q-b18" >
-          <summary>Cine suportă costul returnării?</summary>
-          <div class="dpg-q__a dpg-prose"><p>[de completat], conform Termenilor și condițiilor.</p></div>
-        </details><details class="dpg-q" id="q-b19" >
-          <summary>Când primesc banii înapoi?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Rambursăm sumele fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau a dovezii expedierii. [de completat: verificat de jurist]</p></div>
-        </details><details class="dpg-q" id="q-b20" >
-          <summary>Piesele bespoke se pot returna?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Produsele confecționate după specificațiile tale sau personalizate în mod clar pot fi exceptate de la dreptul de retragere, conform legii. Îți spunem acest lucru înainte de confirmarea comenzii. [de completat: verificat de jurist]</p></div>
-        </details><details class="dpg-q" id="q-b21" >
-          <summary>Ce se întâmplă dacă produsul are un defect?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Ai drepturi legale privind conformitatea produselor, independente de dreptul de retragere. Scrie-ne cu fotografii și număr de comandă. Condiții și termene: [de completat].</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b22" aria-labelledby="faq-h-b22" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b22"><span aria-hidden="true">05</span>Materiale & îngrijire</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b23" >
-          <summary>Ce materiale folosiți?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Piton, crocodil, struț și șopârlă, iar la unele piese piele bovină cu model presat. Fiecare produs își declară materialul real în pagina sa.</p></div>
-        </details><details class="dpg-q" id="q-b24" >
-          <summary>Care este diferența dintre pielea exotică și pielea presată?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Pielea exotică provine de la reptile sau păsări; pielea presată este piele bovină cu un model imprimat, care imită aspectul. Detalii și cum le deosebești găsești în ghid.</p></div>
-        </details><details class="dpg-q" id="q-b25" >
-          <summary>Cum îngrijesc o piesă?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Evită apa, căldura și soarele direct, depozitează piesa într-un săculeț și șterge-o cu o cârpă moale, uscată. Instrucțiuni pe materiale găsești în ghid.</p></div>
-        </details><details class="dpg-q" id="q-b26" >
-          <summary>Variațiile de solzi sunt un defect?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Nu. Mărimea solzilor, nuanțele și marcajele naturale diferă de la o piesă la alta și fac fiecare piesă unică.</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b27" aria-labelledby="faq-h-b27" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b27"><span aria-hidden="true">06</span>Autenticitate & origine</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b28" >
-          <summary>De unde provin pieile?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct.</p></div>
-        </details><details class="dpg-q" id="q-b29" >
-          <summary>Piesele sunt făcute în România?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Unele piese sunt realizate de ateliere partenere. Eticheta „Made in Romania” apare doar pe piesele pentru care este adevărată; originea fiecărei piese este indicată în pagina produsului.</p></div>
-        </details><details class="dpg-q" id="q-b30" >
-          <summary>Ce documente de origine există?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Pentru pielea exotică, informațiile de origine legală (inclusiv documentele aplicabile) sunt indicate în pagina produsului. Documente disponibile la cerere: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b31" >
-          <summary>Cum știu ce material primesc?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Pagina fiecărui produs spune materialul real. Dacă piesa este din piele bovină presată, scrie asta.</p></div>
-        </details><details class="dpg-q" id="q-b32" >
-          <summary>Ce înseamnă „1 of 1”?</summary>
-          <div class="dpg-q__a dpg-prose"><p>O piesă realizată într-un singur exemplar. Folosim eticheta doar atunci când este adevărat.</p></div>
-        </details></div></section><section class="dpg-faq-group" id="faq-b33" aria-labelledby="faq-h-b33" >
-          <h2 class="dpg-faq-group__t" id="faq-h-b33"><span aria-hidden="true">07</span>Bespoke</h2>
-          <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b34" >
-          <summary>Ce înseamnă bespoke?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Piese realizate după dorința ta: material, culoare, dimensiuni, detalii.</p></div>
-        </details><details class="dpg-q" id="q-b35" >
-          <summary>Cum comand o piesă bespoke?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Scrie-ne prin formularul de contact, alegând subiectul „Bespoke”. Revenim cu o propunere.</p></div>
-        </details><details class="dpg-q" id="q-b36" >
-          <summary>Cât durează și cât costă?</summary>
-          <div class="dpg-q__a dpg-prose"><p>Termen: [de completat]. Preț: stabilit de la caz la caz. Avans: [de completat].</p></div>
-        </details><details class="dpg-q" id="q-b37" >
-          <summary>Pot veni cu propriul design?</summary>
-          <div class="dpg-q__a dpg-prose"><p>[de completat]</p></div>
-        </details></div></section><p class="dpg-faq-empty" data-faq-empty hidden>Nicio întrebare nu se potrivește căutării. Scrie-ne și te ajutăm.</p><aside class="dpg-glass dpg-faq-cta" data-dp-reveal>
+  <div class="dpg-wrap dpg-faq__body"><section class="dpg-faq-group" id="faq-b1" aria-labelledby="faq-h-b1" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b1"><span aria-hidden="true">01</span>Comenzi</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b2" >
+          <summary>Cum plasez o comandă?</summary><div class="dpg-q__a dpg-prose"><p>Alegi produsul, îl adaugi în coș și finalizezi comanda. Prețurile afișate includ TVA. După plasare primești confirmarea pe email.</p></div></details><details class="dpg-q" id="q-b3" >
+          <summary>Pot modifica sau anula o comandă?</summary><div class="dpg-q__a dpg-prose"><p>Scrie-ne cât mai repede, cu numărul comenzii, prin pagina de contact. Dacă produsul nu a fost expediat, încercăm să facem modificarea.</p></div></details><details class="dpg-q" id="q-b4" >
+          <summary>Stocul afișat este real?</summary><div class="dpg-q__a dpg-prose"><p>Da. Stocul afișat vine direct din inventarul magazinului.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b5" aria-labelledby="faq-h-b5" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b5"><span aria-hidden="true">02</span>Livrare</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b6" >
+          <summary>În ce țări livrați?</summary><div class="dpg-q__a dpg-prose"><p>Țările în care livrăm apar la finalizarea comenzii, când introduci adresa de livrare.</p></div></details><details class="dpg-q" id="q-b7" >
+          <summary>Cât durează și cât costă livrarea?</summary><div class="dpg-q__a dpg-prose"><p>Opțiunile și costul livrării apar la finalizarea comenzii, înainte de plată.</p></div></details><details class="dpg-q" id="q-b8" >
+          <summary>Cum urmăresc coletul?</summary><div class="dpg-q__a dpg-prose"><p>După expediere primești un email cu numărul de urmărire.</p></div></details><details class="dpg-q" id="q-b9" >
+          <summary>Ce fac dacă coletul sosește deteriorat?</summary><div class="dpg-q__a dpg-prose"><p>Dacă coletul sosește deteriorat, scrie-ne cu fotografii ale coletului și ale produsului.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b10" aria-labelledby="faq-h-b10" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b10"><span aria-hidden="true">03</span>Plată</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b11" >
+          <summary>Ce metode de plată acceptați?</summary><div class="dpg-q__a dpg-prose"><p>Metodele de plată disponibile apar la finalizarea comenzii.</p></div></details><details class="dpg-q" id="q-b12" >
+          <summary>Prețurile includ TVA?</summary><div class="dpg-q__a dpg-prose"><p>Da, prețurile afișate includ TVA.</p></div></details><details class="dpg-q" id="q-b13" >
+          <summary>Plata cu cardul este sigură?</summary><div class="dpg-q__a dpg-prose"><p>Plata este procesată de procesatorul de plăți al magazinului, iar datele complete ale cardului nu sunt stocate de don piton.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b16" aria-labelledby="faq-h-b16" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b16"><span aria-hidden="true">04</span>Retur & dreptul de retragere</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b17" >
+          <summary>Pot returna un produs?</summary><div class="dpg-q__a dpg-prose"><p>Da. Ai dreptul să te retragi din contract în 14 zile calendaristice de la primirea produselor, fără a invoca un motiv. Poți folosi formularul online de pe pagina „Retragere din contract”.</p></div></details><details class="dpg-q" id="q-b19" >
+          <summary>Când primesc banii înapoi?</summary><div class="dpg-q__a dpg-prose"><p>Rambursăm sumele fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau a dovezii expedierii.</p></div></details><details class="dpg-q" id="q-b21" >
+          <summary>Ce se întâmplă dacă produsul are un defect?</summary><div class="dpg-q__a dpg-prose"><p>Ai drepturi legale privind conformitatea produselor, independente de dreptul de retragere. Scrie-ne cu fotografii și numărul comenzii.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b22" aria-labelledby="faq-h-b22" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b22"><span aria-hidden="true">05</span>Materiale & îngrijire</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b23" >
+          <summary>Ce materiale folosiți?</summary><div class="dpg-q__a dpg-prose"><p>Piton, crocodil, struț și șopârlă, iar la unele piese piele bovină cu model presat. Fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p></div></details><details class="dpg-q" id="q-b24" >
+          <summary>Care este diferența dintre pielea exotică și pielea presată?</summary><div class="dpg-q__a dpg-prose"><p>Pielea exotică provine de la reptile sau păsări; pielea presată este piele bovină cu un model imprimat, care imită aspectul. Detalii și cum le deosebești găsești în ghid.</p></div></details><details class="dpg-q" id="q-b25" >
+          <summary>Cum îngrijesc o piesă?</summary><div class="dpg-q__a dpg-prose"><p>Evită apa, căldura și soarele direct, depozitează piesa într-un săculeț și șterge-o cu o cârpă moale, uscată. Instrucțiuni pe materiale găsești în ghid.</p></div></details><details class="dpg-q" id="q-b26" >
+          <summary>Variațiile de solzi sunt un defect?</summary><div class="dpg-q__a dpg-prose"><p>Nu. Mărimea solzilor, nuanțele și marcajele naturale diferă de la o piesă la alta și fac fiecare piesă unică.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b27" aria-labelledby="faq-h-b27" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b27"><span aria-hidden="true">06</span>Autenticitate & origine</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b29" >
+          <summary>Piesele sunt făcute în România?</summary><div class="dpg-q__a dpg-prose"><p>Eticheta „Made in Romania” apare doar pe piesele pentru care este adevărată, în pagina produsului.</p></div></details><details class="dpg-q" id="q-b31" >
+          <summary>Cum știu ce material primesc?</summary><div class="dpg-q__a dpg-prose"><p>Fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p></div></details><details class="dpg-q" id="q-b32" >
+          <summary>Ce înseamnă „1 of 1”?</summary><div class="dpg-q__a dpg-prose"><p>O piesă realizată într-un singur exemplar. Folosim eticheta doar atunci când este adevărat.</p></div></details></div></section><section class="dpg-faq-group" id="faq-b33" aria-labelledby="faq-h-b33" >
+            <h2 class="dpg-faq-group__t" id="faq-h-b33"><span aria-hidden="true">07</span>Bespoke</h2>
+            <div class="dpg-faq-group__list"><details class="dpg-q" id="q-b34" >
+          <summary>Ce înseamnă bespoke?</summary><div class="dpg-q__a dpg-prose"><p>Piese realizate după dorința ta: material, culoare, dimensiuni, detalii.</p></div></details><details class="dpg-q" id="q-b35" >
+          <summary>Cum comand o piesă bespoke?</summary><div class="dpg-q__a dpg-prose"><p>Scrie-ne prin formularul de contact, alegând subiectul „Bespoke”. Revenim cu o propunere.</p></div></details></div></section><p class="dpg-faq-empty" data-faq-empty hidden>Nicio întrebare nu se potrivește căutării. Scrie-ne și te ajutăm.</p><aside class="dpg-glass dpg-faq-cta" data-dp-reveal>
         <h2 class="dpg-h3">Vrei să te retragi dintr-un contract?</h2><div class="dpg-prose"><p>Ai 14 zile calendaristice de la primirea produselor. Poți folosi formularul online.</p></div><a class="dpg-btn" href="/donpiton.ro/pages/retragere/">Retragere din contract <span aria-hidden="true">&rarr;</span></a>
       </aside></div>
-</dp-faq><script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [{
-            "@type": "Question",
-            "name": "Cum plasez o comandă?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Alegi produsul, îl adaugi în coș și finalizezi comanda. Prețurile afișate includ TVA. După plasare primești confirmarea pe email." }
-          },{
-            "@type": "Question",
-            "name": "Stocul afișat este real?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Da. Multe piese sunt unicate sau în serii foarte mici, iar stocul afișat este cel real." }
-          },{
-            "@type": "Question",
-            "name": "Ce fac dacă coletul sosește deteriorat?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Verifică coletul la primire, în prezența curierului, și scrie-ne în aceeași zi, cu fotografii ale coletului și ale produsului." }
-          },{
-            "@type": "Question",
-            "name": "Prețurile includ TVA?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Da, prețurile afișate includ TVA." }
-          },{
-            "@type": "Question",
-            "name": "Plata cu cardul este sigură?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Plata este procesată de procesatorul de plăți al magazinului, iar datele complete ale cardului nu sunt stocate de don piton." }
-          },{
-            "@type": "Question",
-            "name": "Pot returna un produs?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Da. Ai dreptul să te retragi din contract în 14 zile calendaristice de la primirea produselor, fără a invoca un motiv. Poți folosi formularul online de pe pagina „Retragere din contract”." }
-          },{
-            "@type": "Question",
-            "name": "Ce materiale folosiți?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Piton, crocodil, struț și șopârlă, iar la unele piese piele bovină cu model presat. Fiecare produs își declară materialul real în pagina sa." }
-          },{
-            "@type": "Question",
-            "name": "Care este diferența dintre pielea exotică și pielea presată?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Pielea exotică provine de la reptile sau păsări; pielea presată este piele bovină cu un model imprimat, care imită aspectul. Detalii și cum le deosebești găsești în ghid." }
-          },{
-            "@type": "Question",
-            "name": "Cum îngrijesc o piesă?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Evită apa, căldura și soarele direct, depozitează piesa într-un săculeț și șterge-o cu o cârpă moale, uscată. Instrucțiuni pe materiale găsești în ghid." }
-          },{
-            "@type": "Question",
-            "name": "Variațiile de solzi sunt un defect?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Nu. Mărimea solzilor, nuanțele și marcajele naturale diferă de la o piesă la alta și fac fiecare piesă unică." }
-          },{
-            "@type": "Question",
-            "name": "De unde provin pieile?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct." }
-          },{
-            "@type": "Question",
-            "name": "Piesele sunt făcute în România?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Unele piese sunt realizate de ateliere partenere. Eticheta „Made in Romania” apare doar pe piesele pentru care este adevărată; originea fiecărei piese este indicată în pagina produsului." }
-          },{
-            "@type": "Question",
-            "name": "Cum știu ce material primesc?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Pagina fiecărui produs spune materialul real. Dacă piesa este din piele bovină presată, scrie asta." }
-          },{
-            "@type": "Question",
-            "name": "Ce înseamnă „1 of 1”?",
-            "acceptedAnswer": { "@type": "Answer", "text": "O piesă realizată într-un singur exemplar. Folosim eticheta doar atunci când este adevărat." }
-          },{
-            "@type": "Question",
-            "name": "Ce înseamnă bespoke?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Piese realizate după dorința ta: material, culoare, dimensiuni, detalii." }
-          },{
-            "@type": "Question",
-            "name": "Cum comand o piesă bespoke?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Scrie-ne prin formularul de contact, alegând subiectul „Bespoke”. Revenim cu o propunere." }
-          }]
-}
-</script>
+</dp-faq>
 
 
 </section>
@@ -503,41 +374,37 @@ html.dp-pv-hide .dp-pv{display:none}
                 <label class="dp-check" for="DpNewsletter-sections--24000000000002__footer-consent">
                   <input type="checkbox" id="DpNewsletter-sections--24000000000002__footer-consent" name="dp_newsletter_consent" value="yes" required>
                   <span>
-                    Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.
+                    Sunt de acord să primesc emailuri de marketing de la don piton. Îmi pot retrage acordul oricând.
                       <a href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a>.</span>
                 </label></form></div></div>
 
       <div class="dp-footer__cols"><nav class="dp-footer__col" aria-label="Magazin"><p class="dp-label">Magazin</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/runway/">Runway</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/vault/">The Vault</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/lzrd-collection/">LZRD Collection</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/despre/">Despre</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/blogs/jurnal/">Jurnal</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/contact/">Contact</a></li></ul>
             </nav><nav class="dp-footer__col" aria-label="Informații"><p class="dp-label">Informații</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/despre/">Despre</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/ghid/">Ghidul pieselor</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/intrebari-frecvente/" aria-current="page">Întrebări frecvente</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/contact/">Contact</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/blogs/jurnal/">Jurnal</a></li></ul>
-            </nav><nav class="dp-footer__col" aria-label="Legal"><p class="dp-label">Legal</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li>
-                  <li data-dp-cookie-prefs-item hidden>
+            </nav><nav class="dp-footer__col" aria-label="Legal"><p class="dp-label">Legal</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li><li data-dp-cookie-prefs-item hidden>
                     <button type="button" class="dp-link dp-link--quiet dp-footer__cookie" data-dp-cookie-prefs>Setări cookie-uri</button>
                   </li></ul>
-            </nav><div class="dp-footer__col">
-          <p class="dp-label">Contact</p>
-          <address class="dp-footer__contact">
+            </nav><div class="dp-footer__col"><p class="dp-label">Contact</p><address class="dp-footer__contact">
             <ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="mailto:contact@donpiton.ro">contact@donpiton.ro</a></li><li><a class="dp-link dp-link--quiet" href="https://www.instagram.com/donpiton.ro/" target="_blank" rel="noopener">Instagram<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li></ul>
           </address>
         </div>
       </div>
     </div>
 
-    <div class="dp-footer__legal-row">
-      <a class="dp-btn dp-footer__withdraw" href="/donpiton.ro/pages/retragere/">
-        <span data-dp-scramble aria-hidden="true">Retrageți-vă din contract aici</span>
-        <span class="dp-sr">Retrageți-vă din contract aici</span>
-      </a><a class="dp-footer__anpc-badge" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">
+    <div class="dp-footer__legal-row"><a class="dp-btn dp-footer__withdraw" href="/donpiton.ro/pages/retragere/">
+          <span data-dp-scramble aria-hidden="true">Retrageți-vă din contract aici</span>
+          <span class="dp-sr">Retrageți-vă din contract aici</span>
+        </a><a class="dp-footer__anpc-badge" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">
             <strong>ANPC</strong>
             <span>SAL – Soluționarea alternativă a litigiilor</span>
             <span class="dp-sr">(se deschide într-o fereastră nouă)</span>
-          </a><div class="dp-footer__pay"><ul class="dp-footer__pay-list" role="list" aria-label="Metode de plată"><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-visa"><title id="pi-visa">Visa</title><rect width="38" height="24" rx="3" fill="#fff"/><path d="M15.2 15.6l1.3-7.2h2l-1.3 7.2zm9.1-7c-.4-.2-1-.3-1.8-.3-2 0-3.4 1-3.4 2.4 0 1.1 1 1.6 1.8 2 .8.4 1 .6 1 1 0 .5-.6.8-1.2.8-.8 0-1.3-.1-2-.4l-.3-.1-.3 1.7c.5.2 1.4.4 2.3.4 2.1 0 3.5-1 3.5-2.5 0-.8-.5-1.5-1.7-2-.7-.4-1.1-.6-1.1-1s.4-.7 1.2-.7c.7 0 1.2.1 1.6.3l.2.1zm5.2-.2h-1.6c-.5 0-.8.1-1 .6l-3 6.6h2.1l.4-1.1h2.6l.2 1.1H31zm-2.5 4.6l.8-2.1.5 2.1zM13.5 8.4l-2 4.9-.2-1c-.4-1.2-1.5-2.4-2.7-3l1.8 6.3h2.1l3.2-7.2z" fill="#1a1f71"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-master"><title id="pi-master">Mastercard</title><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15" cy="12" r="7" fill="#eb001b"/><circle cx="23" cy="12" r="7" fill="#f79e1b"/><path d="M19 6.5a7 7 0 010 11 7 7 0 010-11z" fill="#ff5f00"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-apple_pay"><title id="pi-apple_pay">Apple Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="8" font-weight="600" text-anchor="middle" fill="#000">Pay</text></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-google_pay"><title id="pi-google_pay">Google Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle" fill="#3c4043">G Pay</text></svg></li></ul><p class="dp-footer__pay-note">Card, Apple Pay, Google Pay, ramburs</p></div></div><div class="dp-footer__guarantee"><p class="dp-footer__guarantee-text">
-              Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur.</p></div><p class="dp-footer__trader"></p><p class="dp-footer__wordmark" aria-hidden="true">don piton</p>
+          </a><div class="dp-footer__pay"><ul class="dp-footer__pay-list" role="list" aria-label="Metode de plată"><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-visa"><title id="pi-visa">Visa</title><rect width="38" height="24" rx="3" fill="#fff"/><path d="M15.2 15.6l1.3-7.2h2l-1.3 7.2zm9.1-7c-.4-.2-1-.3-1.8-.3-2 0-3.4 1-3.4 2.4 0 1.1 1 1.6 1.8 2 .8.4 1 .6 1 1 0 .5-.6.8-1.2.8-.8 0-1.3-.1-2-.4l-.3-.1-.3 1.7c.5.2 1.4.4 2.3.4 2.1 0 3.5-1 3.5-2.5 0-.8-.5-1.5-1.7-2-.7-.4-1.1-.6-1.1-1s.4-.7 1.2-.7c.7 0 1.2.1 1.6.3l.2.1zm5.2-.2h-1.6c-.5 0-.8.1-1 .6l-3 6.6h2.1l.4-1.1h2.6l.2 1.1H31zm-2.5 4.6l.8-2.1.5 2.1zM13.5 8.4l-2 4.9-.2-1c-.4-1.2-1.5-2.4-2.7-3l1.8 6.3h2.1l3.2-7.2z" fill="#1a1f71"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-master"><title id="pi-master">Mastercard</title><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15" cy="12" r="7" fill="#eb001b"/><circle cx="23" cy="12" r="7" fill="#f79e1b"/><path d="M19 6.5a7 7 0 010 11 7 7 0 010-11z" fill="#ff5f00"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-apple_pay"><title id="pi-apple_pay">Apple Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="8" font-weight="600" text-anchor="middle" fill="#000">Pay</text></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-google_pay"><title id="pi-google_pay">Google Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle" fill="#3c4043">G Pay</text></svg></li></ul></div></div><div class="dp-footer__guarantee"><p class="dp-footer__guarantee-text">
+              Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur.</p></div><p class="dp-footer__wordmark" aria-hidden="true">don piton</p>
 
     <div class="dp-footer__tagline-row">
       <p class="dp-footer__tagline">rare by nature. scarce by design.</p>
       <div class="dp-footer__bottom-right"><form method="post" action="/donpiton.ro/localization" id="DpLocFooter" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/intrebari-frecvente" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -547,7 +414,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -564,12 +431,13 @@ html.dp-pv-hide .dp-pv{display:none}
 
 </div>
 
-    <div id="shopify-section-dp-cart-drawer" class="shopify-section"><dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="dp-cart-drawer" hidden>
+    <div id="shopify-section-dp-cart-drawer" class="shopify-section"><dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="dp-cart-drawer" data-updated-text="Coșul a fost actualizat." hidden>
   <div class="dp-drawer__overlay" data-dp-drawer-close aria-hidden="true"></div>
   <div class="dp-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-panel>
     <div class="dp-drawer__handle" aria-hidden="true"></div>
     <div class="dp-drawer__head">
-      <h2 class="dp-drawer__title" id="DpCartDrawerTitle">Coș<span class="dp-drawer__title-count" data-dp-drawer-count>0</span>
+      <h2 class="dp-drawer__title" id="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-title>Coș<span class="dp-drawer__title-count" aria-hidden="true">0</span>
+        <span class="dp-sr">0 produse</span>
       </h2>
       <button type="button" class="dp-header__text dp-drawer__close" data-dp-drawer-close>
         <span aria-hidden="true">×</span>
@@ -581,6 +449,7 @@ html.dp-pv-hide .dp-pv{display:none}
           <p class="dp-cart-empty__title">Coșul tău este gol.</p>
           <p class="dp-cart-empty__text">rare by nature. scarce by design.</p>
           <div class="dp-cart-empty__actions"><a class="dp-btn" href="/donpiton.ro/collections/runway/">Îmbrăcăminte</a><a class="dp-btn dp-btn--ghost" href="/donpiton.ro/collections/vault/">Genți și accesorii</a></div>
+          <a class="dp-link dp-cart-empty__home" href="/donpiton.ro/">Pagina principală</a>
         </div></div>
   </div>
 </dp-cart-drawer>

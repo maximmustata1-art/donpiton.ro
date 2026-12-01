@@ -309,10 +309,12 @@
       }
     }
     const countText = isSearch
-      ? (total === 0 ? S.search_results_zero : total === 1 ? S.search_results_one : S.search_results_for).replace('[[count]]', total).replace('[[terms]]', esc(terms))
+      ? (total === 0 ? S.search_results_zero : (S.search_results_for[pluralRo(total)] || S.search_results_for.other)).replace('[[count]]', total).replace('[[terms]]', esc(terms))
       : S.products_count[pluralRo(total)].replace('[[count]]', total);
     root.querySelectorAll('[data-dp-count]').forEach((el) => { el.innerHTML = countText; });
     root.querySelectorAll('[data-dp-live]').forEach((el) => { el.innerHTML = isSearch ? String(total) : countText; });
+    // the theme renders the text to announce on the results body (as Shopify would in the section response)
+    root.querySelectorAll('[data-dp-col-body]').forEach((el) => { el.setAttribute('data-dp-live-text', countText.replace(/<[^>]*>/g, '')); });
     if (isSearch) {
       root.querySelectorAll('input[name="q"]').forEach((i) => { i.value = terms; i.setAttribute('value', terms); });
       doc.querySelectorAll('input[name="q"][type="search"]').forEach((i) => i.setAttribute('value', terms));

@@ -14,13 +14,13 @@
 <meta property="og:title" content="Contact">
 <meta property="og:type" content="website">
 <meta property="og:description" content="rare by nature. scarce by design.">
-<meta property="og:locale" content="ro"><meta name="twitter:card" content="summary">
+<meta property="og:locale" content="ro_RO"><meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Contact">
 <meta name="twitter:description" content="rare by nature. scarce by design."><link rel="preload" href="/donpiton.ro/assets/dp-interdisplay-300.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="/donpiton.ro/assets/dp-inter-400.woff" as="font" type="font/woff" crossorigin>
 
-    <link href="/donpiton.ro/assets/dp-base.css?v=50d921e9ff" rel="stylesheet" type="text/css" media="all" />
-    <link href="/donpiton.ro/assets/dp-chrome.css?v=5f1b67ce1f" rel="stylesheet" type="text/css" media="all" /><script>
+    <link href="/donpiton.ro/assets/dp-base.css?v=82644538b5" rel="stylesheet" type="text/css" media="all" />
+    <link href="/donpiton.ro/assets/dp-chrome.css?v=2949bb5572" rel="stylesheet" type="text/css" media="all" /><script>
       window.DonPitonConfig = {
         moneyFormat: "{{amount_no_decimals_with_comma_separator}} lei",
         currency: "RON",
@@ -52,7 +52,11 @@
           quantityError: "Cantitatea disponibilă: [[n]].",
           loading: "Se încarcă…",
           soldOut: "Epuizat",
-          cartCountLabel: "Coș, articole: [[count]]",
+          cartCount: {
+            one: "Coș, 1 produs",
+            few: "Coș, 2 produse",
+            other: "Coș, 20 de produse"
+          },
           searchNoResults: "Niciun rezultat pentru „[[terms]]”.",
           searchViewAll: "Vezi toate rezultatele",
           searchProducts: "Produse",
@@ -60,14 +64,17 @@
           searchPages: "Pagini",
           searchArticles: "Jurnal",
           searchResultsCount: "Rezultate: [[n]]",
+          searchError: "Sugestiile nu s-au încărcat. Apasă Enter pentru toate rezultatele.",
+          videoPause: "Oprește filmul",
+          videoPlay: "Pornește filmul",
           copied: "Codul a fost copiat."
         }
       };
       document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
     </script>
 
-    <script src="/donpiton.ro/assets/dp-global.js?v=2815157900" defer></script>
-    <script src="/donpiton.ro/assets/dp-chrome.js?v=be96b18e12" defer></script>
+    <script src="/donpiton.ro/assets/dp-global.js?v=6aff9ddc66" defer></script>
+    <script src="/donpiton.ro/assets/dp-chrome.js?v=ce23788681" defer></script>
 
     <meta name="robots" content="noindex,nofollow">
 <script>window.Shopify=Object.assign(window.Shopify||{},{"shop": "donpiton.myshopify.com", "locale": "ro", "currency": {"active": "RON", "rate": "1.0"}, "country": "RO", "routes": {"root": "/donpiton.ro/"}, "designMode": false, "theme": {"name": "Don Piton (preview)", "role": "unpublished"}});window.__DP_PREVIEW__={"base": "/donpiton.ro/", "data": "/donpiton.ro/preview/data.json", "toast": "Previzualizare — nimic nu se trimite", "page": {"path": "/pages/contact", "template": "page.contact", "type": "page"}};try{if(localStorage.getItem("dp-preview-banner")==="hidden")document.documentElement.classList.add("dp-pv-hide")}catch(e){}</script>
@@ -87,6 +94,8 @@ html.dp-pv-hide .dp-pv{display:none}
 @media (max-width:749px){.dp-pv{font-size:7.5px;line-height:1.2;letter-spacing:.05em;padding:1px 28px 1px 10px}}
 @media print{.dp-pv{display:none}}
 </style>
+<link rel="stylesheet" href="/donpiton.ro/preview/looks/looks.css">
+<script src="/donpiton.ro/preview/looks/looks.js"></script>
   </head>
 
   <body
@@ -102,7 +111,7 @@ html.dp-pv-hide .dp-pv{display:none}
   data-section-id="sections--24000000000001__header"
   data-scheme="dark"
 >
-  <div class="dp-header__bar" data-dp-header-bar>
+  <header class="dp-header__bar" data-dp-header-bar>
     <a class="dp-header__brand dp-logo-pill" href="/donpiton.ro/" aria-label="don piton — pagina principală"><span class="dp-logo"><svg class="dp-logo__mark" style="width: 20px; height: 20px;" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <circle cx="8.6" cy="19.4" r="5"/>
       <path d="M13.6 24.4V7.4c0-2-1.4-3.4-3.2-3.4-1.2 0-2.2.7-2.6 1.7"/>
@@ -113,10 +122,10 @@ html.dp-pv-hide .dp-pv{display:none}
     </svg><span class="dp-logo__word">don piton</span></span>
 </a><div class="dp-header__actions"><a class="dp-header__text dp-header__search-toggle" href="/donpiton.ro/search/" data-dp-search-open aria-haspopup="dialog" aria-controls="DpSearch-sections--24000000000001__header">
           <span data-dp-scramble aria-hidden="true">Caută</span>
-          <span class="dp-sr">Deschide căutarea</span>
+          <span class="dp-sr">Caută – deschide căutarea</span>
         </a><div class="dp-header__lang"><form method="post" action="/donpiton.ro/localization" id="DpLocHeader" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/contact" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -126,7 +135,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -137,15 +146,13 @@ html.dp-pv-hide .dp-pv{display:none}
           </button></div></form></div><button type="button" class="dp-header__text dp-header__menu-toggle" data-dp-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="DpMenu-sections--24000000000001__header">
         <span data-dp-scramble aria-hidden="true">Meniu</span>
         <span class="dp-sr">Deschide meniul</span>
-      </button>
-
-      <a class="dp-header__cart" href="/donpiton.ro/cart/" data-dp-cart-open>
+      </button><a class="dp-header__cart" href="/donpiton.ro/cart/" data-dp-cart-open>
         <span class="dp-header__cart-word" data-dp-scramble aria-hidden="true">Coș</span>
         <span class="dp-header__cart-count" data-dp-cart-count aria-hidden="true">0</span>
-        <span class="dp-sr" data-dp-cart-count-label>Coș, articole: 0</span>
+        <span class="dp-sr" data-dp-cart-count-label>Coș, 0 produse</span>
       </a>
     </div>
-  </div><div class="dp-menu" id="DpMenu-sections--24000000000001__header" role="dialog" aria-modal="true" aria-label="Meniu" data-dp-menu hidden>
+  </header><div class="dp-menu" id="DpMenu-sections--24000000000001__header" role="dialog" aria-modal="true" aria-label="Meniu" data-dp-menu hidden>
     <div class="dp-menu__top">
       <a class="dp-logo-pill dp-menu__brand" href="/donpiton.ro/" aria-label="don piton — pagina principală"><span class="dp-logo"><svg class="dp-logo__mark" style="width: 20px; height: 20px;" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <circle cx="8.6" cy="19.4" r="5"/>
@@ -199,7 +206,7 @@ html.dp-pv-hide .dp-pv{display:none}
       <div class="dp-menu__foot">
         <div class="dp-menu__col dp-menu__col--utility"><a class="dp-link dp-link--quiet dp-menu__search" href="/donpiton.ro/search/" data-dp-search-open>Caută</a><form method="post" action="/donpiton.ro/localization" id="DpLocMenu" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/contact" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -209,7 +216,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -227,8 +234,7 @@ html.dp-pv-hide .dp-pv{display:none}
 
         <div class="dp-menu__col">
           <p class="dp-label">Legal</p>
-          <ul class="dp-menu__small" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li>
-            <li><a class="dp-link dp-link--quiet" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">ANPC – SAL<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li>
+          <ul class="dp-menu__small" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li><li><a class="dp-link dp-link--quiet" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">ANPC – SAL<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li>
           </ul>
         </div>
 
@@ -271,7 +277,7 @@ html.dp-pv-hide .dp-pv{display:none}
           </button>
         </form>
         <p class="dp-sr" aria-live="polite" aria-atomic="true" data-dp-search-status></p>
-        <div class="dp-search__results" id="DpSearchResults-sections--24000000000001__header" role="listbox" aria-label="Sugestii" data-dp-search-results hidden></div>
+        <div class="dp-search__results" id="DpSearchResults-sections--24000000000001__header" role="listbox" aria-label="Sugestii" data-dp-search-results data-loading-text="Se încarcă…" data-error-text="Sugestiile nu s-au încărcat. Apasă Enter pentru toate rezultatele." hidden></div>
       </div>
     </div></dp-header>
 
@@ -279,8 +285,8 @@ html.dp-pv-hide .dp-pv{display:none}
 </div>
 
     <main id="MainContent" class="dp-main" role="main" tabindex="-1">
-      <section id="shopify-section-template--24000000078275__main" class="shopify-section dp-section-page-contact"><link href="/donpiton.ro/assets/dp-pages.css?v=b9ece1f458" rel="stylesheet" type="text/css" media="all" />
-<script src="/donpiton.ro/assets/dp-pages.js?v=7f053f08c1" defer></script><div class="dpg dpg-contact" id="dpg-template--24000000078275__main">
+      <section id="shopify-section-template--24000000078275__main" class="shopify-section dp-section-page-contact"><link href="/donpiton.ro/assets/dp-pages.css?v=b3532be1ca" rel="stylesheet" type="text/css" media="all" />
+<script src="/donpiton.ro/assets/dp-pages.js?v=ae173dfaba" defer></script><div class="dpg dpg-contact" id="dpg-template--24000000078275__main">
   <header class="dpg-page-head">
     <div class="dpg-wrap">
       <span class="dpg-label" data-dp-reveal>contact</span>
@@ -290,54 +296,46 @@ html.dp-pv-hide .dp-pv{display:none}
   <div class="dpg-wrap">
     <div class="dpg-contact__grid">
 
-      <div class="dpg-contact__form" data-dp-reveal><form method="post" action="/donpiton.ro/contact#dp-contact-form" id="dp-contact-form" accept-charset="UTF-8" class="dpg-form"><input type="hidden" name="form_type" value="contact" /><input type="hidden" name="utf8" value="✓" /><div class="dpg-form__row dpg-form__row--2">
+      <div class="dpg-contact__form" data-dp-reveal><form method="post" action="/donpiton.ro/contact#dp-contact-form" id="dp-contact-form" accept-charset="UTF-8" class="dpg-form"><input type="hidden" name="form_type" value="contact" /><input type="hidden" name="utf8" value="✓" /><div hidden data-dp-persist="contact" data-errors="false" data-posted="false"></div><p class="dpg-form__fine">Toate câmpurile sunt obligatorii, cu excepția celor marcate „opțional”.</p>
+            <div class="dpg-form__row dpg-form__row--2">
               <div class="dpg-field">
                 <label class="dpg-field__label" for="dp-c-name">Nume</label>
                 <input class="dpg-input" id="dp-c-name" name="contact[name]" type="text" autocomplete="name" required
                   value=""
-                  >
-              </div>
+                  ></div>
               <div class="dpg-field">
                 <label class="dpg-field__label" for="dp-c-email">Email</label>
                 <input class="dpg-input" id="dp-c-email" name="contact[email]" type="email" autocomplete="email" inputmode="email" required spellcheck="false"
                   value=""
-                  >
-              </div>
+                  ></div>
             </div>
 
             <div class="dpg-form__row dpg-form__row--2">
               <div class="dpg-field">
                 <label class="dpg-field__label" for="dp-c-phone">Telefon <i>(opțional)</i></label>
-                <input class="dpg-input" id="dp-c-phone" name="contact[phone]" type="tel" autocomplete="tel" inputmode="tel" value="">
-              </div>
-              <div class="dpg-field">
-                <label class="dpg-field__label" for="dp-c-subject">Subiect</label>
-                <select class="dpg-select" id="dp-c-subject" name="contact[Subiect]" required>
-                  <option value="" disabled selected>Alege subiectul</option><option value="Comandă">Comandă</option><option value="Bespoke">Bespoke</option><option value="Retur">Retur</option><option value="Presă">Presă</option><option value="Altele">Altele</option></select>
-              </div>
-            </div>
+                <input class="dpg-input" id="dp-c-phone" name="contact[phone]" type="tel" autocomplete="tel" inputmode="tel">
+              </div><div class="dpg-field">
+                  <label class="dpg-field__label" for="dp-c-subject">Subiect</label>
+                  <select class="dpg-select" id="dp-c-subject" name="contact[Subiect]" required>
+                    <option value="" disabled selected>Alege subiectul</option><option value="Comandă">Comandă</option><option value="Bespoke">Bespoke</option><option value="Retur">Retur</option><option value="Presă">Presă</option><option value="Altele">Altele</option></select>
+                </div></div>
 
             <div class="dpg-field">
               <label class="dpg-field__label" for="dp-c-body">Mesaj</label>
-              <textarea class="dpg-textarea" id="dp-c-body" name="contact[body]" rows="6" required ></textarea>
-            </div>
+              <textarea class="dpg-textarea" id="dp-c-body" name="contact[body]" rows="6" required
+                ></textarea></div>
 
             <p class="dpg-form__fine">Datele tale sunt folosite doar pentru a-ți răspunde. Detalii în <a href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a>.</p>
 
             <div><button type="submit" class="dpg-btn">Trimite mesajul <span aria-hidden="true">&rarr;</span></button></div></form></div>
 
-      <aside class="dpg-contact__aside" data-dp-reveal>
-        <div class="dpg-glass dpg-details"><div class="dpg-details__row">
-              <span class="dpg-details__k">Email</span>
-              <span class="dpg-details__v"><a href="mailto:contact@donpiton.ro">contact@donpiton.ro</a></span>
-            </div><div class="dpg-details__row">
-              <span class="dpg-details__k">Instagram</span>
-              <span class="dpg-details__v"><a href="https://www.instagram.com/donpiton.ro/" rel="noopener" target="_blank">Instagram<span class="dpg-sr"> (se deschide într-o filă nouă)</span></a></span>
-            </div><div class="dpg-details__row">
-              <span class="dpg-details__k">Timp de răspuns</span><span class="dpg-details__v">Răspundem în [de completat] zile lucrătoare.</span></div></div><div class="dpg-trader">
-            <span class="dpg-label">Date comerciant</span>
-            <dl><dt>Societate</dt><dd>don piton</dd></dl>
-          </div></aside>
+      <aside class="dpg-contact__aside" data-dp-reveal><div class="dpg-glass dpg-details"><div class="dpg-details__row">
+                <span class="dpg-details__k">Email</span>
+                <span class="dpg-details__v"><a href="mailto:contact@donpiton.ro">contact@donpiton.ro</a></span>
+              </div><div class="dpg-details__row">
+                <span class="dpg-details__k">Instagram</span>
+                <span class="dpg-details__v"><a href="https://www.instagram.com/donpiton.ro/" rel="noopener" target="_blank">Instagram<span class="dpg-sr"> (se deschide într-o fereastră nouă)</span></a></span>
+              </div></div></aside>
 
     </div>
   </div>
@@ -374,41 +372,37 @@ html.dp-pv-hide .dp-pv{display:none}
                 <label class="dp-check" for="DpNewsletter-sections--24000000000002__footer-consent">
                   <input type="checkbox" id="DpNewsletter-sections--24000000000002__footer-consent" name="dp_newsletter_consent" value="yes" required>
                   <span>
-                    Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.
+                    Sunt de acord să primesc emailuri de marketing de la don piton. Îmi pot retrage acordul oricând.
                       <a href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a>.</span>
                 </label></form></div></div>
 
       <div class="dp-footer__cols"><nav class="dp-footer__col" aria-label="Magazin"><p class="dp-label">Magazin</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/runway/">Runway</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/vault/">The Vault</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/collections/lzrd-collection/">LZRD Collection</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/despre/">Despre</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/blogs/jurnal/">Jurnal</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/contact/" aria-current="page">Contact</a></li></ul>
             </nav><nav class="dp-footer__col" aria-label="Informații"><p class="dp-label">Informații</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/despre/">Despre</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/ghid/">Ghidul pieselor</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/intrebari-frecvente/">Întrebări frecvente</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/contact/" aria-current="page">Contact</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/blogs/jurnal/">Jurnal</a></li></ul>
-            </nav><nav class="dp-footer__col" aria-label="Legal"><p class="dp-label">Legal</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li>
-                  <li data-dp-cookie-prefs-item hidden>
+            </nav><nav class="dp-footer__col" aria-label="Legal"><p class="dp-label">Legal</p><ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/privacy-policy/">Politica de confidențialitate</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/refund-policy/">Politica de rambursare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/terms-of-service/">Termenii serviciului</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/policies/shipping-policy/">Politica de livrare</a></li><li><a class="dp-link dp-link--quiet" href="/donpiton.ro/pages/retragere/">Retrageți-vă din contract aici</a></li><li data-dp-cookie-prefs-item hidden>
                     <button type="button" class="dp-link dp-link--quiet dp-footer__cookie" data-dp-cookie-prefs>Setări cookie-uri</button>
                   </li></ul>
-            </nav><div class="dp-footer__col">
-          <p class="dp-label">Contact</p>
-          <address class="dp-footer__contact">
+            </nav><div class="dp-footer__col"><p class="dp-label">Contact</p><address class="dp-footer__contact">
             <ul class="dp-footer__list" role="list"><li><a class="dp-link dp-link--quiet" href="mailto:contact@donpiton.ro">contact@donpiton.ro</a></li><li><a class="dp-link dp-link--quiet" href="https://www.instagram.com/donpiton.ro/" target="_blank" rel="noopener">Instagram<span class="dp-sr"> (se deschide într-o fereastră nouă)</span></a></li></ul>
           </address>
         </div>
       </div>
     </div>
 
-    <div class="dp-footer__legal-row">
-      <a class="dp-btn dp-footer__withdraw" href="/donpiton.ro/pages/retragere/">
-        <span data-dp-scramble aria-hidden="true">Retrageți-vă din contract aici</span>
-        <span class="dp-sr">Retrageți-vă din contract aici</span>
-      </a><a class="dp-footer__anpc-badge" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">
+    <div class="dp-footer__legal-row"><a class="dp-btn dp-footer__withdraw" href="/donpiton.ro/pages/retragere/">
+          <span data-dp-scramble aria-hidden="true">Retrageți-vă din contract aici</span>
+          <span class="dp-sr">Retrageți-vă din contract aici</span>
+        </a><a class="dp-footer__anpc-badge" href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener">
             <strong>ANPC</strong>
             <span>SAL – Soluționarea alternativă a litigiilor</span>
             <span class="dp-sr">(se deschide într-o fereastră nouă)</span>
-          </a><div class="dp-footer__pay"><ul class="dp-footer__pay-list" role="list" aria-label="Metode de plată"><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-visa"><title id="pi-visa">Visa</title><rect width="38" height="24" rx="3" fill="#fff"/><path d="M15.2 15.6l1.3-7.2h2l-1.3 7.2zm9.1-7c-.4-.2-1-.3-1.8-.3-2 0-3.4 1-3.4 2.4 0 1.1 1 1.6 1.8 2 .8.4 1 .6 1 1 0 .5-.6.8-1.2.8-.8 0-1.3-.1-2-.4l-.3-.1-.3 1.7c.5.2 1.4.4 2.3.4 2.1 0 3.5-1 3.5-2.5 0-.8-.5-1.5-1.7-2-.7-.4-1.1-.6-1.1-1s.4-.7 1.2-.7c.7 0 1.2.1 1.6.3l.2.1zm5.2-.2h-1.6c-.5 0-.8.1-1 .6l-3 6.6h2.1l.4-1.1h2.6l.2 1.1H31zm-2.5 4.6l.8-2.1.5 2.1zM13.5 8.4l-2 4.9-.2-1c-.4-1.2-1.5-2.4-2.7-3l1.8 6.3h2.1l3.2-7.2z" fill="#1a1f71"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-master"><title id="pi-master">Mastercard</title><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15" cy="12" r="7" fill="#eb001b"/><circle cx="23" cy="12" r="7" fill="#f79e1b"/><path d="M19 6.5a7 7 0 010 11 7 7 0 010-11z" fill="#ff5f00"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-apple_pay"><title id="pi-apple_pay">Apple Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="8" font-weight="600" text-anchor="middle" fill="#000">Pay</text></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-google_pay"><title id="pi-google_pay">Google Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle" fill="#3c4043">G Pay</text></svg></li></ul><p class="dp-footer__pay-note">Card, Apple Pay, Google Pay, ramburs</p></div></div><div class="dp-footer__guarantee"><p class="dp-footer__guarantee-text">
-              Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur.</p></div><p class="dp-footer__trader"></p><p class="dp-footer__wordmark" aria-hidden="true">don piton</p>
+          </a><div class="dp-footer__pay"><ul class="dp-footer__pay-list" role="list" aria-label="Metode de plată"><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-visa"><title id="pi-visa">Visa</title><rect width="38" height="24" rx="3" fill="#fff"/><path d="M15.2 15.6l1.3-7.2h2l-1.3 7.2zm9.1-7c-.4-.2-1-.3-1.8-.3-2 0-3.4 1-3.4 2.4 0 1.1 1 1.6 1.8 2 .8.4 1 .6 1 1 0 .5-.6.8-1.2.8-.8 0-1.3-.1-2-.4l-.3-.1-.3 1.7c.5.2 1.4.4 2.3.4 2.1 0 3.5-1 3.5-2.5 0-.8-.5-1.5-1.7-2-.7-.4-1.1-.6-1.1-1s.4-.7 1.2-.7c.7 0 1.2.1 1.6.3l.2.1zm5.2-.2h-1.6c-.5 0-.8.1-1 .6l-3 6.6h2.1l.4-1.1h2.6l.2 1.1H31zm-2.5 4.6l.8-2.1.5 2.1zM13.5 8.4l-2 4.9-.2-1c-.4-1.2-1.5-2.4-2.7-3l1.8 6.3h2.1l3.2-7.2z" fill="#1a1f71"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-master"><title id="pi-master">Mastercard</title><rect width="38" height="24" rx="3" fill="#fff"/><circle cx="15" cy="12" r="7" fill="#eb001b"/><circle cx="23" cy="12" r="7" fill="#f79e1b"/><path d="M19 6.5a7 7 0 010 11 7 7 0 010-11z" fill="#ff5f00"/></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-apple_pay"><title id="pi-apple_pay">Apple Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="8" font-weight="600" text-anchor="middle" fill="#000">Pay</text></svg></li><li><svg class="dp-footer__pay-icon" xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 38 24" width="38" height="24" aria-labelledby="pi-google_pay"><title id="pi-google_pay">Google Pay</title><rect width="38" height="24" rx="3" fill="#fff" stroke="#000" stroke-opacity=".2"/><text x="19" y="15.5" font-family="Helvetica,Arial,sans-serif" font-size="7.5" font-weight="600" text-anchor="middle" fill="#3c4043">G Pay</text></svg></li></ul></div></div><div class="dp-footer__guarantee"><p class="dp-footer__guarantee-text">
+              Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur.</p></div><p class="dp-footer__wordmark" aria-hidden="true">don piton</p>
 
     <div class="dp-footer__tagline-row">
       <p class="dp-footer__tagline">rare by nature. scarce by design.</p>
       <div class="dp-footer__bottom-right"><form method="post" action="/donpiton.ro/localization" id="DpLocFooter" accept-charset="UTF-8" class="dp-localization" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/donpiton.ro/pages/contact" /><div class="dp-localization__langs" role="group" aria-label="Limbă"><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="ro"
             class="dp-localization__lang"
             lang="ro"
@@ -418,7 +412,7 @@ html.dp-pv-hide .dp-pv{display:none}
             <span class="dp-sr">Română</span>
           </button><span class="dp-localization__sep" aria-hidden="true">/</span><button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="en"
             class="dp-localization__lang"
             lang="en"
@@ -435,12 +429,13 @@ html.dp-pv-hide .dp-pv{display:none}
 
 </div>
 
-    <div id="shopify-section-dp-cart-drawer" class="shopify-section"><dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="dp-cart-drawer" hidden>
+    <div id="shopify-section-dp-cart-drawer" class="shopify-section"><dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="dp-cart-drawer" data-updated-text="Coșul a fost actualizat." hidden>
   <div class="dp-drawer__overlay" data-dp-drawer-close aria-hidden="true"></div>
   <div class="dp-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-panel>
     <div class="dp-drawer__handle" aria-hidden="true"></div>
     <div class="dp-drawer__head">
-      <h2 class="dp-drawer__title" id="DpCartDrawerTitle">Coș<span class="dp-drawer__title-count" data-dp-drawer-count>0</span>
+      <h2 class="dp-drawer__title" id="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-title>Coș<span class="dp-drawer__title-count" aria-hidden="true">0</span>
+        <span class="dp-sr">0 produse</span>
       </h2>
       <button type="button" class="dp-header__text dp-drawer__close" data-dp-drawer-close>
         <span aria-hidden="true">×</span>
@@ -452,6 +447,7 @@ html.dp-pv-hide .dp-pv{display:none}
           <p class="dp-cart-empty__title">Coșul tău este gol.</p>
           <p class="dp-cart-empty__text">rare by nature. scarce by design.</p>
           <div class="dp-cart-empty__actions"><a class="dp-btn" href="/donpiton.ro/collections/runway/">Îmbrăcăminte</a><a class="dp-btn dp-btn--ghost" href="/donpiton.ro/collections/vault/">Genți și accesorii</a></div>
+          <a class="dp-link dp-cart-empty__home" href="/donpiton.ro/">Pagina principală</a>
         </div></div>
   </div>
 </dp-cart-drawer>
