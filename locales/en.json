@@ -39,7 +39,15 @@
       "shop": "Go to the store",
       "apple_wallet": "Add to Apple Wallet",
       "print": "Print",
-      "how_to": "Enter the code at checkout, in the gift card or discount code field."
+      "how_to": "Enter the code at checkout, in the gift card or discount code field.",
+      "copy_manual": "Selected. Copy the code manually."
+    },
+    "video": {
+      "pause": "Pause the film",
+      "play": "Play the film"
+    },
+    "editor": {
+      "empty_hidden": "Empty: hidden on the storefront until you fill it in."
     }
   },
   "header": {
@@ -48,8 +56,11 @@
     "announcement_label": "Announcement",
     "announcement_empty": "The announcement bar is empty: add text or disable the section.",
     "cart": {
-      "word": "Bag",
-      "label": "Bag, items: {{ items }}"
+      "word": "Cart",
+      "label": {
+        "one": "Cart, {{ count }} item",
+        "other": "Cart, {{ count }} items"
+      }
     },
     "menu": {
       "label": "Menu",
@@ -65,7 +76,7 @@
     },
     "search": {
       "label": "Search",
-      "open": "Open search",
+      "open": "Search – open search",
       "close": "Close search",
       "dialog_label": "Search",
       "input_label": "Search the store",
@@ -78,7 +89,13 @@
       "articles": "Journal",
       "no_results": "No results for “{{ terms }}”.",
       "view_all": "View all results",
-      "results_count": "Results: {{ number }}"
+      "results_count": "Results: {{ number }}",
+      "error": "Suggestions didn't load. Press Enter to see all results."
+    },
+    "account": {
+      "word": "Account",
+      "login": "Log in to your account",
+      "account": "Your account"
     }
   },
   "footer": {
@@ -101,15 +118,19 @@
       "submit": "Subscribe",
       "privacy": "Privacy policy",
       "success": "Thank you. You're on the list.",
-      "consent": "I agree to receive marketing emails from Don Piton. I can withdraw my consent at any time."
-    }
+      "consent": "I agree to receive marketing emails from don piton. I can withdraw my consent at any time."
+    },
+    "withdrawal_editor_hint": "The withdrawal link is missing: choose the withdrawal page in Theme settings › Trader identity (legal) › Withdrawal page, or create a page at /pages/retragere."
   },
   "cart": {
-    "title": "Bag",
-    "close_label": "Close bag",
-    "lines_label": "Items in your bag",
+    "title": "Cart",
+    "close_label": "Close cart",
+    "lines_label": "Items in your cart",
     "summary": "Order summary",
-    "items_count": "Items: {{ items }}",
+    "items_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
     "each": "{{ price }} each",
     "quantity": "Quantity",
     "quantity_for": "Quantity for {{ title }}",
@@ -117,18 +138,17 @@
     "increase": "Increase quantity for {{ title }}",
     "remove": "Remove",
     "subtotal": "Subtotal",
-    "taxes_shipping": "VAT included · shipping calculated at checkout",
     "checkout": "Check out",
-    "view_cart": "View bag",
-    "update": "Update bag",
+    "view_cart": "View cart",
+    "update": "Update cart",
     "note": "Order note",
     "note_placeholder": "Details for made-to-order pieces, gift wrapping…",
-    "empty": "Your bag is empty.",
+    "empty": "Your cart is empty.",
     "empty_runway": "Clothing",
     "empty_vault": "Bags & accessories",
     "empty_browse": "Explore the collection",
-    "added": "Added to your bag.",
-    "removed": "Item removed from your bag.",
+    "added": "Added to your cart.",
+    "removed": "Item removed from your cart.",
     "free_shipping": {
       "label": "Progress towards free shipping",
       "remaining": "{{ amount }} more for free shipping.",
@@ -137,7 +157,13 @@
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "quantity": "Available quantity: {{ number }}."
-    }
+    },
+    "empty_home": "Home",
+    "updated": "Your cart has been updated.",
+    "taxes_included_shipping_html": "VAT included. <a href=\"{{ link }}\">Shipping</a> is calculated at checkout.",
+    "taxes_included_shipping": "VAT included. Shipping is calculated at checkout.",
+    "taxes_excluded_shipping_html": "Taxes and <a href=\"{{ link }}\">shipping</a> are calculated at checkout.",
+    "taxes_excluded_shipping": "Taxes and shipping are calculated at checkout."
   },
   "password": {
     "owner_entry": "Enter with password",
@@ -192,8 +218,8 @@
     "added_aria": "Added to cart: {{ title }}",
     "soldout_aria": "Sold out: {{ title }}",
     "sold_out": "Sold out",
-    "close_picker": "Close size selection",
-    "choose": "Pick a size for: [items]",
+    "close_picker": "Close option selection",
+    "choose": "Choose an option for: [items]",
     "unavailable": "Please choose an available option.",
     "error": "Couldn’t add to cart. Please try again.",
     "added_one": "Piece added to your cart",
@@ -206,7 +232,9 @@
     "cta_mobile": "Add full look — {{ total }}",
     "cta_done": "Full look in your cart",
     "empty_look": "Pick up to 4 products for this look in the theme editor (Piece 1–4).",
-    "no_looks": "Add a “Look” block to build the runway."
+    "no_looks": "Add a “Look” block to build the runway.",
+    "hint_pointer": "Select a dot to see the piece",
+    "option_unavailable": "unavailable"
   },
   "vault": {
     "stage_label": "The collection, piece by piece",
@@ -239,7 +267,8 @@
       "previous": "← Previous page",
       "next": "Next page →",
       "page": "Page {{ n }}"
-    }
+    },
+    "turn_keys": "Shift + left/right arrows turn the piece"
   },
   "products": {
     "add_to_cart": "Add to cart",
@@ -283,16 +312,17 @@
       "description": "Description"
     },
     "genuine_exotic": "Genuine exotic leather",
-    "material_missing": "The exact material is stated in the piece description.",
-    "safety_trader": "Trader",
-    "safety_fallback": "Manufacturer or EU responsible person details will be completed before launch.",
     "withdrawal_link": "Withdrawal form",
     "sticky_label": "Add to cart",
     "related_title": "You may also like",
     "related_eyebrow": "From the same world",
     "breadcrumb_home": "Home",
     "breadcrumb_label": "Breadcrumb",
-    "guarantee_link": "Details"
+    "guarantee_link": "Details",
+    "size_guide": "Size guide",
+    "lightbox_label": "Enlarged image",
+    "guarantee_alt": "Legal guarantee of conformity",
+    "payment_note_plain": "Available payment methods appear at checkout."
   },
   "collections": {
     "eyebrow": "Collection",
@@ -335,8 +365,10 @@
     "placeholder": "Search for a piece",
     "label": "Search the store",
     "submit": "Search",
-    "results_for": "{{ count }} results for “{{ terms }}”",
-    "results_one": "1 result for “{{ terms }}”",
+    "results_for": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    },
     "results_zero": "No results for “{{ terms }}”",
     "start_prompt": "Type what you are looking for: a belt, a wallet, a jacket.",
     "no_results_title": "We found nothing.",
@@ -358,9 +390,10 @@
     "link_runway": "Runway",
     "link_vault": "The vault",
     "link_collections": "All collections",
-    "bestsellers": "Most wanted pieces",
+    "bestsellers": "Pieces to discover",
     "picker_label": "Choose a collection",
-    "picker_go": "Go"
+    "picker_go": "Go",
+    "links_label": "Starting points"
   },
   "pages": {
     "placeholder_media": "image or video: upload in the editor",
@@ -385,11 +418,11 @@
       "message": "Message",
       "privacy_html": "Your data is used only to reply to you. Details in the <a href=\"{{ link }}\">Privacy policy</a>.",
       "privacy_plain": "Your data is used only to reply to you.",
-      "send": "Send message"
+      "send": "Send message",
+      "required_note": "All fields are required unless marked “optional”."
     },
     "details": {
       "email": "Email",
-      "new_tab": "opens in a new tab",
       "response": "Response time",
       "write_us": "Message us on WhatsApp"
     },
@@ -405,7 +438,11 @@
     "nav_label": "Question groups",
     "search_label": "Search the questions",
     "search_placeholder": "e.g. delivery, returns, care",
-    "no_results": "No question matches your search. Write to us and we will help."
+    "no_results": "No question matches your search. Write to us and we will help.",
+    "results_count": {
+      "one": "{{ count }} question found",
+      "other": "{{ count }} questions found"
+    }
   },
   "withdrawal": {
     "model_form_missing": "Set the model form link in the theme editor.",
@@ -416,14 +453,14 @@
     "step1": "Fill in",
     "step2": "Confirm",
     "step3": "Acknowledgement",
-    "noscript": "This form needs JavaScript. You can send your withdrawal statement by email to {{ email }}.",
+    "noscript": "Check your details, tick the confirmation and press “Confirm withdrawal”.",
     "fill_title": "Withdrawal details",
     "name": "Full name",
     "email": "Email",
     "order": "Order number",
     "date_received": "Date you received the goods",
     "products": "Products you withdraw from",
-    "products_hint": "Write the product names or paste them from your confirmation email.",
+    "products_hint": "Leave this empty to withdraw from the entire order, or list the pieces concerned as they appear in your confirmation email.",
     "reason": "Reason",
     "confirm_title": "Check and confirm",
     "confirm_intro": "Check the details below. The withdrawal is only sent after you press the confirmation button.",
@@ -431,7 +468,12 @@
     "edit": "Edit details",
     "ack_nodata": "Your request was sent. The summary is no longer available in this browser; write to us if you need it.",
     "print": "Print or save as PDF",
-    "ack_email": "We have also emailed you a copy of your request, with the date and time we received it."
+    "ack_email": "We have also emailed you a copy of your request, with the date and time we received it.",
+    "confirm_check": "I confirm that I withdraw from the contract, as stated above.",
+    "privacy_service": "To email you a copy, your details are also sent to our form provider, described in the privacy policy.",
+    "order_hint": "You'll find it in your order confirmation email.",
+    "model_form_title": "Model withdrawal form",
+    "model_form_to": "To"
   },
   "blog": {
     "tags_label": "Tags",
@@ -444,6 +486,25 @@
     "back": "Back to the journal",
     "copy_link": "Copy link",
     "copied": "Link copied",
-    "more": "More from the journal"
+    "more": "More from the journal",
+    "eyebrow": "Journal",
+    "comments": {
+      "title": "Comments",
+      "count": {
+        "one": "{{ count }} comment",
+        "other": "{{ count }} comments"
+      },
+      "form_title": "Leave a comment",
+      "name": "Name",
+      "email": "Email",
+      "body": "Comment",
+      "submit": "Post comment",
+      "moderated": "Thank you. Your comment will appear once it is approved.",
+      "posted": "Thank you. Your comment has been posted.",
+      "error_title": "Your comment could not be sent",
+      "privacy": "Your name and comment are public. Your email address is not shown."
+    },
+    "copy_manual": "The link is selected. Copy it to share.",
+    "copy_field_label": "Article link"
   }
 }

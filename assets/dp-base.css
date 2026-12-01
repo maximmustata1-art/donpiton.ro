@@ -443,6 +443,31 @@ body[data-dp-scheme="light"] svg.dp-placeholder { fill: rgba(21, 20, 19, .12); b
 .dp-toast:empty { padding: 0; border: 0; }
 .dp-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Looping films: pause / play button (added by dp-global.js to [data-dp-loopvideo]) ---------- */
+.dp-loopbtn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--dp-w-25);
+  border-radius: 50%;
+  background: rgba(5, 5, 5, .5);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background-color var(--dp-dur-quick) var(--dp-ease), border-color var(--dp-dur-quick) var(--dp-ease);
+}
+[data-dp-loopvideo="top"] > .dp-loopbtn { top: 12px; bottom: auto; }
+.dp-loopbtn:hover { background: rgba(5, 5, 5, .78); border-color: var(--dp-w-66); }
+.dp-loopbtn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dp-loopbtn { background: rgba(5, 5, 5, .82); }
+}
+
 /* ---------- Scroll lock (DonPiton.lockScroll) ---------- */
 html.dp-scroll-locked, html.dp-scroll-locked body { overflow: hidden; }
 html.dp-scroll-locked body { padding-right: var(--dp-scrollbar-w); overscroll-behavior: none; }
@@ -477,5 +502,32 @@ html.dp-scroll-locked body { padding-right: var(--dp-scrollbar-w); overscroll-be
   .dp-check input:checked::before { border-color: HighlightText; }
   .dp-input, .dp-textarea, .dp-select { border-color: CanvasText; }
   .dp-input[aria-invalid="true"] { border-color: Mark; outline: 1px solid Mark; }
+  .dp-loopbtn { border-color: ButtonText; }
   :focus-visible { outline-color: Highlight; }
+}
+
+/* ---------- Print ----------
+   The store is white text on black. Browsers do not print backgrounds, so without this block
+   a printed page (a policy, the withdrawal acknowledgement) would be white on white.
+   Site chrome, films and overlays are left out; text prints black. */
+@media print {
+  .shopify-section-group-header-group,
+  .shopify-section-group-footer-group,
+  dp-cart-drawer,
+  #dp-toast,
+  .dp-skip,
+  .dp-loopbtn,
+  video { display: none !important; }
+  html, body { background: #fff !important; }
+  body, body * {
+    color: #000 !important;
+    background-color: transparent !important;
+    border-color: #8a8a8a !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  a { text-decoration: underline; }
+  .dp-main { padding-top: 0 !important; }
 }

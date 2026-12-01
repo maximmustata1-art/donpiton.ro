@@ -73,7 +73,11 @@
           quantityError: {{ 'cart.errors.quantity' | t: number: '[[n]]' | json }},
           loading: {{ 'general.loading' | t | json }},
           soldOut: {{ 'general.price.sold_out' | t | json }},
-          cartCountLabel: {{ 'header.cart.label' | t: items: '[[count]]' | json }},
+          cartCount: {
+            one: {{ 'header.cart.label' | t: count: 1 | json }},
+            few: {{ 'header.cart.label' | t: count: 2 | json }},
+            other: {{ 'header.cart.label' | t: count: 20 | json }}
+          },
           searchNoResults: {{ 'header.search.no_results' | t: terms: '[[terms]]' | json }},
           searchViewAll: {{ 'header.search.view_all' | t | json }},
           searchProducts: {{ 'header.search.products' | t | json }},
@@ -81,6 +85,9 @@
           searchPages: {{ 'header.search.pages' | t | json }},
           searchArticles: {{ 'header.search.articles' | t | json }},
           searchResultsCount: {{ 'header.search.results_count' | t: number: '[[n]]' | json }},
+          searchError: {{ 'header.search.error' | t | json }},
+          videoPause: {{ 'general.video.pause' | t | json }},
+          videoPlay: {{ 'general.video.play' | t | json }},
           copied: {{ 'general.copied' | t | json }}
         }
       };

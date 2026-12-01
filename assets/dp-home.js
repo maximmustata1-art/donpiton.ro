@@ -395,23 +395,6 @@
     });
   }
 
-  /* Tile videos: play muted/looped only while on screen; never under reduced motion */
-  let tileIO = null;
-  function initTileVideos(scope) {
-    const vids = scope.querySelectorAll('[data-dp-tile-video]');
-    if (!vids.length || REDUCED || !('IntersectionObserver' in window)) return;
-    if (!tileIO) {
-      tileIO = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          const v = en.target;
-          if (en.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-          else v.pause();
-        });
-      }, { threshold: 0.25 });
-    }
-    vids.forEach((v) => { if (!v.__dpObs) { v.__dpObs = true; tileIO.observe(v); } });
-  }
-
   /* ----------------------------------------------------------------------
      Init (idempotent; also re-run by the theme editor)
      ---------------------------------------------------------------------- */
@@ -422,7 +405,6 @@
       hero = new Hero(root);
     }
     initDecode(document);
-    initTileVideos(document);
     initAnchors();
     initLenis((root && root.dataset.lenisSrc) || LENIS_URL);
     startLoop();

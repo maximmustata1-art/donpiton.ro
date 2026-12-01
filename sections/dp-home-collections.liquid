@@ -31,13 +31,13 @@
             endif
             assign alt_text = b.image.alt | default: b.title
           -%}
-          <article class="dp-glass dp-tile{% if b.layout == 'wide' %} dp-tile--wide{% endif %}" {{ block.shopify_attributes }}>
+          {%- comment -%} A tile with a film gets the shared pause / play button (dp-global.js). {%- endcomment -%}
+          <article class="dp-glass dp-tile{% if b.layout == 'wide' %} dp-tile--wide{% endif %}"{% if b.video_url != blank %} data-dp-loopvideo="top"{% endif %} {{ block.shopify_attributes }}>
             <div class="dp-glass__inner">
               <div class="dp-tile__media" aria-hidden="true">
                 {%- if b.video_url != blank -%}
                   <video
                     class="dp-tile__video"
-                    data-dp-tile-video
                     src="{{ b.video_url }}"
                     {% if b.image != blank %}poster="{{ b.image | image_url: width: 1200 }}"{% endif %}
                     loop
