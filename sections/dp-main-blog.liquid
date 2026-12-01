@@ -4,12 +4,13 @@
 {%- liquid
   assign s = section.settings
   assign per = s.per_page | default: 9
+  assign t_eyebrow = 'blog.eyebrow' | t
 -%}
 {%- paginate blog.articles by per -%}
 <div class="dpg dpg-blog" id="dpg-{{ section.id }}">
   <header class="dpg-page-head">
     <div class="dpg-wrap">
-      <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: 'jurnal' }}</span>
+      <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: t_eyebrow }}</span>
       <h1 class="dpg-h1" data-dp-scramble>{{ s.heading | default: blog.title }}</h1>
       {%- if s.intro != blank -%}<div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>{%- endif -%}
       {%- if s.show_tags and blog.all_tags.size > 0 -%}
@@ -36,7 +37,7 @@
               {%- if article.image -%}{%- assign img_alt = article.image.alt | default: article.title -%}{{ article.image | image_url: width: 1800 | image_tag: loading: 'eager', widths: '600, 900, 1200, 1800', sizes: '(min-width: 1100px) 58vw, 100vw', alt: img_alt }}{%- endif -%}
             </div>
             <div class="dpg-card">
-              <div class="dpg-card__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
+              <div class="dpg-card__meta">{{ article.published_at | time_tag: '%d.%m.%Y' }}{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
               <h2 class="dpg-card__t">{{ article.title }}</h2>
               <p class="dpg-card__ex">{{ article.excerpt_or_content | strip_html | truncatewords: 32 }}</p>
               <span class="dpg-link" style="justify-self:start">{{ 'blog.read' | t }} <span aria-hidden="true">&rarr;</span></span>
@@ -49,7 +50,7 @@
             <div class="dpg-card__img">
               {%- if article.image -%}{%- assign img_alt = article.image.alt | default: article.title -%}{{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 1100px) 30vw, (min-width: 750px) 45vw, 100vw', alt: img_alt }}{%- endif -%}
             </div>
-            <div class="dpg-card__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
+            <div class="dpg-card__meta">{{ article.published_at | time_tag: '%d.%m.%Y' }}{%- if article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}</div>
             <h2 class="dpg-card__t">{{ article.title }}</h2>
             <p class="dpg-card__ex">{{ article.excerpt_or_content | strip_html | truncatewords: 22 }}</p>
           </a>

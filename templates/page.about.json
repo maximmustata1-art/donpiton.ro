@@ -5,7 +5,8 @@
       "settings": {
         "eyebrow": "despre",
         "heading": "rare by nature. scarce by design.",
-        "intro": "<p>don piton este o casă de modă în devenire, dedicată pielii exotice: piese făcute cu răbdare, în serii mici, pentru cei care știu ce caută.</p>"
+        "intro": "<p>don piton este o casă de modă în devenire, dedicată pielii exotice: piese făcute cu răbdare, în serii mici, pentru cei care știu ce caută.</p>",
+        "heading_is_english": true
       },
       "blocks": {
         "b1": {
@@ -40,7 +41,7 @@
           "settings": {
             "number": "03",
             "heading": "de unde vin piesele",
-            "body": "<p>Pieile vin din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct. Gențile și accesoriile sunt realizate de ateliere partenere. Piesele proprii poartă eticheta „Made in Romania” numai atunci când este adevărat, iar originea fiecărei piese este indicată în pagina ei.</p>",
+            "body": "<p>Piesele proprii poartă eticheta „Made in Romania” numai atunci când este adevărat, iar eticheta apare în pagina produsului.</p>",
             "align": "right"
           }
         },
@@ -107,7 +108,8 @@
             "eyebrow": "unicat",
             "heading": "1 of 1",
             "text": "<p>Unele piese există într-un singur exemplar: o piele, o croială, o piesă. Le marcăm „1 of 1” doar atunci când este adevărat.</p>",
-            "note": "Ediția fiecărei piese este indicată în pagina produsului."
+            "note": "Ediția fiecărei piese este indicată în pagina produsului.",
+            "heading_is_english": true
           }
         },
         "b13": {
@@ -121,7 +123,7 @@
             "step_2_title": "propunerea",
             "step_2_text": "Îți răspundem cu o propunere: materiale disponibile, preț și termen.",
             "step_3_title": "realizarea",
-            "step_3_text": "Piesa este confecționată de atelierele partenere și ajunge la tine.",
+            "step_3_text": "Piesa este realizată și ajunge la tine.",
             "button_label": "Cere o piesă bespoke",
             "button_link": "/pages/contact"
           }

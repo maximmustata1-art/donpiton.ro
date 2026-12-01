@@ -16,17 +16,20 @@
 
   <header class="dpg-hero">
     {%- if s.hero_video != blank or s.hero_image != blank -%}
-      <div class="dpg-hero__media" aria-hidden="true">
-        {%- if s.hero_video != blank -%}
-          {{ s.hero_video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '1600x' }}
-        {%- else -%}
-          {{ s.hero_image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '800, 1200, 1600, 2000, 2400', sizes: '100vw', alt: '' }}
-        {%- endif -%}
+      {%- comment -%} The film wrapper gets the shared pause/play control, so only the inner layer is hidden from assistive tech. {%- endcomment -%}
+      <div class="dpg-hero__media"{% if s.hero_video != blank %} data-dp-loopvideo{% endif %}>
+        <div class="dpg-hero__layer" aria-hidden="true">
+          {%- if s.hero_video != blank -%}
+            {{ s.hero_video | video_tag: loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '1600x' }}
+          {%- else -%}
+            {{ s.hero_image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '800, 1200, 1600, 2000, 2400', sizes: '100vw', alt: '' }}
+          {%- endif -%}
+        </div>
       </div>
     {%- endif -%}
     <div class="dpg-wrap">
       <span class="dpg-label" data-dp-reveal>{{ eyebrow }}</span>
-      <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
+      <h1 class="dpg-h1" data-dp-scramble{% if s.heading_is_english and s.heading != blank %} lang="en"{% endif %}>{{ h1 }}</h1>
       {%- if s.intro != blank -%}
         <div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>
       {%- endif -%}
@@ -74,9 +77,9 @@
         {%- if b.image != blank or b.video != blank or request.design_mode -%}
           <figure class="dpg-media dpg-media--{{ b.width }}" style="--dpg-ratio: {{ b.ratio | default: '16 / 9' }}; margin:0" {{ block.shopify_attributes }}>
             <div class="{% if b.width != 'full' %}dpg-wrap{% endif %}">
-              <div class="dpg-media__frame" data-dp-reveal>
+              <div class="dpg-media__frame" data-dp-reveal{% if b.video != blank %} data-dp-loopvideo{% endif %}>
                 {%- if b.video != blank -%}
-                  {{ b.video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '1600x' }}
+                  <div class="dpg-media__layer" aria-hidden="true">{{ b.video | video_tag: loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '1600x' }}</div>
                 {%- elsif b.image != blank -%}
                   {%- assign sizes = '(min-width: 1312px) 1280px, 100vw' -%}
                   {%- if b.width == 'full' -%}{%- assign sizes = '100vw' -%}{%- endif -%}
@@ -114,7 +117,7 @@
         <section class="dpg-one" {{ block.shopify_attributes }}>
           <div class="dpg-wrap">
             <span class="dpg-label" data-dp-reveal>{{ b.eyebrow }}</span>
-            <p class="dpg-one__num" data-dp-reveal>{{ b.heading }}</p>
+            <p class="dpg-one__num" data-dp-reveal{% if b.heading_is_english %} lang="en"{% endif %}>{{ b.heading }}</p>
             <div class="dpg-one__body" data-dp-reveal>
               <div class="dpg-prose">{{ b.text }}</div>
               {%- if b.note != blank -%}<p class="dpg-one__note">{{ b.note }}</p>{%- endif -%}
@@ -179,7 +182,8 @@
     { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "rare by nature. scarce by design." },
     { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>don piton este o casă de modă în devenire, dedicată pielii exotice: piese făcute cu răbdare, în serii mici, pentru cei care știu ce caută.</p>" },
     { "type": "image_picker", "id": "hero_image", "label": "Hero image (optional)" },
-    { "type": "video", "id": "hero_video", "label": "Hero video (optional, replaces image; muted loop, paused for reduced motion)" }
+    { "type": "video", "id": "hero_video", "label": "Hero video (optional, replaces image; muted loop with a pause button, paused for reduced motion)" },
+    { "type": "checkbox", "id": "heading_is_english", "label": "Heading is in English", "info": "Lets screen readers pronounce an English heading (such as the tagline) correctly on the Romanian store.", "default": true }
   ],
   "blocks": [
     {
@@ -239,6 +243,7 @@
       "settings": [
         { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "unicat" },
         { "type": "text", "id": "heading", "label": "Big text", "default": "1 of 1" },
+        { "type": "checkbox", "id": "heading_is_english", "label": "Big text is in English", "default": true },
         { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Unele piese există într-un singur exemplar. Le marcăm „1 of 1” doar atunci când este adevărat.</p>" },
         { "type": "text", "id": "note", "label": "Small note", "default": "Ediția fiecărei piese este indicată în pagina produsului." }
       ]
@@ -256,7 +261,7 @@
         { "type": "text", "id": "step_2_title", "label": "Step 2 title", "default": "propunerea" },
         { "type": "textarea", "id": "step_2_text", "label": "Step 2 text", "default": "Îți răspundem cu o propunere: materiale disponibile, preț și termen." },
         { "type": "text", "id": "step_3_title", "label": "Step 3 title", "default": "realizarea" },
-        { "type": "textarea", "id": "step_3_text", "label": "Step 3 text", "default": "Piesa este confecționată de atelierele partenere și ajunge la tine." },
+        { "type": "textarea", "id": "step_3_text", "label": "Step 3 text", "default": "Piesa este realizată și ajunge la tine." },
         { "type": "text", "id": "button_label", "label": "Button label", "default": "Cere o piesă bespoke" },
         { "type": "url", "id": "button_link", "label": "Button link (empty = /pages/contact)" }
       ]

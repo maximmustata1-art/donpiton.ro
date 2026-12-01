@@ -6,11 +6,14 @@
         "eyebrow": "retragere",
         "heading": "retragere din contract",
         "model_form_label": "Descarcă formularul-tip",
-        "return_address": "[de completat: adresa de retur]",
+        "return_address": "",
         "next_label": "Continuă",
         "confirm_label": "Confirmați retragerea",
         "declaration": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus.",
-        "ack_title": "Cererea ta a fost trimisă"
+        "ack_title": "Cererea ta a fost trimisă",
+        "legal_title": "Informații despre dreptul de retragere",
+        "legal_text": "<p><strong>Dreptul de retragere.</strong> Ai dreptul să te retragi din contractul la distanță, fără a invoca vreun motiv, în termen de 14 zile calendaristice de la data la care tu sau o terță parte desemnată de tine, alta decât transportatorul, intră în posesia fizică a produselor. Dacă ai comandat mai multe produse livrate separat, termenul curge de la primirea ultimului produs.</p><p><strong>Cum te retragi.</strong> Ne informezi printr-o declarație neechivocă: prin formularul de pe această pagină, prin formularul-tip de mai jos sau printr-un alt mesaj scris trimis la adresa de email din pagina de contact. Este suficient să trimiți comunicarea înainte de expirarea termenului.</p><p><strong>Efectele retragerii.</strong> Îți rambursăm toate sumele primite, inclusiv costurile standard de livrare, fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau până la dovada expedierii lor. Rambursarea se face prin același mijloc de plată folosit la comandă, cu excepția cazului în care ai convenit în mod expres altfel.</p><p><strong>Returnarea produselor.</strong> Returnezi produsele fără întârziere, cel târziu în 14 zile de la comunicarea retragerii. Răspunzi doar pentru diminuarea valorii produselor rezultată din manipulare, alta decât cea necesară pentru a stabili natura, calitățile și funcționarea lor.</p><p><strong>Excepții.</strong> Dreptul de retragere nu se aplică în situațiile prevăzute la art. 16 din OUG nr. 34/2014.</p>",
+        "no_bank_note": "Nu îți cerem date bancare aici. Rambursarea se face prin același mijloc de plată folosit la comandă."
       }
     }
   },

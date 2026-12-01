@@ -1,7 +1,8 @@
 {%- comment -%}
   dp-page-guide | Tabs: Sizes (size-table blocks) · Care (per-material blocks) · Exotic vs embossed leather (explainer).
-  Without JS all three panels are shown stacked. With JS: accessible tabs (arrow keys, deep links #marimi #ingrijire #autentic).
-  Size values are placeholders: the owner must enter the real measurements of the real patterns.
+  Without JS all panels are shown stacked and the tab bar is hidden. With JS: accessible tabs (arrow keys, deep links #marimi #ingrijire #autentic).
+  Size tables show only rows that have at least one measurement; a table with no measured row is left out,
+  and the Sizes tab disappears when it has nothing to show.
 {%- endcomment -%}
 {{ 'dp-pages.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
@@ -9,10 +10,72 @@
 {%- liquid
   assign s = section.settings
   assign h1 = s.heading | default: page.title
+
+  comment
+    Pre-pass: count size tables that have a measured row, comparison rows and how-to steps.
+  endcomment
+  assign size_tables = 0
+  assign cmp_rows = 0
+  assign has_howto = false
+  assign has_care = false
+  for block in section.blocks
+    case block.type
+      when 'size_table'
+        assign lines = block.settings.table | newline_to_br | split: '<br />'
+        assign seen_head = false
+        assign measured = false
+        for line in lines
+          assign l = line | strip
+          if l == blank
+            continue
+          endif
+          if seen_head == false
+            assign seen_head = true
+            continue
+          endif
+          assign cells = l | split: '|'
+          for c in cells offset: 1
+            assign cv = c | strip
+            if cv != blank
+              assign measured = true
+            endif
+          endfor
+        endfor
+        if measured
+          assign size_tables = size_tables | plus: 1
+        endif
+      when 'compare_row'
+        assign cmp_rows = cmp_rows | plus: 1
+      when 'howto'
+        assign has_howto = true
+      when 'care'
+        assign has_care = true
+    endcase
+  endfor
+
+  assign show_sizes = false
+  if size_tables > 0 or s.sizes_howto != blank or request.design_mode
+    assign show_sizes = true
+  endif
+  assign show_care = false
+  if has_care or s.care_intro != blank
+    assign show_care = true
+  endif
+  assign show_cmp = false
+  if cmp_rows > 0 or has_howto or s.compare_intro != blank or s.compare_video != blank or s.compare_poster != blank
+    assign show_cmp = true
+  endif
+  assign first_tab = 'marimi'
+  unless show_sizes
+    assign first_tab = 'ingrijire'
+    unless show_care
+      assign first_tab = 'autentic'
+    endunless
+  endunless
 -%}
 
 <div class="dpg dpg-guide" id="dpg-{{ section.id }}">
-  <header class="dpg-page-head" style="padding-bottom:0">
+  <header class="dpg-page-head dpg-page-head--flush">
     <div class="dpg-wrap">
       <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: page.title }}</span>
       <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
@@ -23,50 +86,66 @@
   <div class="dpg-wrap">
     <dp-tabs>
       <div class="dpg-tabs__list dpg-glass" role="tablist" aria-label="{{ 'pages.guide.tab_aria' | t }}">
-        <button class="dpg-tab" role="tab" id="tab-marimi" aria-controls="marimi" aria-selected="true" type="button">{{ s.tab_1 }}</button>
-        <button class="dpg-tab" role="tab" id="tab-ingrijire" aria-controls="ingrijire" aria-selected="false" tabindex="-1" type="button">{{ s.tab_2 }}</button>
-        <button class="dpg-tab" role="tab" id="tab-autentic" aria-controls="autentic" aria-selected="false" tabindex="-1" type="button">{{ s.tab_3 }}</button>
+        {%- if show_sizes -%}<button class="dpg-tab" role="tab" id="tab-marimi" aria-controls="marimi" aria-selected="{% if first_tab == 'marimi' %}true{% else %}false{% endif %}"{% unless first_tab == 'marimi' %} tabindex="-1"{% endunless %} type="button">{{ s.tab_1 }}</button>{%- endif -%}
+        {%- if show_care -%}<button class="dpg-tab" role="tab" id="tab-ingrijire" aria-controls="ingrijire" aria-selected="{% if first_tab == 'ingrijire' %}true{% else %}false{% endif %}"{% unless first_tab == 'ingrijire' %} tabindex="-1"{% endunless %} type="button">{{ s.tab_2 }}</button>{%- endif -%}
+        {%- if show_cmp -%}<button class="dpg-tab" role="tab" id="tab-autentic" aria-controls="autentic" aria-selected="{% if first_tab == 'autentic' %}true{% else %}false{% endif %}"{% unless first_tab == 'autentic' %} tabindex="-1"{% endunless %} type="button">{{ s.tab_3 }}</button>{%- endif -%}
       </div>
 
       {%- comment -%} ===== 1. SIZES ===== {%- endcomment -%}
+      {%- if show_sizes -%}
       <section class="dpg-tabpanel" id="marimi" role="tabpanel" aria-labelledby="tab-marimi" tabindex="0">
         <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_1 }}</h2>
-        {%- if s.sizes_intro != blank -%}<div class="dpg-prose" style="margin-bottom:40px">{{ s.sizes_intro }}</div>{%- endif -%}
+        {%- if s.sizes_intro != blank and size_tables > 0 -%}<div class="dpg-prose dpg-tabpanel__intro">{{ s.sizes_intro }}</div>{%- endif -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'size_table' -%}
             {%- assign b = block.settings -%}
             {%- assign lines = b.table | newline_to_br | split: '<br />' -%}
-            {%- assign started = false -%}
-            <div class="dpg-sizeblock" {{ block.shopify_attributes }}>
-              <h3 class="dpg-h3 dpg-sizeblock__t">{{ b.title }}</h3>
-              {%- if b.note != blank -%}<p class="dpg-sizeblock__n">{{ b.note }}</p>{%- endif -%}
-              <div class="dpg-tablewrap" tabindex="0" role="region" aria-label="{{ b.title | escape }}">
-                <table class="dpg-table">
-                  <caption class="dpg-sr">{{ b.title }}</caption>
-                  {%- for line in lines -%}
-                    {%- assign l = line | strip -%}
-                    {%- if l == blank -%}{%- continue -%}{%- endif -%}
-                    {%- assign cells = l | split: '|' -%}
-                    {%- unless started -%}
-                      <thead><tr>{%- for c in cells -%}<th scope="col">{{ c | strip }}</th>{%- endfor -%}</tr></thead><tbody>
-                      {%- assign started = true -%}
-                    {%- else -%}
-                      <tr>{%- for c in cells -%}{%- if forloop.first -%}<th scope="row">{{ c | strip }}</th>{%- else -%}<td>{{ c | strip }}</td>{%- endif -%}{%- endfor -%}</tr>
-                    {%- endunless -%}
-                  {%- endfor -%}
-                  {%- if started -%}</tbody>{%- endif -%}
-                </table>
+            {%- assign head_html = '' -%}
+            {%- capture body_html -%}
+              {%- for line in lines -%}
+                {%- assign l = line | strip -%}
+                {%- if l == blank -%}{%- continue -%}{%- endif -%}
+                {%- assign cells = l | split: '|' -%}
+                {%- if head_html == '' -%}
+                  {%- capture head_html -%}<thead><tr>{%- for c in cells -%}<th scope="col">{{ c | strip | escape }}</th>{%- endfor -%}</tr></thead>{%- endcapture -%}
+                  {%- continue -%}
+                {%- endif -%}
+                {%- assign row_measured = false -%}
+                {%- for c in cells offset: 1 -%}{%- assign cv = c | strip -%}{%- if cv != blank -%}{%- assign row_measured = true -%}{%- endif -%}{%- endfor -%}
+                {%- if row_measured -%}
+                  <tr>{%- for c in cells -%}{%- if forloop.first -%}<th scope="row">{{ c | strip | escape }}</th>{%- else -%}<td>{{ c | strip | escape }}</td>{%- endif -%}{%- endfor -%}</tr>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- assign body_check = body_html | strip -%}
+            {%- if body_check != blank -%}
+              <div class="dpg-sizeblock" {{ block.shopify_attributes }}>
+                <h3 class="dpg-h3 dpg-sizeblock__t">{{ b.title }}</h3>
+                {%- if b.note != blank -%}<p class="dpg-sizeblock__n">{{ b.note }}</p>{%- endif -%}
+                <div class="dpg-tablewrap" tabindex="0" role="region" aria-label="{{ b.title | escape }}">
+                  <table class="dpg-table">
+                    <caption class="dpg-sr">{{ b.title }}</caption>
+                    {{ head_html }}<tbody>{{ body_html }}</tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            {%- elsif request.design_mode -%}
+              <div class="dpg-sizeblock" {{ block.shopify_attributes }}>
+                <h3 class="dpg-h3 dpg-sizeblock__t">{{ b.title }}</h3>
+                <p class="dpg-editor-hint">{{ 'general.editor.empty_hidden' | t }}</p>
+              </div>
+            {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
         {%- if s.sizes_howto != blank -%}<div class="dpg-prose">{{ s.sizes_howto }}</div>{%- endif -%}
       </section>
+      {%- endif -%}
 
       {%- comment -%} ===== 2. CARE ===== {%- endcomment -%}
+      {%- if show_care -%}
       <section class="dpg-tabpanel" id="ingrijire" role="tabpanel" aria-labelledby="tab-ingrijire" tabindex="0">
         <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_2 }}</h2>
-        {%- if s.care_intro != blank -%}<div class="dpg-prose" style="margin-bottom:40px">{{ s.care_intro }}</div>{%- endif -%}
+        {%- if s.care_intro != blank -%}<div class="dpg-prose dpg-tabpanel__intro">{{ s.care_intro }}</div>{%- endif -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'care' -%}
             {%- assign b = block.settings -%}
@@ -75,30 +154,38 @@
             <article class="dpg-glass dpg-care" {{ block.shopify_attributes }}>
               <h3 class="dpg-h3 dpg-care__t">{{ b.material }}</h3>
               {%- if b.summary != blank -%}<p class="dpg-care__sum">{{ b.summary }}</p>{%- endif -%}
-              <div class="dpg-care__cols">
-                <div>
-                  <h4 class="dpg-care__h">{{ 'pages.guide.do' | t }}</h4>
-                  <ul class="dpg-care__do">{%- for l in do_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+              {%- if b.do != blank or b.dont != blank -%}
+                <div class="dpg-care__cols">
+                  {%- if b.do != blank -%}
+                    <div>
+                      <h4 class="dpg-care__h">{{ 'pages.guide.do' | t }}</h4>
+                      <ul class="dpg-care__do">{%- for l in do_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+                    </div>
+                  {%- endif -%}
+                  {%- if b.dont != blank -%}
+                    <div>
+                      <h4 class="dpg-care__h">{{ 'pages.guide.dont' | t }}</h4>
+                      <ul class="dpg-care__dont">{%- for l in dont_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+                    </div>
+                  {%- endif -%}
                 </div>
-                <div>
-                  <h4 class="dpg-care__h">{{ 'pages.guide.dont' | t }}</h4>
-                  <ul class="dpg-care__dont">{%- for l in dont_lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
-                </div>
-              </div>
+              {%- endif -%}
               {%- if b.note != blank -%}<p class="dpg-care__note">{{ b.note }}</p>{%- endif -%}
             </article>
           {%- endif -%}
         {%- endfor -%}
-        {%- if s.care_disclaimer != blank -%}<p class="dpg-care__note" style="margin-top:24px;font-size:13px;color:var(--g-dim)">{{ s.care_disclaimer }}</p>{%- endif -%}
+        {%- if s.care_disclaimer != blank -%}<p class="dpg-care__note dpg-care__disclaimer">{{ s.care_disclaimer }}</p>{%- endif -%}
       </section>
+      {%- endif -%}
 
       {%- comment -%} ===== 3. EXOTIC vs PRESSED ===== {%- endcomment -%}
+      {%- if show_cmp -%}
       <section class="dpg-tabpanel" id="autentic" role="tabpanel" aria-labelledby="tab-autentic" tabindex="0">
         <h2 class="dpg-h2 dpg-nojs-title">{{ s.tab_3 }}</h2>
         {%- if s.compare_intro != blank -%}<div class="dpg-prose">{{ s.compare_intro }}</div>{%- endif -%}
 
         {%- if s.compare_video != blank or s.compare_poster != blank -%}
-          <figure class="dpg-video" style="margin-inline:0">
+          <figure class="dpg-video">
             <div class="dpg-video__frame">
               {%- if s.compare_video != blank -%}
                 {{ s.compare_video | video_tag: controls: true, playsinline: true, preload: 'none', image_size: '1600x', loop: false, muted: false }}
@@ -110,43 +197,45 @@
           </figure>
         {%- endif -%}
 
-        <table class="dpg-cmp">
-          <caption class="dpg-sr">{{ s.tab_3 }}</caption>
-          <thead><tr>
-            <th scope="col">{{ 'pages.guide.aspect' | t }}</th>
-            <th scope="col">{{ 'pages.guide.exotic' | t }}</th>
-            <th scope="col">{{ 'pages.guide.pressed' | t }}</th>
-          </tr></thead>
-          <tbody>
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'compare_row' -%}
-                <tr {{ block.shopify_attributes }}>
-                  <th scope="row">{{ block.settings.aspect }}</th>
-                  <td data-label="{{ 'pages.guide.exotic' | t }}">{{ block.settings.exotic }}</td>
-                  <td data-label="{{ 'pages.guide.pressed' | t }}">{{ block.settings.pressed }}</td>
-                </tr>
-              {%- endif -%}
-            {%- endfor -%}
-          </tbody>
-        </table>
+        {%- if cmp_rows > 0 -%}
+          <table class="dpg-cmp">
+            <caption class="dpg-sr">{{ s.tab_3 }}</caption>
+            <thead><tr>
+              <th scope="col">{{ 'pages.guide.aspect' | t }}</th>
+              <th scope="col">{{ 'pages.guide.exotic' | t }}</th>
+              <th scope="col">{{ 'pages.guide.pressed' | t }}</th>
+            </tr></thead>
+            <tbody>
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'compare_row' -%}
+                  <tr {{ block.shopify_attributes }}>
+                    <th scope="row">{{ block.settings.aspect }}</th>
+                    <td data-label="{{ 'pages.guide.exotic' | t | escape }}">{{ block.settings.exotic }}</td>
+                    <td data-label="{{ 'pages.guide.pressed' | t | escape }}">{{ block.settings.pressed }}</td>
+                  </tr>
+                {%- endif -%}
+              {%- endfor -%}
+            </tbody>
+          </table>
+        {%- endif -%}
 
-        {%- assign has_howto = false -%}
-        {%- for block in section.blocks -%}{%- if block.type == 'howto' -%}{%- assign has_howto = true -%}{%- endif -%}{%- endfor -%}
         {%- if has_howto -%}
           <div class="dpg-howto">
             {%- for block in section.blocks -%}
               {%- if block.type == 'howto' -%}
+                {%- if block.settings.title == blank and block.settings.text == blank -%}{%- continue -%}{%- endif -%}
                 <div class="dpg-howto__item" {{ block.shopify_attributes }}>
                   <h3 class="dpg-h3">{{ block.settings.title }}</h3>
-                  <div class="dpg-prose">{{ block.settings.text }}</div>
+                  {%- if block.settings.text != blank -%}<div class="dpg-prose">{{ block.settings.text }}</div>{%- endif -%}
                 </div>
               {%- endif -%}
             {%- endfor -%}
           </div>
         {%- endif -%}
 
-        {%- if s.compare_footer != blank -%}<div class="dpg-prose" style="margin-top:40px">{{ s.compare_footer }}</div>{%- endif -%}
+        {%- if s.compare_footer != blank -%}<div class="dpg-prose dpg-guide__foot">{{ s.compare_footer }}</div>{%- endif -%}
       </section>
+      {%- endif -%}
     </dp-tabs>
   </div>
 </div>
@@ -175,7 +264,7 @@
     { "type": "video", "id": "compare_video", "label": "Comparison video (optional)" },
     { "type": "image_picker", "id": "compare_poster", "label": "Image (used if there is no video)" },
     { "type": "text", "id": "compare_video_caption", "label": "Video / image caption" },
-    { "type": "richtext", "id": "compare_footer", "label": "Closing note", "default": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică în pagină materialul real, inclusiv atunci când este piele bovină presată.</p>" }
+    { "type": "richtext", "id": "compare_footer", "label": "Closing note", "default": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>" }
   ],
   "blocks": [
     {
@@ -184,7 +273,7 @@
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "Îmbrăcăminte" },
         { "type": "text", "id": "note", "label": "Note" },
-        { "type": "textarea", "id": "table", "label": "Table (one row per line, cells separated by |, first line = header)", "default": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nS | [de completat] | [de completat] | [de completat]\nM | [de completat] | [de completat] | [de completat]\nL | [de completat] | [de completat] | [de completat]" }
+        { "type": "textarea", "id": "table", "label": "Table (one row per line, cells separated by |, first line = header)", "default": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nS | | |\nM | | |\nL | | |", "info": "Rows without measurements are hidden; a table without any measured row is hidden." }
       ]
     },
     {
@@ -212,7 +301,7 @@
       "name": "How-to step",
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "1. Privește desenul" },
-        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Text.</p>" }
+        { "type": "richtext", "id": "text", "label": "Text" }
       ]
     }
   ],

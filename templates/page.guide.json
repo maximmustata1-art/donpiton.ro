@@ -15,7 +15,7 @@
         "care_disclaimer": "Recomandări generale. Pentru pete, urme de umezeală sau piese deosebite, apelează la un specialist în piele exotică și testează orice produs pe o zonă ascunsă.",
         "compare_intro": "<p>Pe piață există piele exotică reală (piton, crocodil, struț, șopârlă) și piele bovină cu model presat, care imită aspectul. Ambele pot fi frumoase, dar sunt materiale diferite și trebuie numite corect.</p>",
         "compare_video_caption": "",
-        "compare_footer": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică în pagină materialul real, inclusiv atunci când este piele bovină presată.</p>"
+        "compare_footer": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>"
       },
       "blocks": {
         "b1": {
@@ -23,7 +23,7 @@
           "settings": {
             "title": "Îmbrăcăminte (unisex)",
             "note": "Măsuri ale corpului, în centimetri.",
-            "table": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nXS | [de completat] | [de completat] | [de completat]\nS | [de completat] | [de completat] | [de completat]\nM | [de completat] | [de completat] | [de completat]\nL | [de completat] | [de completat] | [de completat]\nXL | [de completat] | [de completat] | [de completat]"
+            "table": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nXS | | |\nS | | |\nM | | |\nL | | |\nXL | | |"
           }
         },
         "b2": {
@@ -31,7 +31,7 @@
           "settings": {
             "title": "Curele",
             "note": "Alege mărimea după lungimea curelei purtate la cataramă.",
-            "table": "Mărime | Lungime totală (cm) | Talie pantalon (cm)\nS | [de completat] | [de completat]\nM | [de completat] | [de completat]\nL | [de completat] | [de completat]"
+            "table": "Mărime | Lungime totală (cm) | Talie pantalon (cm)\nS | |\nM | |\nL | |"
           }
         },
         "b3": {
@@ -39,7 +39,7 @@
           "settings": {
             "title": "Curele de ceas",
             "note": "Lățimea se măsoară între cornițe.",
-            "table": "Lățime (mm) | Lungime (mm)\n[de completat] | [de completat]"
+            "table": "Lățime (mm) | Lungime (mm)\n |"
           }
         },
         "b4": {
