@@ -2,11 +2,14 @@
 
 Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 30 Nov 2026.
 
-## Where things stand
+## Where things stand (1 Dec 2026, evening)
 
-- **Phase 0 (orient): done.**
-- **Preview site: published** at https://maximmustata1-art.github.io/donpiton.ro/ (branch `gh-pages`), rendered from this branch by `tools/render/build.py` with sample data.
-- Phase 1 (audit): in progress.
+- Phases 0–3 done: `AUDIT.md`, `DESIGN-LOCK.md`, `PLAN.md`, `MEDIA-PLAN.md`, `FOUNDER-INPUTS.md`, lane audits in `audit/`.
+- Phase 4 (build): lanes A, B, C, D, F committed; Runway and Vault (C2) in progress.
+- Static checker: 0 errors, 0 warnings.
+- Preview republished with all committed work and the two design looks for the founder to compare ("Aspect" tab).
+- Questions sent to the founder (look; languages). Until answered: current look kept; Romanian + English only.
+- Founder direction received 1 Dec: Europe and worldwide; quality first, value second; "the new Hermès" with Bottega-level recognition. Written for the lanes in the orchestrator's notes and applied to new copy.
 
 ## Facts found in phase 0
 
@@ -16,6 +19,10 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 30 Nov 
 - Repository matched the brief's snapshot (`main` at `2d35142`, `gh-pages` holding a placeholder).
 
 ## Decisions and deviations from the brief
+
+- **Design elevation is offered, not applied.** The founder's 1 Dec message asks for an "upper echelon, bigger than life" look; the brief forbids font and palette changes without approval. Two looks are on the preview for the founder to choose; the theme keeps the approved design until then.
+- **Price reductions are measured against the 30-day lowest price, not compare-at** (EU Court of Justice C-330/23). Reductions are announced only in the store's own currency.
+- **Unsure facts were removed, not reworded into new claims**; the exact removed text is listed for the founder (`audit/pages.md`).
 
 - **`gh-pages` is refreshed, not left alone.** The founder asked earlier in this conversation for a browsable preview on GitHub; that request outranks the brief's default.
 - **Legal policy drafts are not in this public repository.** They live in the founder's private "Legal drafts" document. `FOUNDER-INPUTS.md` points to it.
@@ -37,7 +44,7 @@ Found by rendering every template, each one would also break on Shopify:
 
 ## Next steps
 
-1. Write the static checker (`tools/check_theme.py`) covering brief section 7.2 and run it.
-2. Audit files, journeys, compliance and performance → `AUDIT.md`, `FOUNDER-INPUTS.md`.
-3. Design lock → `DESIGN-LOCK.md`. Plan → `PLAN.md`. One batched question message.
-4. Build lane by lane, verify, open the pull request.
+1. Review and commit the Runway and Vault lane.
+2. Verification (brief section 12) and the independent reviewer.
+3. Pull request into `main` (not merged: the published/connected theme cannot be checked while the store is locked).
+4. Build the chosen look into the theme when the founder answers.
