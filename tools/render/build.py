@@ -172,8 +172,11 @@ def content_for_header(base, page):
         '<script>window.Shopify=Object.assign(window.Shopify||{},%s);window.__DP_PREVIEW__=%s;'
         'try{if(localStorage.getItem("dp-preview-banner")==="hidden")document.documentElement.classList.add("dp-pv-hide")}catch(e){}</script>\n'
         '<script src="%spreview/preview-shim.js"></script>\n'
-        '<style id="dp-preview-banner-css">%s</style>'
-    ) % (json.dumps(shopify_js), json.dumps(cfg, ensure_ascii=False), base, BANNER_CSS)
+        '<style id="dp-preview-banner-css">%s</style>\n'
+        # preview-only design looks the founder can switch between (tools/render/looks/)
+        '<link rel="stylesheet" href="%spreview/looks/looks.css">\n'
+        '<script src="%spreview/looks/looks.js"></script>'
+    ) % (json.dumps(shopify_js), json.dumps(cfg, ensure_ascii=False), base, BANNER_CSS, base, base)
 
 
 # ------------------------------------------------------------------------------ report
@@ -346,8 +349,7 @@ def main():
                            'main': {'empty': main_empty, 'filled': main_full}, 'placeholder': placeholder},
         'strings': {
             'products_count': {k: T('collections.products_count', count=n) for k, n in (('one', 1), ('few', 2), ('other', 20))},
-            'search_results_for': T('search.results_for', count='[[count]]', terms='[[terms]]'),
-            'search_results_one': T('search.results_one', terms='[[terms]]'),
+            'search_results_for': {k: T('search.results_for', count=n, terms='[[terms]]') for k, n in (('one', 1), ('few', 2), ('other', 20))},
             'search_results_zero': T('search.results_zero', terms='[[terms]]'),
             'remove_filter': T('collections.remove_filter', label='[[label]]'),
             'clear_all': T('collections.clear_all'),
@@ -362,6 +364,7 @@ def main():
     with open(os.path.join(out, 'preview', 'data.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False)
     shutil.copy(os.path.join(HERE, 'preview-shim.js'), os.path.join(out, 'preview', 'preview-shim.js'))
+    shutil.copytree(os.path.join(HERE, 'looks'), os.path.join(out, 'preview', 'looks'), dirs_exist_ok=True)
 
     # ---- assets, robots, .nojekyll
     shutil.copytree(os.path.join(theme, 'assets'), os.path.join(out, 'assets'), dirs_exist_ok=True)

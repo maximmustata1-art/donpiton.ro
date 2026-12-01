@@ -820,6 +820,16 @@ class Filters:
         n, tok = self._money_in(ctx, v, 'money')
         return tok if tok is not None else format_money(n, self.shop.money_format)
 
+    def f_unit_price_with_measurement(self, ctx, v, measurement=None):
+        # Shopify: appends "/{reference_value}{reference_unit}" to a formatted unit price; the value is left out when it is 1
+        price = to_s(v)
+        if measurement is None:
+            return price
+        get = measurement.liquid_get if hasattr(measurement, 'liquid_get') else (lambda k: measurement.get(k) if isinstance(measurement, dict) else None)
+        ref_value, ref_unit = get('reference_value'), get('reference_unit')
+        ref = '' if ref_value in (None, 1, '1') else to_s(ref_value)
+        return '%s/%s%s' % (price, ref, to_s(ref_unit) if ref_unit is not None else '')
+
     def f_money_with_currency(self, ctx, v):
         n, tok = self._money_in(ctx, v, 'money_wc')
         return tok if tok is not None else format_money(n, self.shop.money_with_currency_format)
