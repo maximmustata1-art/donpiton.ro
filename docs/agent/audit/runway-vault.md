@@ -280,3 +280,70 @@ Neither section reads `dp.genuine_exotic`, and neither prints a genuine, origin,
 - Remove the "Bundle discount shown" setting, or tie it to a real automatic discount (RV-13).
 - Encode the scrub films with short keyframes (all-intra) or deliver an image-sequence fallback for phones. Shopify's re-encode makes seeking choppy.
 - Rename "The Vault" collection in Romanian, or add a "title language" setting (RV-43).
+
+---
+
+## Build phase — what was done
+
+Files changed: `sections/dp-runway.liquid`, `assets/dp-runway.css`, `assets/dp-runway.js`, `sections/dp-vault.liquid`, `assets/dp-vault.css`, `assets/dp-vault.js` and `templates/collection.vault.json`. No locale keys were added: the coordinator had already added them. No shared files and no renderer files were changed.
+
+### Status per finding
+
+- Fixed: RV-01 to RV-12, RV-14 to RV-18, RV-30 to RV-44.
+- RV-13: the setting is kept at 0, and its help text now says it may only be set when an automatic discount with the same percentage exists in Shopify admin → Discounts, and that the theme cannot check this.
+- RV-19: nothing to build, per the coordinator's decision.
+- RV-50: done by the coordinator.
+- The 320 px overflow on the Runway, reported by another auditor, did not reproduce in any mode. As a safeguard, the section and the stage now clip horizontally (`overflow-x: clip`).
+
+### What the customer will notice
+
+**Runway**
+- On phones, a play/pause button now sits at the right end of the progress line. Swiping also stops the automatic look changes.
+- Automatic look changes wait while keyboard focus is inside the Runway. They are no longer read aloud by screen readers.
+- A product with a single variant is added straight from "+" and by "Adaugă tot look-ul", with no picker.
+- The picker messages now say "variantă" instead of "mărime".
+- The bundle note counts only the pieces that can be bought. When every piece is sold out, no total is shown and the button reads "Stoc epuizat".
+- If adding fails, the message also appears in the toast. The cart is then read again, and any pieces that did get in are shown as added.
+- If a piece is removed in the cart drawer, its "+" in the Runway works again.
+- Screen readers now say "indisponibil" for unavailable sizes or colours.
+- In the "View look" popup, Tab reaches Close first and then the pins. Enter on a pin moves to that piece in the list. Closing the popup returns focus to the "Vezi look-ul" button. On desktop the hint reads „Alege un punct…”.
+- On desktop, the queue figures are no longer extra Tab stops; the ticks already do the same job.
+- With reduced motion or Windows high contrast on, the custom cursor is off. In high contrast mode the selected size and the button edges are now visible.
+- Without JavaScript, every look's pieces are listed with links to their product pages, and controls that need a script are hidden.
+- When no look has a product yet, the page still shows its title as the `<h1>`.
+
+**Vault**
+- On phones the layout is now four rows: piece, copy, hint, bottom bar. Nothing overlaps at 320–430 px or in landscape, even with an extra price line and the add button.
+- Very long giant words are set smaller, so they no longer clip or cover the copy.
+- A soft shade behind the desktop copy and a light shadow on the giant words keep the text readable over light pieces.
+- The dot-and-ring cursor appears only over the stage. Elsewhere the normal cursor stays, and the custom cursor is off in high contrast mode.
+- Shift + ←/→ turns the piece. Screen readers get this hint.
+- Enter on a product in the grid opens the product page. A mouse click still shows the piece in the stage.
+- "Adaugă în coș" appears only for products with exactly one variant. Focus stays on the button. When the drawer opens, closing it returns focus to the button. Without the drawer, a toast confirms the add.
+- On phones and slow connections, the film or image sequence loads only after about 2 s on screen or at the first touch. Phones use 900 px frames and do not preload neighbouring pieces.
+- The prev/next buttons are hidden when there is only one piece. Category links with no URL are hidden.
+- The page `<h1>` exists even with zero products. It carries `lang="en"` through the new setting "Collection title is in English", which is turned on in `collection.vault.json`.
+- The drag hint is slightly brighter (now 5.3:1).
+- The right giant word no longer falls back to a word from the collection title.
+- In the theme editor, the arrow keys no longer change pieces unless focus is in the Vault.
+
+### Shared files
+
+Nothing is needed. One observation for the orchestrator: the cart drawer title shows "1 produse"; the Romanian plural for 1 should be "1 produs".
+
+### How this was tested
+
+- Built into `/tmp/runway-vault-site` and served on port 8813.
+- Playwright Chrome at 320, 360, 390, 430 and 1440 px, and in landscape at 667×375 and 844×390.
+- Keyboard only, reduced motion (also switched while the page was open), JavaScript off, and forced colours.
+- Stubbed cart failures to test the error paths.
+- Sold-out products and empty looks, via a patched copy of the renderer in `/tmp/rv-exp` (the repository renderer is untouched).
+- The browser console is clean on both pages.
+- `check_theme.py` reports 0 errors, and `node --check` passes for both scripts.
+
+### Could not test
+
+- Real films and cut-outs (their hosts are blocked here).
+- Shopify's behaviour on a partial add.
+- A real mid-range Android phone.
+- The real theme editor.

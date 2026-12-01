@@ -3,12 +3,41 @@
     "vault": {
       "type": "dp-vault",
       "blocks": {
-        "cat_bags": { "type": "category", "settings": { "label": "Genți", "url": "/collections/genti" } },
-        "cat_wallets": { "type": "category", "settings": { "label": "Portofele", "url": "/collections/portofele" } },
-        "cat_belts": { "type": "category", "settings": { "label": "Curele", "url": "/collections/curele" } },
-        "cat_accessories": { "type": "category", "settings": { "label": "Accesorii", "url": "/collections/accesorii" } }
+        "cat_bags": {
+          "type": "category",
+          "settings": {
+            "label": "Genți",
+            "url": "/collections/genti"
+          }
+        },
+        "cat_wallets": {
+          "type": "category",
+          "settings": {
+            "label": "Portofele",
+            "url": "/collections/portofele"
+          }
+        },
+        "cat_belts": {
+          "type": "category",
+          "settings": {
+            "label": "Curele",
+            "url": "/collections/curele"
+          }
+        },
+        "cat_accessories": {
+          "type": "category",
+          "settings": {
+            "label": "Accesorii",
+            "url": "/collections/accesorii"
+          }
+        }
       },
-      "block_order": ["cat_bags", "cat_wallets", "cat_belts", "cat_accessories"],
+      "block_order": [
+        "cat_bags",
+        "cat_wallets",
+        "cat_belts",
+        "cat_accessories"
+      ],
       "settings": {
         "max_scenes": 12,
         "image_fit": "cover",
@@ -17,9 +46,12 @@
         "open_cart_after_add": true,
         "per_page": 48,
         "grid_columns": "3",
-        "grid_selects_scene": true
+        "grid_selects_scene": true,
+        "title_en": true
       }
     }
   },
-  "order": ["vault"]
+  "order": [
+    "vault"
+  ]
 }

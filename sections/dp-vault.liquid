@@ -47,9 +47,9 @@
     data-s-add="{{ cart_label | escape }}"
     style="--dpv-fit: {{ section.settings.image_fit }}; --dpv-cols: {{ section.settings.grid_columns }};"
   >
+    <h1 class="dpv-sr"{% if section.settings.title_en %} lang="en"{% endif %}>{{ collection.title | escape }}</h1>
     {%- if total_scenes > 0 -%}
       <section class="dpv-stage" data-stage aria-label="{{ 'vault.stage_label' | t }}">
-        <h1 class="dpv-sr">{{ collection.title | escape }}</h1>
 
         {%- comment -%} Two film layers cross-fade between scenes. Layer 1 carries the first product's poster (LCP). {%- endcomment -%}
         <div class="dpv-films" aria-hidden="true">
@@ -60,13 +60,13 @@
             {%- if first_product.featured_image -%}
               {{ first_product.featured_image | image_url: width: 1600 | image_tag: class: 'dpv-film__poster', alt: '', widths: '640, 960, 1280, 1600', sizes: '100vw', loading: 'eager', fetchpriority: 'high' }}
             {%- else -%}
-              <img class="dpv-film__poster" alt="" width="1" height="1">
+              <img class="dpv-film__poster" alt="" width="1" height="1" hidden>
             {%- endif -%}
           </div>
           <div class="dpv-film" data-film>
             <video class="dpv-film__video" muted playsinline preload="auto" tabindex="-1" disablepictureinpicture></video>
             <div class="dpv-film__seq" data-seq></div>
-            <img class="dpv-film__poster" alt="" width="1" height="1">
+            <img class="dpv-film__poster" alt="" width="1" height="1" hidden>
           </div>
         </div>
         <div class="dpv-vignette"></div>
@@ -86,15 +86,19 @@
                   assign word_right = title_words.last
                 elsif product.type != blank
                   assign word_right = product.type
-                else
-                  assign coll_words = collection.title | split: ' '
-                  assign word_right = coll_words.first
                 endif
               endif
+              comment
+                The character counts below let the CSS shrink an unusually long word so it never clips or covers the copy.
+              endcomment
+              assign len_left = word_left | size
+              assign len_right = word_right | size
             -%}
             <div class="dpv-wordpair{% if forloop.first %} is-active{% endif %}" data-words data-index="{{ forloop.index0 }}"{% unless forloop.first %} aria-hidden="true"{% endunless %}>
-              <h2 class="dpv-word dpv-word--l"><span class="dpv-headline" data-headline>{{ word_left | escape }}</span></h2>
-              <h2 class="dpv-word dpv-word--r"><span class="dpv-headline" data-headline>{{ word_right | escape }}</span></h2>
+              <h2 class="dpv-word dpv-word--l"><span class="dpv-headline" data-headline style="--dpv-len: {{ len_left }}">{{ word_left | escape }}</span></h2>
+              {%- if word_right != blank -%}
+                <h2 class="dpv-word dpv-word--r"><span class="dpv-headline" data-headline style="--dpv-len: {{ len_right }}">{{ word_right | escape }}</span></h2>
+              {%- endif -%}
             </div>
           {%- endfor -%}
         </div>
@@ -136,10 +140,20 @@
             endif
 
             assign anchors = product.metafields.dp.scrub_anchors.value
-            assign available_variants = product.variants | where: 'available'
+            comment
+              The quick add button appears only when the product has a single variant, so the shopper
+              never adds a colour or size they did not see or choose.
+            endcomment
+            assign quick_add = false
+            if section.settings.enable_add_to_cart and product.variants.size == 1 and product.available
+              assign quick_add = true
+            endif
           -%}
           {%- capture image_list -%}
             {%- for image in product.images limit: 8 -%}{{ image | image_url: width: 1400 }}|{%- endfor -%}
+          {%- endcapture -%}
+          {%- capture image_list_sm -%}
+            {%- for image in product.images limit: 8 -%}{{ image | image_url: width: 900 }}|{%- endfor -%}
           {%- endcapture -%}
           <div
             class="dpv-intro{% if forloop.first %} is-active{% endif %}"
@@ -150,6 +164,7 @@
             data-url="{{ product.url }}"
             data-poster="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1600 }}{% endif %}"
             data-images="{{ image_list | strip | escape }}"
+            data-images-sm="{{ image_list_sm | strip | escape }}"
             data-video="{{ video_src | escape }}"
             data-anchors="{% if anchors != blank %}{{ anchors | json | escape }}{% endif %}"
             {% unless forloop.first %}inert{% endunless %}
@@ -162,8 +177,8 @@
             </div>
             <div class="dpv-actions" data-fade>
               <a class="dpv-view dp-link" href="{{ product.url }}" aria-label="{{ 'vault.view_aria' | t: title: product.title }}">{{ cta_label | escape }}</a>
-              {%- if section.settings.enable_add_to_cart and available_variants.size == 1 -%}
-                <button type="button" class="dpv-add" data-add data-variant-id="{{ available_variants.first.id }}">{{ cart_label | escape }}</button>
+              {%- if quick_add -%}
+                <button type="button" class="dpv-add" data-add data-variant-id="{{ product.variants.first.id }}">{{ cart_label | escape }}</button>
               {%- endif -%}
             </div>
           </div>
@@ -181,22 +196,25 @@
 
         <div class="dpv-hint">
           <p class="dpv-draghint" data-fade>{{ 'vault.drag_hint' | t }}</p>
+          <span class="dpv-sr" data-turn-hint>{{ 'vault.turn_keys' | t }}</span>
           <a class="dpv-scrollhint dp-link" href="#dpv-grid-{{ section.id }}" data-fade data-scroll-grid>{{ 'vault.scroll_hint' | t }}</a>
         </div>
 
         <div class="dpv-bar">
           <nav class="dpv-cats" aria-label="{{ 'vault.categories' | t }}">
             {%- for block in section.blocks -%}
-              {%- if block.type == 'category' and block.settings.label != blank -%}
-                <a class="dp-link" href="{{ block.settings.url | default: '#' }}" data-fade {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+              {%- if block.type == 'category' and block.settings.label != blank and block.settings.url != blank -%}
+                <a class="dp-link" href="{{ block.settings.url }}" data-fade {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
               {%- endif -%}
             {%- endfor -%}
           </nav>
           <span class="dpv-counter" data-fade role="img" aria-label="{{ 'vault.counter_aria' | t: n: 1, total: total_scenes }}" data-counter-aria="{{ 'vault.counter_aria' | t: n: '{n}', total: '{total}' | escape }}"><span data-cur>01</span> / <span data-total>{{ total_pad }}</span></span>
-          <div class="dpv-ctls">
-            <button type="button" class="dpv-ctl" data-prev data-fade aria-label="{{ 'vault.prev_aria' | t }}"><span class="dp-link">{{ 'vault.prev' | t }}</span></button>
-            <button type="button" class="dpv-ctl" data-next data-fade aria-label="{{ 'vault.next_aria' | t }}"><span class="dp-link">{{ 'vault.next' | t }}</span></button>
-          </div>
+          {%- if total_scenes > 1 -%}
+            <div class="dpv-ctls">
+              <button type="button" class="dpv-ctl" data-prev data-fade aria-label="{{ 'vault.prev_aria' | t }}"><span class="dp-link">{{ 'vault.prev' | t }}</span></button>
+              <button type="button" class="dpv-ctl" data-next data-fade aria-label="{{ 'vault.next_aria' | t }}"><span class="dp-link">{{ 'vault.next' | t }}</span></button>
+            </div>
+          {%- endif -%}
         </div>
       </section>
     {%- endif -%}
@@ -216,8 +234,8 @@
           <nav class="dpv-filters" aria-label="{{ 'vault.categories' | t }}">
             <a href="{{ collection.url }}">{{ 'vault.all_link' | t }}</a>
             {%- for block in section.blocks -%}
-              {%- if block.type == 'category' and block.settings.label != blank -%}
-                <a href="{{ block.settings.url | default: '#' }}">{{ block.settings.label | escape }}</a>
+              {%- if block.type == 'category' and block.settings.label != blank and block.settings.url != blank -%}
+                <a href="{{ block.settings.url }}">{{ block.settings.label | escape }}</a>
               {%- endif -%}
             {%- endfor -%}
           </nav>
@@ -264,7 +282,7 @@
 {%- endpaginate -%}
 
 <noscript>
-  <style>.dpv [data-fade], .dpv [data-headline] { opacity: 1 !important; animation: none !important; }</style>
+  <style>.dpv [data-fade], .dpv [data-headline] { opacity: 1 !important; animation: none !important; } .dpv .dpv-ctls, .dpv .dpv-scenelist, .dpv .dpv-draghint, .dpv [data-turn-hint] { display: none !important; }</style>
 </noscript>
 
 {% schema %}
@@ -276,6 +294,13 @@
   "max_blocks": 6,
   "settings": [
     { "type": "header", "content": "Stage" },
+    {
+      "type": "checkbox",
+      "id": "title_en",
+      "label": "Collection title is in English",
+      "info": "Turn on when the collection name is English (for example \"The Vault\"), so screen readers pronounce it correctly on every language.",
+      "default": false
+    },
     {
       "type": "range",
       "id": "max_scenes",

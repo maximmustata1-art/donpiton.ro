@@ -62,9 +62,17 @@
 -%}
 
 {%- if rw_n == 0 -%}
-  {%- if request.design_mode -%}
-    <div class="rw__notice">{{ 'runway.no_looks' | t }}</div>
-  {%- endif -%}
+  {%- comment -%} No look has a product yet: keep the page title (the collection grid below hides its own). {%- endcomment -%}
+  <runway-section class="rw rw--bare" data-section-id="{{ sid }}" style="--rw-c-stage:{{ s.c_stage }};--rw-c-panel:{{ s.c_panel }};--rw-c-text:{{ s.c_text }};--rw-c-muted:{{ s.c_muted }};--rw-h-d:{{ s.title_size_d }}px;--rw-h-m:{{ s.title_size_m }}px">
+    <div class="rw__head">
+      <div class="rw__intro">
+        <{{ title_tag }} class="rw__title">{{ rw_title | escape }}</{{ title_tag }}>
+      </div>
+    </div>
+    {%- if request.design_mode -%}
+      <div class="rw__notice">{{ 'runway.no_looks' | t }}</div>
+    {%- endif -%}
+  </runway-section>
 {%- else -%}
 
 {%- comment -%} Three placeholder silhouettes (used only when a look has no cut-out). Gradients are defined once below. {%- endcomment -%}
@@ -120,6 +128,14 @@
       endif
     endif
     assign sv = i | modulo: 3
+    comment
+      Only the looks visible at rest load eagerly: the front three and the last one (left of the ring).
+    endcomment
+    assign last_i = rw_n | minus: 1
+    assign img_loading = 'lazy'
+    if i < 3 or i == last_i
+      assign img_loading = 'eager'
+    endif
     assign pieces_text = 'runway.pieces' | t: count: piece_count
     if i == 0
       assign first_pieces = pieces_text
@@ -129,7 +145,7 @@
   {%- comment -%} Model media (image or silhouette) {%- endcomment -%}
   {%- capture media_html -%}
     {%- if model != blank -%}
-      <img src="{{ model | image_url: width: 640 }}" srcset="{{ model | image_url: width: 640 }} 640w, {{ model | image_url: width: 1080 }} 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" width="{{ model.width | default: 1100 }}" height="{{ model.height | default: 1956 }}" alt="{{ look_name | escape }}" loading="eager" decoding="async" draggable="false" data-model-image>
+      <img src="{{ model | image_url: width: 640 }}" srcset="{{ model | image_url: width: 640 }} 640w, {{ model | image_url: width: 1080 }} 1080w" sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px" width="{{ model.width | default: 1100 }}" height="{{ model.height | default: 1956 }}" alt="{{ look_name | escape }}" loading="{{ img_loading }}" decoding="async" draggable="false" data-model-image>
     {%- else -%}
       <svg class="rw__sil" viewBox="0 0 225 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="{{ look_name | escape }}" focusable="false">
         {%- case sv -%}
@@ -164,7 +180,13 @@
       assign pin_y = block.settings[yk] | default: 50
       assign tag = block.settings[tk] | strip
       assign cv = pp.selected_or_first_available_variant
-      assign direct = pp.has_only_default_variant
+      comment
+        A product with a single variant has nothing to choose, so it is added directly (no picker).
+      endcomment
+      assign direct = false
+      if pp.variants.size == 1
+        assign direct = true
+      endif
       assign picker_id = 'Picker-' | append: sid | append: '-' | append: block.id | append: '-' | append: pn
       assign material = pp.metafields.dp.leather_type.value | default: pp.type | default: pp.vendor
       if pp.available
@@ -194,8 +216,8 @@
           <span class="rw__price"><span data-rw-price>{{ cv.price | money }}</span>{%- unless pp.available -%}<span class="rw__soldout">{{ str_soldout }}</span>{%- endunless -%}</span>
         </div>
         <button type="button" class="rw__add" data-rw-add{% unless direct %} aria-expanded="false" aria-controls="{{ picker_id }}"{% endunless %}
-          {%- if pp.available %} aria-label="{{ 'runway.add_aria' | t: title: pp.title | escape }}"{% else %} aria-label="{{ 'runway.soldout_aria' | t: title: pp.title | escape }}" disabled{% endif %}
-          data-added-label="{{ 'runway.added_aria' | t: title: pp.title | escape }}">
+          {%- if pp.available %} aria-label="{{ 'runway.add_aria' | t: title: pp.title }}"{% else %} aria-label="{{ 'runway.soldout_aria' | t: title: pp.title }}" disabled{% endif %}
+          data-added-label="{{ 'runway.added_aria' | t: title: pp.title }}">
           <svg class="rw__i-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
           <svg class="rw__i-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
           <svg class="rw__i-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
@@ -207,7 +229,7 @@
                 {%- if pp.featured_image -%}{{ pp.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
               </span>
               <span class="rw__picker-meta"><span class="rw__picker-title">{{ p_title }}</span><span class="rw__picker-price" data-rw-price>{{ cv.price | money }}</span></span>
-              <button type="button" class="rw__pick-close" data-rw-pick-close aria-label="{{ str_close_picker | escape }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+              <button type="button" class="rw__pick-close" data-rw-pick-close aria-label="{{ str_close_picker }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
             </div>
             {%- for option in pp.options_with_values -%}
               {%- assign oi = forloop.index0 -%}
@@ -217,13 +239,13 @@
                 <div class="rw__vals">
                   {%- for value in option.values -%}
                     {%- assign val = value.name | default: value -%}
-                    <label class="rw__pill"><input type="radio" name="{{ oname }}" value="{{ val | escape }}" data-rw-option="{{ oi }}"{% if cv.options[oi] == val %} checked{% endif %}><span class="rw__pill-label">{{ val | escape }}</span></label>
+                    <label class="rw__pill"><input type="radio" name="{{ oname }}" value="{{ val | escape }}" data-rw-option="{{ oi }}"{% if cv.options[oi] == val %} checked{% endif %}><span class="rw__pill-label">{{ val | escape }}<span class="rw__sr" data-rw-na hidden>, {{ 'runway.option_unavailable' | t }}</span></span></label>
                   {%- endfor -%}
                 </div>
               </fieldset>
             {%- endfor -%}
             <script type="application/json" data-rw-variants>[{%- for v in pp.variants -%}{"id":{{ v.id }},"a":{{ v.available }},"p":{{ v.price }},"o":{{ v.options | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]</script>
-            <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="{{ str_add | escape }}" data-soldout="{{ str_soldout | escape }}">{{ str_add }}</span><span class="rw__sr"> — {{ p_title }}</span></button>
+            <button type="button" class="rw__confirm" data-rw-confirm><span data-rw-confirm-label data-add="{{ str_add }}" data-soldout="{{ str_soldout }}">{{ str_add }}</span><span class="rw__sr"> — {{ p_title }}</span></button>
           </div>
         {%- endif -%}
       </li>
@@ -241,25 +263,26 @@
       assign bundle_total = total | times: keep | divided_by: 100
     endif
     assign bundle_money = bundle_total | money
+    assign avail_text = 'runway.pieces' | t: count: avail_count
   -%}
 
   {%- capture body_html -%}
     <div class="rw__model" data-rw-model data-index="{{ i }}" aria-hidden="true">
       <span class="rw__shadow"></span>
       <div class="rw__figure" style="--rw-ar:0.5625">
-        <div class="rw__art">{{ media_html }}<button type="button" class="rw__hit" data-rw-go="{{ i }}" aria-label="{{ look_label | escape }}" tabindex="-1"></button></div>
+        <div class="rw__art">{{ media_html }}<button type="button" class="rw__hit" data-rw-go="{{ i }}" aria-label="{{ look_label }}" tabindex="-1"></button></div>
       </div>
     </div>
   {%- endcapture -%}
 
   {%- capture hero_html -%}
-    <div class="rw__hero{% if i == 0 %} is-on{% endif %}" data-rw-hero data-index="{{ i }}" data-block-id="{{ block.id }}" data-name="{{ look_name | escape }}" data-label="{{ look_label | escape }}"{% if model != blank %} data-probe="{{ model | image_url: width: 640 }}"{% endif %}{% unless i == 0 %} aria-hidden="true"{% endunless %} {{ block.shopify_attributes }}>
+    <div class="rw__hero{% if i == 0 %} is-on{% endif %}" data-rw-hero data-index="{{ i }}" data-block-id="{{ block.id }}" data-name="{{ look_name | escape }}" data-label="{{ look_label }}"{% if model != blank %} data-probe="{{ model | image_url: width: 640 }}"{% endif %}{% unless i == 0 %} aria-hidden="true"{% endunless %} {{ block.shopify_attributes }}>
       <div class="rw__morph">
         <span class="rw__shadow"></span>
         <div class="rw__figure" style="--rw-ar:0.5625">
           <div class="rw__art">
             {%- if i == 0 and model != blank -%}{{ media_html | replace_first: 'loading="eager"', 'loading="eager" fetchpriority="high"' }}{%- else -%}{{ media_html }}{%- endif -%}
-            <button type="button" class="rw__zoom" data-rw-zoom aria-label="{{ 'runway.view_look' | t: name: look_name | escape }}" tabindex="{% if i == 0 %}0{% else %}-1{% endif %}"></button>
+            <button type="button" class="rw__zoom" data-rw-zoom aria-label="{{ 'runway.view_look' | t: name: look_name }}" tabindex="{% if i == 0 %}0{% else %}-1{% endif %}"></button>
             <div class="rw__pins">{{ pins_html }}</div>
           </div>
         </div>
@@ -268,11 +291,11 @@
   {%- endcapture -%}
 
   {%- capture tick_html -%}
-    <button type="button" class="rw__tick" data-rw-tick="{{ i }}" aria-current="{% if i == 0 %}true{% else %}false{% endif %}" aria-label="{{ look_label | escape }}"><span class="rw__tick-bar"></span><span class="rw__tick-label">{{ num_pad }}<span class="rw__tick-name">&nbsp;&nbsp;{{ look_name | escape }}</span></span></button>
+    <button type="button" class="rw__tick" data-rw-tick="{{ i }}" aria-current="{% if i == 0 %}true{% else %}false{% endif %}" aria-label="{{ look_label }}"><span class="rw__tick-bar"></span><span class="rw__tick-label">{{ num_pad }}<span class="rw__tick-name">&nbsp;&nbsp;{{ look_name | escape }}</span></span></button>
   {%- endcapture -%}
 
   {%- capture panel_html -%}
-    <div class="rw__look-panel{% if i == 0 %} is-in{% endif %}" data-rw-panel="{{ i }}"{% unless i == 0 %} hidden{% endunless %}>
+    <div class="rw__look-panel{% if i == 0 %} is-in{% else %} is-later{% endif %}" data-rw-panel="{{ i }}">
       <div class="rw__mhead"><span class="rw__mhead-title">{{ look_name | escape }}</span><span class="rw__label">{{ pieces_text }}</span></div>
       <ul class="rw__items" role="list">
         {%- if piece_count == 0 -%}
@@ -284,11 +307,12 @@
       {%- if piece_count > 0 -%}
         <div class="rw__bundle{% if s.panel_rule %} has-rule{% endif %}">
           <p class="rw__msg" data-rw-msg role="status" aria-live="polite"></p>
+          {%- if avail_count > 0 -%}
           <div class="rw__bundle-row">
             <div class="rw__bundle-copy">
               <span class="rw__bundle-title">{{ bundle_title | escape }}</span>
               <span class="rw__bundle-note">
-                {%- if show_save -%}{{ 'runway.bundle_save' | t: count: avail_count, percent: discount }}{%- else -%}{{ 'runway.bundle_note' | t: pieces: pieces_text }}{%- endif -%}
+                {%- if show_save -%}{{ 'runway.bundle_save' | t: count: avail_count, percent: discount }}{%- else -%}{{ 'runway.bundle_note' | t: pieces: avail_text }}{%- endif -%}
               </span>
             </div>
             <div class="rw__bundle-price">
@@ -296,12 +320,13 @@
               <strong data-rw-total>{{ bundle_money }}</strong>
             </div>
           </div>
+          {%- endif -%}
           <button type="button" class="rw__cta" data-rw-all{% if avail_count == 0 %} disabled{% endif %}>
             {%- if avail_count == 0 -%}
               <span class="rw__cta-add rw__cta-out">{{ str_soldout }}</span>
             {%- else -%}
               <span class="rw__cta-add">{{ str_cta }}</span>
-              <span class="rw__cta-m" data-tpl="{{ 'runway.cta_mobile' | t: total: '[total]' | escape }}">{{ 'runway.cta_mobile' | t: total: bundle_money }}</span>
+              <span class="rw__cta-m" data-tpl="{{ 'runway.cta_mobile' | t: total: '[total]' }}">{{ 'runway.cta_mobile' | t: total: bundle_money }}</span>
               <span class="rw__cta-done">{{ str_done }}</span>
               <svg class="rw__i-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
               <svg class="rw__i-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
@@ -363,13 +388,13 @@
   data-after-add="{{ s.after_add }}"
   data-discount="{{ discount }}"
   data-currency="{{ cart.currency.iso_code }}"
-  data-msg-choose="{{ 'runway.choose' | t | escape }}"
-  data-msg-error="{{ 'runway.error' | t | escape }}"
-  data-msg-soldout="{{ str_soldout | escape }}"
-  data-msg-unavailable="{{ 'runway.unavailable' | t | escape }}"
-  data-msg-added-one="{{ 'runway.added_one' | t | escape }}"
-  data-msg-added-some="{{ 'runway.added_some' | t | escape }}"
-  data-msg-added-look="{{ 'runway.added_look' | t | escape }}"
+  data-msg-choose="{{ 'runway.choose' | t }}"
+  data-msg-error="{{ 'runway.error' | t }}"
+  data-msg-soldout="{{ str_soldout }}"
+  data-msg-unavailable="{{ 'runway.unavailable' | t }}"
+  data-msg-added-one="{{ 'runway.added_one' | t }}"
+  data-msg-added-some="{{ 'runway.added_some' | t }}"
+  data-msg-added-look="{{ 'runway.added_look' | t }}"
   style="--rw-c-stage:{{ s.c_stage }};--rw-c-panel:{{ s.c_panel }};--rw-c-text:{{ s.c_text }};--rw-c-muted:{{ s.c_muted }};--rw-c-accent:{{ s.c_accent }};--rw-c-on-accent:{{ s.c_on_accent }};--rw-c-line:{{ s.c_line }};--rw-h-d:{{ s.title_size_d }}px;--rw-h-m:{{ s.title_size_m }}px;--rw-thumb-d:{{ s.thumb_d }}px;--rw-thumb-m:{{ s.thumb_m }}px;--rw-thumb-radius:{{ s.thumb_radius }}px;--rw-panel-w:{{ s.panel_width }}px;--rw-btn-radius:{{ s.btn_radius }}px;--rw-pill-radius:{{ s.pill_radius }}px;--rw-add-radius:{{ s.add_radius }}px;--rw-bar-r:{{ s.bar_radius }}px;--rw-speed:{{ s.speed }}s;--rw-ax:40%;--rw-progress:{{ progress | round: 3 }}"
 >
   <svg class="rw__defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -392,7 +417,7 @@
           <span class="rw__sr" aria-live="polite" aria-atomic="true" data-rw-live></span>
         </div>
 
-        <div class="rw__stage" data-rw-stage tabindex="0" role="region" aria-roledescription="{{ 'runway.carousel' | t | escape }}" aria-label="{{ carousel_label | escape }}">
+        <div class="rw__stage" data-rw-stage tabindex="0" role="region" aria-roledescription="{{ 'runway.carousel' | t }}" aria-label="{{ carousel_label }}">
           <div class="rw__actors" data-rw-actors>{{ actors_html }}</div>
           <div class="rw__heroes" data-rw-heroes>{{ heroes_html }}</div>
           <span class="rw__sweep" aria-hidden="true"></span>
@@ -401,22 +426,22 @@
         </div>
 
         <div class="rw__controls">
-          <button type="button" class="rw__icon" data-rw-prev aria-label="{{ 'runway.prev' | t | escape }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H1M7 1L1 7l6 6"/></svg></button>
+          <button type="button" class="rw__icon" data-rw-prev aria-label="{{ 'runway.prev' | t }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M25 7H1M7 1L1 7l6 6"/></svg></button>
           <div class="rw__ticks">{{ ticks_html }}</div>
-          <button type="button" class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="{{ 'runway.autoplay' | t | escape }}">
+          <button type="button" class="rw__icon rw__auto" data-rw-auto aria-pressed="false" aria-label="{{ 'runway.autoplay' | t }}">
             <svg class="rw__i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>
             <svg class="rw__i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z"/></svg>
           </button>
-          <button type="button" class="rw__icon" data-rw-next aria-label="{{ 'runway.next' | t | escape }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg></button>
+          <button type="button" class="rw__icon" data-rw-next aria-label="{{ 'runway.next' | t }}"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 7h24M19 1l6 6-6 6"/></svg></button>
         </div>
 
-        <div class="rw__lb" data-rw-lb data-word="{{ 'runway.look' | t | escape }}" role="region" aria-label="{{ 'runway.view_look_region' | t | escape }}" aria-hidden="true" inert>
-          <div class="rw__lb-stage" data-rw-lb-stage></div>
+        <div class="rw__lb" data-rw-lb data-word="{{ 'runway.look' | t }}" role="region" aria-label="{{ 'runway.view_look_region' | t }}" aria-hidden="true" inert>
           <div class="rw__lb-top">
             <p class="rw__lb-cap"><span class="rw__lb-kicker" data-rw-lb-kicker></span><span class="rw__lb-name" data-rw-lb-name></span></p>
-            <button type="button" class="rw__lb-close" data-rw-zoom-close aria-label="{{ 'runway.close' | t | escape }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+            <button type="button" class="rw__lb-close" data-rw-zoom-close aria-label="{{ 'runway.close' | t }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
           </div>
-          <p class="rw__lb-hint">{{ 'runway.hint' | t }}</p>
+          <div class="rw__lb-stage" data-rw-lb-stage></div>
+          <p class="rw__lb-hint"><span class="rw__lb-hint-touch">{{ 'runway.hint' | t }}</span><span class="rw__lb-hint-pointer">{{ 'runway.hint_pointer' | t }}</span></p>
         </div>
       </div>
 
@@ -498,7 +523,7 @@
     },
     {
       "type": "range", "id": "bundle_discount_percent", "label": "Bundle discount shown", "min": 0, "max": 50, "step": 1, "unit": "%", "default": 0,
-      "info": "Use only if a real automatic discount applies at checkout (EU price rules). 0 = plain total, no strikethrough."
+      "info": "Set this only when an automatic discount with exactly this percentage exists in Shopify admin → Discounts. The theme cannot check that it exists. 0 = plain total, no strikethrough."
     },
 
     { "type": "header", "content": "Colours" },
