@@ -20,8 +20,8 @@
 .dp-pdp__grid { display: grid; gap: 28px; align-items: start; }
 @media (min-width: 1100px) {
   .dp-pdp__grid { grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr); gap: 64px; }
-  .dp-pdp__info { position: sticky; top: calc(var(--dp-header-h, 80px) + 16px); align-self: start; max-height: calc(100vh - var(--dp-header-h, 80px) - 32px); overflow: auto; scrollbar-width: none; }
-  .dp-pdp__info::-webkit-scrollbar { display: none; }
+  /* Sticks while it fits; a column taller than the viewport simply scrolls with the page (no hidden inner scroll area). */
+  .dp-pdp__info { position: sticky; top: calc(var(--dp-header-h, 80px) + 16px); align-self: start; }
 }
 
 /* ---------- gallery ---------- */
@@ -87,6 +87,7 @@
 .dp-lightbox__close { position: absolute; top: 16px; right: 16px; z-index: 2; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(5,5,5,.6); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
 .dp-lightbox__close:hover { background: #fff; color: #000; }
 .dp-lightbox__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dp-lightbox__stage:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
 /* ---------- info column ---------- */
 .dp-pdp__info-inner { display: grid; gap: 22px; padding-bottom: 8px; }
@@ -115,7 +116,13 @@
 .dp-pillopt input:active + .dp-pillopt__label { transform: scale(.96); }
 .dp-pillopt.is-soldout .dp-pillopt__label { color: rgba(255,255,255,.5); text-decoration: line-through; border-style: dashed; }
 .dp-pillopt.is-soldout input:checked + .dp-pillopt__label { color: #000; }
-.dp-pillopt.is-missing .dp-pillopt__label { opacity: .4; }
+.dp-pillopt.is-missing .dp-pillopt__label { opacity: .55; }
+.dp-opt__guide { display: inline-block; margin-top: 12px; padding: 4px 0; font-size: 13px; }
+
+/* Without JavaScript the option pills cannot choose the variant, so a plain variant select replaces them. */
+html.no-js .dp-pform__options { display: none; }
+.dp-opt--select { display: grid; gap: 10px; }
+.dp-opt__selectlabel { color: var(--p-mute); }
 
 /* quantity */
 .dp-pdp .dp-qty { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: auto; border: 0; border-radius: 0; }
@@ -178,7 +185,12 @@
 .dp-sticky__price { margin: 2px 0 0; font-size: 12px; color: var(--p-mute); }
 .dp-sticky__btn { min-height: 48px; padding: 0 22px; flex: none; }
 .dp-sticky__btn:disabled { opacity: .6; cursor: not-allowed; }
-@media (max-width: 749px) { .dp-sticky { display: block; } }
+@media (max-width: 749px) {
+  .dp-sticky { display: block; }
+  /* Room for the bar so the page end is never hidden under it, and focused elements scroll clear of it (WCAG 2.4.11). */
+  body:has(.dp-sticky) { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  html:has(.dp-sticky.is-visible) { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+}
 
 /* related */
 .dp-rel { display: block; background: #050505; color: #fff; padding: 56px 0 96px; }
@@ -191,6 +203,19 @@
   .dp-pdp *, .dp-pdp *::before, .dp-pdp *::after, .dp-sticky, .dp-lightbox *, .dp-rel * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .dp-atc:hover:not(:disabled) { transform: none; }
   .dp-gal__track { scroll-behavior: auto; }
+  .dp-acc__item::details-content { transition: none; }
+}
+
+/* Windows high contrast: shapes drawn with backgrounds need a system-colour outline instead. */
+@media (forced-colors: active) {
+  .dp-pillopt__label { border-color: CanvasText; }
+  .dp-pillopt input:checked + .dp-pillopt__label { outline: 2px solid Highlight; outline-offset: 2px; }
+  .dp-pillopt.is-soldout .dp-pillopt__label, .dp-pillopt.is-missing .dp-pillopt__label { color: GrayText; border-color: GrayText; }
+  .dp-gal__thumb.is-current { outline: 2px solid Highlight; outline-offset: 2px; }
+  .dp-acc__sign::before, .dp-acc__sign::after { background: CanvasText; }
+  .dp-atc { border: 1px solid ButtonText; }
+  .dp-qty__ctrl, .dp-gal__nav, .dp-lightbox__close { border-color: ButtonText; }
+  .dp-scrub__rotate input::-webkit-slider-runnable-track { background: CanvasText; }
 }
 
 /* EU harmonised legal-guarantee notice (Reg. (EU) 2025/1960) */

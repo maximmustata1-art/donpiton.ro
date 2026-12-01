@@ -21,6 +21,16 @@
   endif
 
   comment
+    Size-guide link: shown under options whose name is in the list (case-insensitive) when a guide page is chosen.
+  endcomment
+  assign size_names = section.settings.size_option_names | downcase | split: ','
+  assign size_guide = section.settings.size_guide_page
+
+  assign qty_rule = current_variant.quantity_rule
+  assign qty_min = qty_rule.min | default: 1
+  assign qty_step = qty_rule.increment | default: 1
+
+  comment
     Scrub (360°) source: direct URL wins, else the uploaded video file's mp4 source.
   endcomment
   assign scrub_url = mf.scrub_video_url.value
@@ -38,14 +48,15 @@
   assign after_add_open = section.settings.open_cart_after_add
 -%}
 
-<dp-product class="dp-pdp" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-open-cart="{{ after_add_open }}" data-scheme="dark">
+<dp-product class="dp-pdp" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-open-cart="{{ after_add_open }}" data-scheme="dark"
+  data-label-option-unavailable="{{ 'products.option_unavailable' | t | escape }}">
   <nav class="dp-pdp__crumbs dp-container" aria-label="{{ 'products.breadcrumb_label' | t }}">
     <ol>
       <li><a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a></li>
       {%- if collection != blank -%}
         <li><a href="{{ collection.url }}">{{ collection.title }}</a></li>
       {%- endif -%}
-      <li aria-current="page"><span>{{ product.title }}</span></li>
+      <li aria-current="page"><span>{{ product.title | escape }}</span></li>
     </ol>
   </nav>
 
@@ -65,31 +76,63 @@
           {%- endif -%}
         </div>
 
-        <h1 class="dp-pdp__title" data-dp-scramble-title>{{ product.title }}</h1>
+        <h1 class="dp-pdp__title">{{ product.title | escape }}</h1>
 
-        <div class="dp-pdp__price" data-dp-price aria-live="polite">
+        <div class="dp-pdp__price" data-dp-price>
           {%- render 'dp-price', product: product, variant: current_variant -%}
         </div>
 
         {%- form 'product', product, id: form_id, class: 'dp-pform', novalidate: 'novalidate', data-dp-form: 'product' -%}
-          <input type="hidden" name="id" value="{{ current_variant.id }}" data-dp-variant-id>
+          {%- comment -%}
+            Products with options: the variant id is named by dp-product.js, so that without JavaScript
+            only the <noscript> select below is posted (the radios alone cannot tell the cart which variant).
+          {%- endcomment -%}
+          <input type="hidden" {% if product.has_only_default_variant %}name="id" {% endif %}value="{{ current_variant.id }}" data-dp-variant-id>
 
           {%- unless product.has_only_default_variant -%}
             <div class="dp-pform__options">
               {%- for option in product.options_with_values -%}
                 <fieldset class="dp-opt" data-dp-option="{{ forloop.index0 }}">
-                  <legend class="dp-label">{{ option.name }}<span class="dp-opt__sel" data-dp-opt-selected>{{ option.selected_value }}</span></legend>
+                  <legend class="dp-label">{{ option.name | escape }}<span class="dp-opt__sel" data-dp-opt-selected>{{ option.selected_value | escape }}</span></legend>
                   <div class="dp-opt__vals">
                     {%- for value in option.values -%}
-                      <label class="dp-pillopt">
-                        <input type="radio" name="dp-opt-{{ section.id }}-{{ forloop.parentloop.index0 }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
-                        <span class="dp-pillopt__label">{{ value }}</span>
+                      {%- liquid
+                        assign val_state = ''
+                        if value.variant == blank
+                          assign val_state = ' is-missing'
+                        elsif value.available == false
+                          assign val_state = ' is-soldout'
+                        endif
+                      -%}
+                      <label class="dp-pillopt{{ val_state }}">
+                        <input type="radio" name="dp-opt-{{ section.id }}-{{ forloop.parentloop.index0 }}" value="{{ value | escape }}" {% if value.selected %}checked{% endif %}>
+                        <span class="dp-pillopt__label">{{ value | escape }}<span class="dp-sr" data-dp-opt-state>{% if val_state != '' %}, {{ 'products.option_unavailable' | t }}{% endif %}</span></span>
                       </label>
                     {%- endfor -%}
                   </div>
+                  {%- if size_guide != blank -%}
+                    {%- assign opt_name = option.name | downcase | strip -%}
+                    {%- for n in size_names -%}
+                      {%- assign n_clean = n | strip -%}
+                      {%- if n_clean != blank and n_clean == opt_name -%}
+                        <a class="dp-link dp-opt__guide" href="{{ size_guide.url }}">{{ 'products.size_guide' | t }}</a>
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
                 </fieldset>
               {%- endfor -%}
             </div>
+            <noscript>
+              <div class="dp-opt dp-opt--select">
+                <label class="dp-label dp-opt__selectlabel" for="{{ form_id }}-id">{{ product.options | join: ' / ' | escape }}</label>
+                <select class="dp-select" id="{{ form_id }}-id" name="id">
+                  {%- for v in product.variants -%}
+                    <option value="{{ v.id }}"{% if v.id == current_variant.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} — {{ 'products.sold_out' | t }}{% endunless %}</option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            </noscript>
           {%- endunless -%}
 
           <div class="dp-pform__buy">
@@ -98,26 +141,28 @@
                 <span class="dp-label dp-qty__label" id="{{ form_id }}-qty">{{ 'products.quantity' | t }}</span>
                 <div class="dp-qty__ctrl" role="group" aria-labelledby="{{ form_id }}-qty">
                   <button type="button" class="dp-qty__btn" data-dp-qty-minus aria-label="{{ 'products.quantity_decrease' | t }}">−</button>
-                  <input class="dp-qty__input" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric" data-dp-qty-input aria-labelledby="{{ form_id }}-qty">
+                  <input class="dp-qty__input" type="number" name="quantity" value="{{ qty_min }}" min="{{ qty_min }}"{% if qty_rule.max != blank %} max="{{ qty_rule.max }}"{% endif %} step="{{ qty_step }}" inputmode="numeric" data-dp-qty-input aria-labelledby="{{ form_id }}-qty">
                   <button type="button" class="dp-qty__btn" data-dp-qty-plus aria-label="{{ 'products.quantity_increase' | t }}">+</button>
                 </div>
               </div>
             {%- else -%}
-              <input type="hidden" name="quantity" value="1" data-dp-qty-input>
+              <input type="hidden" name="quantity" value="{{ qty_min }}" data-dp-qty-input>
             {%- endif -%}
 
             <button type="submit" class="dp-atc" data-dp-atc {% unless current_variant.available %}disabled{% endunless %}
               data-label-add="{{ 'products.add_to_cart' | t | escape }}" data-label-adding="{{ 'products.adding' | t | escape }}"
-              data-label-added="{{ 'products.added' | t | escape }}" data-label-sold="{{ 'products.sold_out' | t | escape }}" data-label-unavailable="{{ 'products.unavailable' | t | escape }}">
+              data-label-added="{{ 'products.added' | t | escape }}" data-label-sold="{{ 'products.sold_out' | t | escape }}" data-label-unavailable="{{ 'products.unavailable' | t | escape }}"
+              data-label-error="{{ 'products.error_generic' | t | escape }}">
               <span class="dp-atc__label" data-dp-atc-label>{%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</span>
               <span class="dp-atc__shine" aria-hidden="true"></span>
             </button>
 
             {%- if checkout_on -%}
-              <div class="dp-pform__checkout" data-dp-checkout>{{ form | payment_button }}</div>
+              <div class="dp-pform__checkout" data-dp-checkout{% unless current_variant.available %} hidden{% endunless %}>{{ form | payment_button }}</div>
             {%- endif -%}
           </div>
           <p class="dp-pform__error" data-dp-error role="alert" hidden></p>
+          <p class="dp-sr" role="status" data-dp-variant-status></p>
         {%- endform -%}
 
         <ul class="dp-promise" aria-label="{{ 'products.delivery_label' | t }} / {{ 'products.returns_label' | t }}">
@@ -130,7 +175,8 @@
         {%- if settings.legal_guarantee_image != blank or settings.legal_guarantee_text != blank -%}
           <div class="dp-guarantee">
             {%- if settings.legal_guarantee_image != blank -%}
-              {%- capture g_alt -%}{{ settings.legal_guarantee_text | default: 'Garanție legală de conformitate' | strip_html | escape }}{%- endcapture -%}
+              {%- assign g_alt_fallback = 'products.guarantee_alt' | t -%}
+              {%- capture g_alt -%}{{ settings.legal_guarantee_text | default: g_alt_fallback | strip_html | escape }}{%- endcapture -%}
               {%- if settings.legal_guarantee_url != blank -%}<a href="{{ settings.legal_guarantee_url }}">{%- endif -%}
               {{ settings.legal_guarantee_image | image_url: width: 840 | image_tag: loading: 'lazy', widths: '420, 640, 840', sizes: '(min-width: 1100px) 420px, 90vw', alt: g_alt, class: 'dp-guarantee__img' }}
               {%- if settings.legal_guarantee_url != blank -%}</a>{%- endif -%}
@@ -139,7 +185,11 @@
             {%- endif -%}
           </div>
         {%- endif -%}
-        <p class="dp-pdp__paynote">{%- if settings.payment_note != blank -%}{{ settings.payment_note }}{%- else -%}{{ 'products.payment_note' | t }}{%- endif -%}</p>
+        <p class="dp-pdp__paynote">
+          {%- if settings.payment_note != blank -%}{{ settings.payment_note | escape }}
+          {%- elsif cart.taxes_included -%}{{ 'products.payment_note' | t }}
+          {%- else -%}{{ 'products.payment_note_plain' | t }}{%- endif -%}
+        </p>
 
         {%- if section.settings.show_sku and current_variant.sku != blank -%}
           <p class="dp-pdp__sku dp-label"><span>{{ 'products.sku' | t }}</span> <span data-dp-sku>{{ current_variant.sku }}</span></p>
@@ -157,7 +207,8 @@
             <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
               <summary><span class="dp-label">{{ 'products.accordion.material' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
               <div class="dp-acc__body">
-                {%- if leather != blank -%}<p>{{ leather | escape }}</p>{%- else -%}<p>{{ 'products.material_missing' | t }}</p>{%- endif -%}
+                {%- comment -%} The genuine-exotic line below is driven by the flag alone; no material text is guessed when the field is empty. {%- endcomment -%}
+                {%- if leather != blank -%}<p>{{ leather | escape }}</p>{%- endif -%}
                 {%- if genuine == true -%}<p class="dp-acc__note dp-label">{{ 'products.genuine_exotic' | t }}</p>{%- endif -%}
               </div>
             </details>
@@ -192,23 +243,13 @@
             </details>
           {%- endif -%}
 
-          <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
-            <summary><span class="dp-label">{{ 'products.accordion.safety' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
-            <div class="dp-acc__body">
-              {%- if gpsr != blank -%}
-                <p>{{ gpsr | escape | newline_to_br }}</p>
-              {%- elsif settings.legal_company_name != blank -%}
-                <p><span class="dp-label">{{ 'products.safety_trader' | t }}</span><br>
-                  {{ settings.legal_company_name }}
-                  {%- if settings.legal_cui != blank -%}<br>CUI {{ settings.legal_cui }}{%- endif -%}
-                  {%- if settings.legal_address != blank -%}<br>{{ settings.legal_address | escape | newline_to_br }}{%- endif -%}
-                  {%- if settings.legal_email != blank -%}<br><a class="dp-link" href="mailto:{{ settings.legal_email }}">{{ settings.legal_email }}</a>{%- endif -%}
-                </p>
-              {%- else -%}
-                <p>{{ 'products.safety_fallback' | t }}</p>
-              {%- endif -%}
-            </div>
-          </details>
+          {%- comment -%} GPSR: the product's own data, else the store-wide manufacturer / EU responsible person; hidden when both are empty. {%- endcomment -%}
+          {%- if gpsr != blank -%}
+            <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
+              <summary><span class="dp-label">{{ 'products.accordion.safety' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
+              <div class="dp-acc__body"><p>{{ gpsr | escape | newline_to_br }}</p></div>
+            </details>
+          {%- endif -%}
 
           <details class="dp-acc__item" name="dp-acc-{{ section.id }}">
             <summary><span class="dp-label">{{ 'products.accordion.shipping' | t }}</span><span class="dp-acc__sign" aria-hidden="true"></span></summary>
@@ -231,7 +272,7 @@
     <div class="dp-sticky" data-dp-sticky aria-hidden="true" inert>
       <div class="dp-sticky__inner dp-glass">
         <div class="dp-sticky__txt">
-          <p class="dp-sticky__title">{{ product.title }}</p>
+          <p class="dp-sticky__title">{{ product.title | escape }}</p>
           <p class="dp-sticky__price" data-dp-sticky-price>{{ current_variant.price | money }}</p>
         </div>
         <button type="button" class="dp-sticky__btn dp-btn" data-dp-sticky-atc data-label="{{ 'products.sticky_label' | t | escape }}" {% unless current_variant.available %}disabled{% endunless %}>{%- if current_variant.available -%}{{ 'products.sticky_label' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</button>
@@ -242,7 +283,7 @@
   <script type="application/json" data-dp-variants>
     [
       {%- for v in product.variants -%}
-        { "id": {{ v.id }}, "available": {{ v.available | json }}, "options": {{ v.options | json }}, "sku": {{ v.sku | json }}, "media": {{ v.featured_media.id | json }}, "price": {{ v.price | json }} }{% unless forloop.last %},{% endunless %}
+        { "id": {{ v.id }}, "available": {{ v.available | json }}, "options": {{ v.options | json }}, "sku": {{ v.sku | json }}, "media": {{ v.featured_media.id | json }}, "price": {{ v.price | json }}, "qmin": {{ v.quantity_rule.min | default: 1 | json }}, "qmax": {{ v.quantity_rule.max | json }}, "qstep": {{ v.quantity_rule.increment | default: 1 | json }} }{% unless forloop.last %},{% endunless %}
       {%- endfor -%}
     ]
   </script>
@@ -263,6 +304,8 @@
     { "type": "checkbox", "id": "show_sku", "label": "Show product code (SKU)", "default": false },
     { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons (Shop Pay, Apple Pay…)", "default": true },
     { "type": "checkbox", "id": "open_cart_after_add", "label": "Open the cart drawer after adding", "default": true, "info": "Off = stay on the page and only show a confirmation." },
+    { "type": "page", "id": "size_guide_page", "label": "Size guide page", "info": "Linked under the size option (e.g. the page using the 'page.guide' template)." },
+    { "type": "text", "id": "size_option_names", "label": "Option names that get the size-guide link", "default": "Mărime, Size", "info": "Comma-separated, not case-sensitive." },
     { "type": "richtext", "id": "shipping_extra", "label": "Extra text in 'Livrare și retur'", "info": "Optional. Delivery and returns promises come from Theme settings." },
     { "type": "header", "content": "Gallery" },
     { "type": "checkbox", "id": "enable_zoom", "label": "Allow zoom (click image)", "default": true },
