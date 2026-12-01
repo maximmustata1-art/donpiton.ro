@@ -261,7 +261,9 @@ body[data-dp-scheme="light"] .dp-localization__lang:not([aria-current="true"]):n
 .dp-header--light .dp-header__actions { gap: 8px; }
 .dp-header--light .dp-header__cart { height: 40px; padding: 0 20px; font-size: 14px; }
 .dp-header--light .dp-header__cart::before { inset: -2px 0; }
-@media (min-width: 750px) {
+/* The light (Runway) header shows its text navigation only where it fits beside the actions;
+   on tablets the Menu button carries the same links. */
+@media (min-width: 1024px) {
   .dp-header__nav { display: block; }
 }
 @media (max-width: 749px) {
