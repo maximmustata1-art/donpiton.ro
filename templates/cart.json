@@ -3,12 +3,14 @@
     "main": {
       "type": "dp-main-cart",
       "settings": {
-        "heading": "Coș",
+        "heading": "",
         "show_note": true,
         "show_dynamic_checkout": false,
         "empty_text": "rare by nature. scarce by design."
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

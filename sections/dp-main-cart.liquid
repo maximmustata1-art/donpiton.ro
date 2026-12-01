@@ -1,6 +1,6 @@
 {%- comment -%}
   dp-main-cart — full cart page (templates/cart.json).
-  Works without JS (form POST to /cart with updates[] + "Actualizează" + checkout).
+  Works without JS (form POST to /cart with updates[] + "Actualizează coșul" + checkout).
   With JS, <dp-cart-page> (dp-chrome.js) changes lines through DonPiton.cart.change
   and re-renders [data-dp-cart-content] via ?section_id=.
 {%- endcomment -%}
@@ -11,14 +11,15 @@
   endif
   assign dp_runway = settings.cart_runway_collection
   assign dp_vault = settings.cart_vault_collection
+  assign dp_t_title = 'cart.title' | t
 -%}
-<dp-cart-page class="dp-cart-page" data-section-id="{{ section.id }}">
+<dp-cart-page class="dp-cart-page" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t | escape }}">
   <div class="dp-container">
     <div data-dp-cart-content>
       <div class="dp-cart-page__head">
-        <h1 class="dp-cart-page__title" tabindex="-1" data-dp-cart-heading>{{ section.settings.heading | default: 'Coș' }}</h1>
+        <h1 class="dp-cart-page__title" tabindex="-1" data-dp-cart-heading>{{ section.settings.heading | default: dp_t_title }}</h1>
         {%- if cart.item_count > 0 -%}
-          <p class="dp-label">{{ 'cart.items_count' | t: items: cart.item_count }}</p>
+          <p class="dp-label">{{ 'cart.items_count' | t: count: cart.item_count }}</p>
         {%- endif -%}
       </div>
 
@@ -92,12 +93,19 @@
                     {%- for property in item.properties -%}
                       {%- assign dp_first = property.first | slice: 0 -%}
                       {%- if property.last != blank and dp_first != '_' -%}
-                        <p class="dp-line__meta">{{ property.first }}: {% if property.last contains '/uploads/' %}<a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>{% else %}{{ property.last }}{% endif %}</p>
+                        <p class="dp-line__meta">{{ property.first | escape }}: {% if property.last contains '/uploads/' %}<a href="{{ property.last | escape }}">{{ property.last | split: '/' | last | escape }}</a>{% else %}{{ property.last | escape }}{% endif %}</p>
                       {%- endif -%}
                     {%- endfor -%}
                     {%- for allocation in item.line_level_discount_allocations -%}
                       <p class="dp-line__meta">{{ allocation.discount_application.title }} (−{{ allocation.amount | money }})</p>
                     {%- endfor -%}
+                    {%- if item.unit_price_measurement -%}
+                      <p class="dp-line__meta">
+                        {{- item.unit_price | money }}/
+                        {%- if item.unit_price_measurement.reference_value != 1 -%}{{ item.unit_price_measurement.reference_value }}{%- endif -%}
+                        {{- item.unit_price_measurement.reference_unit -}}
+                      </p>
+                    {%- endif -%}
                     {%- if item.quantity > 1 -%}
                       {%- assign dp_each = item.final_price | money -%}
                       <p class="dp-line__meta">{{ 'cart.each' | t: price: dp_each }}</p>
@@ -115,7 +123,7 @@
                           min="0"
                           {% if dp_max != '' %}max="{{ dp_max }}"{% endif %}
                           inputmode="numeric"
-                          aria-label="{{ 'cart.quantity' | t }}"
+                          aria-label="{{ 'cart.quantity_for' | t: title: dp_title }}"
                           data-dp-qty-input
                         >
                         <button type="button" class="dp-qty__btn" data-dp-qty="plus" aria-label="{{ 'cart.increase' | t: title: dp_title }}"{% if dp_max != '' and item.quantity >= dp_max %} disabled{% endif %}>+</button>
@@ -144,7 +152,13 @@
                 <span>{{ 'cart.subtotal' | t }}</span>
                 <span>{{ cart.total_price | money_with_currency }}</span>
               </div>
-              <p class="dp-cart-sum__note">{{ 'cart.taxes_shipping' | t }}</p>
+              <p class="dp-cart-sum__note">
+                {%- if cart.taxes_included -%}
+                  {%- if shop.shipping_policy != blank -%}{{ 'cart.taxes_included_shipping_html' | t: link: shop.shipping_policy.url }}{%- else -%}{{ 'cart.taxes_included_shipping' | t }}{%- endif -%}
+                {%- else -%}
+                  {%- if shop.shipping_policy != blank -%}{{ 'cart.taxes_excluded_shipping_html' | t: link: shop.shipping_policy.url }}{%- else -%}{{ 'cart.taxes_excluded_shipping' | t }}{%- endif -%}
+                {%- endif -%}
+              </p>
             </div>
 
             {%- if section.settings.show_note -%}
@@ -185,6 +199,7 @@
               <a class="dp-btn" href="{{ routes.all_products_collection_url }}">{{ 'cart.empty_browse' | t }}</a>
             {%- endif -%}
           </div>
+          <a class="dp-link dp-cart-empty__home" href="{{ routes.root_url }}">{{ 'cart.empty_home' | t }}</a>
         </div>
       {%- endif -%}
     </div>
@@ -199,7 +214,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Coș"
+      "info": "Leave empty to use the translated word for cart."
     },
     {
       "type": "checkbox",

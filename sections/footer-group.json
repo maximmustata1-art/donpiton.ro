@@ -8,8 +8,8 @@
         "lead": "Primele capsule, piesele unicat și invitațiile private — înaintea tuturor.",
         "show_newsletter": true,
         "newsletter_text": "Un email rar, doar când apare ceva ce merită văzut.",
-        "consent_text": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.",
-        "success_text": "Mulțumim. Ești pe listă.",
+        "consent_text": "",
+        "success_text": "",
         "heading_1": "Magazin",
         "menu_1": "main-menu",
         "heading_2": "Informații",
@@ -17,7 +17,7 @@
         "heading_3": "Legal",
         "menu_3": "",
         "contact_heading": "Contact",
-        "withdrawal_label": "Retrageți-vă din contract aici",
+        "withdrawal_label": "",
         "show_anpc": true,
         "show_guarantee": true,
         "show_payments": true,
@@ -29,5 +29,7 @@
       }
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }

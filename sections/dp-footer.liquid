@@ -4,14 +4,15 @@
   columns + contact, prominent "Retragere din contract" button, ANPC SAL pictogram,
   payment icons, trader identity line, giant "don piton" wordmark, localization, © year.
 {%- endcomment -%}
+{%- comment -%}
+  The withdrawal link comes from the theme setting, otherwise from the page with the handle
+  "retragere" — only when that page exists, so the legally required link never leads to a 404.
+  When neither exists the theme editor shows a reminder.
+{%- endcomment -%}
 {%- liquid
-  assign dp_root = routes.root_url
-  if dp_root == '/'
-    assign dp_root = ''
-  endif
   assign dp_withdrawal = settings.legal_withdrawal_url
-  if dp_withdrawal == blank
-    assign dp_withdrawal = dp_root | append: '/pages/retragere'
+  if dp_withdrawal == blank and pages['retragere'] != blank
+    assign dp_withdrawal = pages['retragere'].url
   endif
   assign dp_email = settings.legal_email | default: shop.email
   assign dp_form_id = 'DpNewsletter-' | append: section.id
@@ -95,7 +96,7 @@
             assign dp_menu = section.settings[dp_menu_key]
           -%}
           {%- if dp_menu.links.size > 0 or i == 3 -%}
-            <nav class="dp-footer__col" aria-label="{{ dp_heading | escape }}">
+            <nav class="dp-footer__col"{% if dp_heading != blank %} aria-label="{{ dp_heading | escape }}"{% endif %}>
               {%- if dp_heading != blank -%}<p class="dp-label">{{ dp_heading }}</p>{%- endif -%}
               <ul class="dp-footer__list" role="list">
                 {%- if dp_menu.links.size > 0 -%}
@@ -108,7 +109,9 @@
                   {%- endfor -%}
                 {%- endif -%}
                 {%- if i == 3 -%}
-                  <li><a class="dp-link dp-link--quiet" href="{{ dp_withdrawal }}">{{ dp_withdrawal_label }}</a></li>
+                  {%- if dp_withdrawal != blank -%}
+                    <li><a class="dp-link dp-link--quiet" href="{{ dp_withdrawal }}">{{ dp_withdrawal_label }}</a></li>
+                  {%- endif -%}
                   <li data-dp-cookie-prefs-item hidden>
                     <button type="button" class="dp-link dp-link--quiet dp-footer__cookie" data-dp-cookie-prefs>{{ 'footer.cookie_settings' | t }}</button>
                   </li>
@@ -119,7 +122,9 @@
         {%- endfor -%}
 
         <div class="dp-footer__col">
-          <p class="dp-label">{{ section.settings.contact_heading }}</p>
+          {%- if section.settings.contact_heading != blank -%}
+            <p class="dp-label">{{ section.settings.contact_heading }}</p>
+          {%- endif -%}
           <address class="dp-footer__contact">
             <ul class="dp-footer__list" role="list">
               {%- if dp_email != blank -%}<li><a class="dp-link dp-link--quiet" href="mailto:{{ dp_email }}">{{ dp_email }}</a></li>{%- endif -%}
@@ -137,10 +142,14 @@
     </div>
 
     <div class="dp-footer__legal-row">
-      <a class="dp-btn dp-footer__withdraw" href="{{ dp_withdrawal }}">
-        <span data-dp-scramble aria-hidden="true">{{ dp_withdrawal_label }}</span>
-        <span class="dp-sr">{{ dp_withdrawal_label }}</span>
-      </a>
+      {%- if dp_withdrawal != blank -%}
+        <a class="dp-btn dp-footer__withdraw" href="{{ dp_withdrawal }}">
+          <span data-dp-scramble aria-hidden="true">{{ dp_withdrawal_label }}</span>
+          <span class="dp-sr">{{ dp_withdrawal_label }}</span>
+        </a>
+      {%- elsif request.design_mode -%}
+        <p class="dp-footer__hint">{{ 'footer.withdrawal_editor_hint' | t }}</p>
+      {%- endif -%}
 
       {%- if section.settings.show_anpc -%}
         {%- if settings.anpc_sal_image != blank -%}
@@ -206,14 +215,24 @@
       {%- endif -%}
     {%- endif -%}
 
-    {%- if section.settings.show_trader -%}
+    {%- liquid
+      assign dp_trader_missing = false
+      if settings.legal_company_name == blank or settings.legal_cui == blank or settings.legal_reg_com == blank or settings.legal_address == blank
+        assign dp_trader_missing = true
+      endif
+      assign dp_trader_show = false
+      if settings.legal_company_name != blank or settings.legal_cui != blank or settings.legal_reg_com != blank or settings.legal_address != blank or settings.legal_email != blank or settings.legal_phone != blank
+        assign dp_trader_show = true
+      endif
+      if request.design_mode
+        assign dp_trader_show = true
+      endif
+      unless section.settings.show_trader
+        assign dp_trader_show = false
+      endunless
+    -%}
+    {%- if dp_trader_show -%}
       <p class="dp-footer__trader">
-        {%- liquid
-          assign dp_trader_missing = false
-          if settings.legal_company_name == blank or settings.legal_cui == blank or settings.legal_reg_com == blank or settings.legal_address == blank
-            assign dp_trader_missing = true
-          endif
-        -%}
         {%- if settings.legal_company_name != blank -%}<span>{{ settings.legal_company_name }}</span>{%- endif -%}
         {%- if settings.legal_cui != blank -%}<span>{{ 'footer.trader.cui' | t }} {{ settings.legal_cui }}</span>{%- endif -%}
         {%- if settings.legal_reg_com != blank -%}<span>{{ 'footer.trader.reg_com' | t }} {{ settings.legal_reg_com }}</span>{%- endif -%}
@@ -272,14 +291,13 @@
       "type": "text",
       "id": "consent_text",
       "label": "Consent checkbox text",
-      "default": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.",
-      "info": "The checkbox is always unticked and required. A link to your privacy policy is added after this text."
+      "info": "Leave empty to use the translated default text (Romanian and English). The checkbox is always unticked and required. A link to your privacy policy is added after this text."
     },
     {
       "type": "text",
       "id": "success_text",
       "label": "Success message",
-      "default": "Mulțumim. Ești pe listă."
+      "info": "Leave empty to use the translated default message."
     },
     {
       "type": "header",
@@ -335,7 +353,7 @@
       "type": "text",
       "id": "withdrawal_label",
       "label": "Withdrawal button label",
-      "default": "Retrageți-vă din contract aici"
+      "info": "Leave empty to use the translated legal wording („Retrageți-vă din contract aici” / \"Withdraw from the contract here\")."
     },
     {
       "type": "checkbox",

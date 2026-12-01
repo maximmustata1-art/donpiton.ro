@@ -6,30 +6,37 @@
   border-bottom #e4e4e4, inline nav on desktop, Coș button).
   Behaviour: assets/dp-chrome.js (<dp-header>). Styles: assets/dp-chrome.css.
 {%- endcomment -%}
+{%- comment -%}
+  The withdrawal link is legally required on every page. It comes from the theme setting, otherwise
+  from the page with the handle "retragere" — only when that page exists, so it never leads to a 404.
+{%- endcomment -%}
 {%- liquid
   assign dp_light = false
   if template.suffix == 'runway'
     assign dp_light = true
   endif
   assign dp_menu = section.settings.menu
-  assign dp_root = routes.root_url
-  if dp_root == '/'
-    assign dp_root = ''
-  endif
   assign dp_withdrawal = settings.legal_withdrawal_url
-  if dp_withdrawal == blank
-    assign dp_withdrawal = dp_root | append: '/pages/retragere'
+  if dp_withdrawal == blank and pages['retragere'] != blank
+    assign dp_withdrawal = pages['retragere'].url
   endif
   assign dp_email = settings.legal_email | default: shop.email
   assign dp_tagline = section.settings.menu_tagline | default: 'rare by nature. scarce by design.'
-  assign dp_cart_label = 'header.cart.label' | t: items: cart.item_count
+  assign dp_cart_label = 'header.cart.label' | t: count: cart.item_count
+  if customer
+    assign dp_account_url = routes.account_url
+    assign dp_account_label = 'header.account.account' | t
+  else
+    assign dp_account_url = routes.account_login_url
+    assign dp_account_label = 'header.account.login' | t
+  endif
 -%}
 <dp-header
   class="dp-header dp-header--{% if dp_light %}light{% else %}dark{% endif %}{% if section.settings.solid_on_scroll %} dp-header--solid-on-scroll{% endif %}{% if section.settings.menu_lowercase %} dp-header--lowercase{% endif %}"
   data-section-id="{{ section.id }}"
   data-scheme="{% if dp_light %}light{% else %}dark{% endif %}"
 >
-  <div class="dp-header__bar" data-dp-header-bar>
+  <header class="dp-header__bar" data-dp-header-bar>
     <a class="dp-header__brand{% unless dp_light %} dp-logo-pill{% endunless %}" href="{{ routes.root_url }}" aria-label="{{ 'header.home_label' | t: shop: shop.name }}">
       {%- render 'dp-logo', size: 20 -%}
     </a>
@@ -65,13 +72,20 @@
         <span class="dp-sr">{{ 'header.menu.open' | t }}</span>
       </button>
 
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="dp-header__text dp-header__account" href="{{ dp_account_url }}">
+          <span data-dp-scramble aria-hidden="true">{{ 'header.account.word' | t }}</span>
+          <span class="dp-sr">{{ dp_account_label }}</span>
+        </a>
+      {%- endif -%}
+
       <a class="dp-header__cart" href="{{ routes.cart_url }}" data-dp-cart-open>
         <span class="dp-header__cart-word" data-dp-scramble aria-hidden="true">{{ 'header.cart.word' | t }}</span>
         <span class="dp-header__cart-count" data-dp-cart-count aria-hidden="true">{{ cart.item_count }}</span>
         <span class="dp-sr" data-dp-cart-count-label>{{ dp_cart_label }}</span>
       </a>
     </div>
-  </div>
+  </header>
 
   {%- comment -%} ---------- Fullscreen menu ---------- {%- endcomment -%}
   <div class="dp-menu" id="DpMenu-{{ section.id }}" role="dialog" aria-modal="true" aria-label="{{ 'header.menu.dialog_label' | t }}" data-dp-menu hidden>
@@ -117,6 +131,9 @@
           {%- if section.settings.show_search -%}
             <a class="dp-link dp-link--quiet dp-menu__search" href="{{ routes.search_url }}" data-dp-search-open>{{ 'header.search.label' | t }}</a>
           {%- endif -%}
+          {%- if shop.customer_accounts_enabled -%}
+            <a class="dp-link dp-link--quiet dp-menu__search" href="{{ dp_account_url }}">{{ dp_account_label }}</a>
+          {%- endif -%}
           {%- render 'dp-localization', id: 'DpLocMenu', show_country: section.settings.menu_show_country -%}
         </div>
 
@@ -160,7 +177,9 @@
                 <li><a class="dp-link dp-link--quiet" href="{{ policy.url }}">{{ policy.title }}</a></li>
               {%- endfor -%}
             {%- endif -%}
-            <li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="{{ dp_withdrawal }}">{{ 'footer.withdrawal' | t }}</a></li>
+            {%- if dp_withdrawal != blank -%}
+              <li><a class="dp-link dp-link--quiet dp-menu__withdrawal" href="{{ dp_withdrawal }}">{{ 'footer.withdrawal' | t }}</a></li>
+            {%- endif -%}
             <li><a class="dp-link dp-link--quiet" href="{{ settings.anpc_sal_url | default: 'https://reclamatiisal.anpc.ro/' }}" target="_blank" rel="noopener">{{ 'header.menu.anpc_sal' | t }}<span class="dp-sr"> {{ 'general.new_window' | t }}</span></a></li>
           </ul>
         </div>
@@ -208,7 +227,7 @@
           </button>
         </form>
         <p class="dp-sr" aria-live="polite" aria-atomic="true" data-dp-search-status></p>
-        <div class="dp-search__results" id="DpSearchResults-{{ section.id }}" role="listbox" aria-label="{{ 'header.search.suggestions' | t }}" data-dp-search-results hidden></div>
+        <div class="dp-search__results" id="DpSearchResults-{{ section.id }}" role="listbox" aria-label="{{ 'header.search.suggestions' | t }}" data-dp-search-results data-loading-text="{{ 'general.loading' | t | escape }}" data-error-text="{{ 'header.search.error' | t | escape }}" hidden></div>
       </div>
     </div>
   {%- endif -%}
