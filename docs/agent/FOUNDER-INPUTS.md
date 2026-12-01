@@ -19,6 +19,8 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
    - `dp.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
    - A product whose variants have different prices never shows a reduction.
    - Set every product's **vendor** to "don piton". It appears on the product page and in search-engine data.
+   - **Fill `dp.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
+   - Tick `dp.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
 10. **Payments, shipping, taxes, markets** (Settings). Then:
     - fill Theme settings → Shopping → "Payment methods note" with only the methods that are really active (it is empty and hidden now);
     - fill "Delivery promise" only with what you deliver everywhere you sell (also empty now);
@@ -33,7 +35,7 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 15. **Logo, favicon, social sharing image** (1200 × 630): Theme settings → Logo & favicon.
 16. **Store name** in Settings → General: "don piton" (lowercase). It appears in the logo's accessible name, the copyright line and the gift card.
 17. **Runway looks.** Theme editor → Runway collection → each Look → Pieces 1–4. On the real store the Runway shows nothing until the looks have products.
-18. **Vault words.** For every embossed piece, fill `dp.vault_word_left/right`. Otherwise the giant words are taken from the product title and could read like a material claim.
+18. **Vault words.** For every piece in the Vault, fill `dp.vault_word_left/right`. Without them, genuine exotic pieces take the words from the product title; embossed pieces show only the first title word, so that a title word like "croco" never appears in giant type as a material claim.
 19. **Size guide.** Fill the measurements in Theme editor → Guide → Size tables (centimetres; watch straps in millimetres). The size-guide link under size options appears once Theme editor → Product → "Size guide page" is set.
 20. **Cookie banner** (Settings → Customer privacy): turn it on for the EU. The footer's cookie-preferences link appears only when it is on.
 21. **Marketing consent**: turn on double opt-in for email marketing.
@@ -48,6 +50,7 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 - **Languages at launch**: Romanian and English, or also French and Dutch.
 - **Made-to-measure pieces**: do you sell any? If so, the exclusion from the right of withdrawal must be stated on those products before purchase.
 - **Cash on delivery**: offered or not? It decides FAQ and withdrawal wording.
+- **Hero tagline capitals**: the hero reads "Rare / by nature. / Scarce / by design." with capitals, while the menu, footer and empty cart use "rare by nature. scarce by design." in lowercase. Which one is the brand line?
 
 ## D. Text that was removed or emptied because it was a placeholder or an unconfirmed fact
 
