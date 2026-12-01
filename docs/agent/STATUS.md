@@ -1,15 +1,29 @@
 # Status — don piton store completion
 
-Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 30 Nov 2026.
+Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 1 Dec 2026, night.
 
-## Where things stand (1 Dec 2026, evening)
+## Where things stand (1 Dec 2026, night)
 
-- Phases 0–3 done: `AUDIT.md`, `DESIGN-LOCK.md`, `PLAN.md`, `MEDIA-PLAN.md`, `FOUNDER-INPUTS.md`, lane audits in `audit/`.
-- Phase 4 (build): lanes A, B, C, D, F committed; Runway and Vault (C2) in progress.
-- Static checker: 0 errors, 0 warnings.
-- Preview republished with all committed work and the two design looks for the founder to compare ("Aspect" tab).
-- Questions sent to the founder (look; languages). Until answered: current look kept; Romanian + English only.
-- Founder direction received 1 Dec: Europe and worldwide; quality first, value second; "the new Hermès" with Bottega-level recognition. Written for the lanes in the orchestrator's notes and applied to new copy.
+- Phases 0–5 done. Phase 6: pull request into `main` opened, **not merged** (the published/connected theme cannot be checked while the store is locked).
+- Every lane is committed: A head/home/settings, B chrome/cart, C1 catalogue, C2 Runway/Vault, D product, F pages.
+- Independent review: 0 P0, 0 P1, 6 P2, 18 P3. All 24 findings fixed (see "Review outcome").
+- Preview republished with all work and the two design looks ("Aspect" tab).
+- Waiting on the founder: the look; languages at launch; made-to-measure; cash on delivery; hero tagline capitals.
+- Founder direction (1 Dec): Europe and worldwide; quality first, value second; "the new Hermès" with Bottega-level recognition. Applied to new copy; the look itself waits for the founder's choice.
+
+## Verification (final run, after the review fixes)
+
+- `tools/check_theme.py`: 0 errors, 0 warnings. `node --check` on every changed script: clean.
+- 32 pages rendered in Romanian and in English: no Liquid errors, no missing translations, no double-escaped text.
+- 10 key pages × 7 widths (360–1920 px): no horizontal overflow, no script errors.
+- Browser QA, 31 pages × phone and desktop, both languages: only the three known preview artefacts remain (journal tag page the preview does not build, Shopify's `/admin` link on the password page, the fallback `<img>` that `video_tag` prints).
+- Behaviour checks in headless Chrome with simulated failures: Enter in a quantity field (cart page and drawer) updates the cart and never opens checkout; a failed change that cannot reload restores the old quantity; the cart note saves through the shared queue; an add whose read-back fails keeps the count; a hanging predictive search shows its error after 8 s; the plain price fallback drops the reduction and lowest-price lines.
+
+## Review outcome
+
+All 24 findings (R-1 … R-24 in the reviewer's report) were fixed; none rejected or deferred. The two that needed a judgement call:
+- R-13: the English brand lines are marked `lang="en"`; the hero has a setting for it (on by default). Whether the hero should be capitalised is a founder question.
+- R-17: Runway material comes only from `dp.leather_type`, so filling that field on every product is now a launch item in `FOUNDER-INPUTS.md`.
 
 ## Facts found in phase 0
 
@@ -44,7 +58,6 @@ Found by rendering every template, each one would also break on Shopify:
 
 ## Next steps
 
-1. Review and commit the Runway and Vault lane.
-2. Verification (brief section 12) and the independent reviewer.
-3. Pull request into `main` (not merged: the published/connected theme cannot be checked while the store is locked).
-4. Build the chosen look into the theme when the founder answers.
+1. Founder: the blockers in `FOUNDER-INPUTS.md`, starting with reactivating the store.
+2. When the store is reachable: preview theme, metafield definitions, collections, pages, menus, film re-hosting; then a test on Shopify itself and the merge checks.
+3. Build the chosen look into the theme when the founder answers.
