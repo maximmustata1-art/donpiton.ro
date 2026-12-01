@@ -411,14 +411,40 @@
       const sp = $('[data-dp-sticky-price]', this);
       if (sp) sp.textContent = money(v.price);
       if (!holder) return;
+      // The server renders the full price block (reduction, lowest 30-day price, unit price).
+      // If that fails or takes more than 8 s, show the plain current price rather than the
+      // previous variant's price.
+      const ctrl = new AbortController();
+      const giveUp = setTimeout(() => ctrl.abort(), 8000);
       try {
-        const res = await fetch(`${this.dataset.productUrl}?variant=${v.id}&section_id=${encodeURIComponent(this.sectionId)}`);
-        if (!res.ok) return;
+        const res = await fetch(`${this.dataset.productUrl}?variant=${v.id}&section_id=${encodeURIComponent(this.sectionId)}`, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(String(res.status));
         const html = await res.text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const fresh = $('[data-dp-price]', doc);
-        if (fresh && this.idInput.value === String(v.id)) holder.innerHTML = fresh.innerHTML;
-      } catch (_) { /* the price stays as rendered; the sticky price is already updated */ }
+        if (!fresh) throw new Error('no price');
+        if (this.idInput.value !== String(v.id)) return;
+        holder.innerHTML = fresh.innerHTML;
+        const freshSticky = $('[data-dp-sticky-price]', doc);
+        if (sp && freshSticky) sp.textContent = freshSticky.textContent;
+      } catch (_) {
+        if (this.idInput.value === String(v.id)) this.plainPrice(holder, v);
+      } finally {
+        clearTimeout(giveUp);
+      }
+    }
+    plainPrice(holder, v) {
+      const box = $('.dp-price', holder);
+      if (!box) return;
+      const cur = $('.dp-price__current', box);
+      if (cur) cur.textContent = money(v.price);
+      box.querySelectorAll('.dp-price__compare, .dp-price__omnibus, .dp-price__unit').forEach((el) => el.remove());
+      const label = $('[data-dp-price-regular]', box);
+      if (label) label.textContent = label.dataset.dpPriceRegular;
+      box.classList.remove('dp-price--compare');
+      box.classList.toggle('dp-price--soldout', !v.available);
+      const sold = $('.dp-price__soldout', box);
+      if (sold) sold.hidden = !!v.available;
     }
 
     /* ---------- add to cart ---------- */

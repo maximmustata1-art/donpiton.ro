@@ -344,7 +344,8 @@
   }
 
   function changed(cart, source, extra) {
-    lastCart = cart;
+    // a missing cart (read-back failed) keeps the last known one: never report an empty cart by mistake
+    if (cart) lastCart = cart;
     emit('dp:cart:change', Object.assign({ cart, source }, extra || {}));
     return cart;
   }
@@ -384,8 +385,9 @@
         .then((added) => {
           const sections = (added && added.sections) || undefined;
           // The items are in the cart at this point. If reading the cart back fails, report the
-          // add as done with the last known cart rather than as an error.
-          return cart.get().catch(() => lastCart || { item_count: 0, items: [] })
+          // add as done with the last known cart (or none) rather than as an error, and never
+          // with a made-up empty cart that would set the count badge to zero.
+          return cart.get().catch(() => lastCart || null)
             .then((c) => changed(c, 'add', { items: list, sections }));
         }));
     },

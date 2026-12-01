@@ -290,7 +290,7 @@
     fields() {
       return $$('[data-wd-field]', this.s1).map((el) => ({
         key: el.name, label: el.dataset.label || el.name,
-        value: (el.type === 'date' ? fmtDate(el.value) : el.value).trim(),
+        value: (el.type === 'date' ? fmtDate(el.value) : el.value).trim() || el.dataset.empty || '',
       }));
     }
     setInd(n) { this.inds.forEach((li) => { if (Number(li.dataset.wdInd) === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); }
@@ -311,8 +311,15 @@
       const late = $('[data-wd-late]', this);
       if (late) {
         const d = $('[data-wd-date]', this);
-        const diff = d && d.value ? (Date.now() - new Date(d.value + 'T00:00:00').getTime()) / 86400000 : 0;
-        late.hidden = !(diff > 14);
+        // The 14 days start the day after receipt and end at the end of the 14th day,
+        // so the note appears only from the 15th day after receipt (local midnight).
+        let late15 = false;
+        if (d && d.value) {
+          const end = new Date(d.value + 'T00:00:00');
+          end.setDate(end.getDate() + 15);
+          late15 = Date.now() >= end.getTime();
+        }
+        late.hidden = !late15;
       }
       this.go(2, true);
     }
