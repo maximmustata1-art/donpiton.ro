@@ -2,8 +2,11 @@
 {%- liquid
   assign form_id = 'dp-searchfilters-' | append: section.id
   assign terms = search.terms
-  assign runway_url = section.settings.runway_url | default: routes.collections_url
-  assign vault_url = section.settings.vault_url | default: routes.collections_url
+  comment
+    The Runway and Vault links go to those collections when they exist; otherwise they are hidden.
+  endcomment
+  assign runway_url = section.settings.runway_url | default: collections['runway'].url
+  assign vault_url = section.settings.vault_url | default: collections['vault'].url
   assign cols = section.settings.columns_desktop | default: '3' | append: ''
   case cols
     when '2'
@@ -38,7 +41,7 @@
   <div class="dp-col__live" aria-live="polite" role="status" data-dp-live></div>
 
   {%- paginate search.results by 24 -%}
-    <div class="dp-col__body dp-container" data-dp-col-body{% if search.performed %} data-dp-live-text="{{ summary | escape }}"{% endif %}>
+    <div class="dp-col__body dp-container" data-dp-col-body{% if search.performed %} data-dp-live-text="{{ summary }}"{% endif %}>
       {%- if search.performed -%}
         <p class="dp-col__count dp-label dp-search__summary" data-dp-count>
           {{- summary -}}
@@ -63,7 +66,13 @@
             {%- for item in search.results -%}
               {%- if item.object_type == 'product' -%}
                 <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
-                  {%- render 'dp-product-card', product: item, lazy: true, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
+                  {%- liquid
+                    assign card_lazy = true
+                    if forloop.index0 < 2 and current_page == 1
+                      assign card_lazy = false
+                    endif
+                  -%}
+                  {%- render 'dp-product-card', product: item, lazy: card_lazy, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
                 </li>
               {%- else -%}
                 <li class="dp-grid__item dp-grid__item--text" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
@@ -86,8 +95,8 @@
             <h2 class="dp-empty__title">{{ 'search.no_results_title' | t }}</h2>
             <p class="dp-empty__body">{{ 'search.no_results_body' | t }}</p>
             <div class="dp-empty__links">
-              <a class="dp-btn" href="{{ runway_url }}">{{ 'search.link_runway' | t }}</a>
-              <a class="dp-btn dp-btn--ghost" href="{{ vault_url }}">{{ 'search.link_vault' | t }}</a>
+              {%- if runway_url != blank -%}<a class="dp-btn" href="{{ runway_url }}">{{ 'search.link_runway' | t }}</a>{%- endif -%}
+              {%- if vault_url != blank -%}<a class="dp-btn dp-btn--ghost" href="{{ vault_url }}">{{ 'search.link_vault' | t }}</a>{%- endif -%}
               <a class="dp-btn dp-btn--ghost" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
             </div>
           </div>

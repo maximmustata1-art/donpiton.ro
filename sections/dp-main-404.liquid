@@ -1,7 +1,10 @@
 {{ 'dp-collection.css' | asset_url | stylesheet_tag }}
 {%- liquid
-  assign runway_url = section.settings.runway_url | default: routes.collections_url
-  assign vault_url = section.settings.vault_url | default: routes.collections_url
+  comment
+    The Runway and Vault links go to those collections when they exist; otherwise they are hidden.
+  endcomment
+  assign runway_url = section.settings.runway_url | default: collections['runway'].url
+  assign vault_url = section.settings.vault_url | default: collections['vault'].url
   assign picks = section.settings.bestsellers.products
 -%}
 <section class="dp-404 dp-container" data-dp-404>
@@ -20,8 +23,8 @@
 
     <nav class="dp-404__links" aria-label="{{ 'notfound.links_label' | t }}">
       <a class="dp-link" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
-      <a class="dp-link" href="{{ runway_url }}">{{ 'notfound.link_runway' | t }}</a>
-      <a class="dp-link" href="{{ vault_url }}">{{ 'notfound.link_vault' | t }}</a>
+      {%- if runway_url != blank -%}<a class="dp-link" href="{{ runway_url }}">{{ 'notfound.link_runway' | t }}</a>{%- endif -%}
+      {%- if vault_url != blank -%}<a class="dp-link" href="{{ vault_url }}">{{ 'notfound.link_vault' | t }}</a>{%- endif -%}
       <a class="dp-link" href="{{ routes.collections_url }}">{{ 'notfound.link_collections' | t }}</a>
     </nav>
   </div>

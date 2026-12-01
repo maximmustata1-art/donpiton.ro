@@ -251,7 +251,7 @@
     <p class="dp-footer__wordmark" aria-hidden="true">{{ section.settings.wordmark | default: 'don piton' }}</p>
 
     <div class="dp-footer__tagline-row">
-      <p class="dp-footer__tagline">{{ section.settings.tagline }}</p>
+      <p class="dp-footer__tagline" lang="en">{{ section.settings.tagline }}</p>
       <div class="dp-footer__bottom-right">
         {%- if section.settings.show_localization -%}
           {%- render 'dp-localization', id: 'DpLocFooter', show_country: section.settings.show_country -%}
@@ -398,6 +398,7 @@
       "type": "text",
       "id": "tagline",
       "label": "Tagline",
+      "info": "Marked as English text for screen readers: keep this line in English.",
       "default": "rare by nature. scarce by design."
     },
     {

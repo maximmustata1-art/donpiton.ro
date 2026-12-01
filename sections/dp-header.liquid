@@ -184,7 +184,7 @@
           </ul>
         </div>
 
-        <p class="dp-menu__tagline">{{ dp_tagline }}</p>
+        <p class="dp-menu__tagline" lang="en">{{ dp_tagline }}</p>
       </div>
     </div>
   </div>
@@ -227,7 +227,7 @@
           </button>
         </form>
         <p class="dp-sr" aria-live="polite" aria-atomic="true" data-dp-search-status></p>
-        <div class="dp-search__results" id="DpSearchResults-{{ section.id }}" role="listbox" aria-label="{{ 'header.search.suggestions' | t }}" data-dp-search-results data-loading-text="{{ 'general.loading' | t | escape }}" data-error-text="{{ 'header.search.error' | t | escape }}" hidden></div>
+        <div class="dp-search__results" id="DpSearchResults-{{ section.id }}" role="listbox" aria-label="{{ 'header.search.suggestions' | t }}" data-dp-search-results data-loading-text="{{ 'general.loading' | t }}" data-error-text="{{ 'header.search.error' | t }}" hidden></div>
       </div>
     </div>
   {%- endif -%}
@@ -295,6 +295,7 @@
       "type": "text",
       "id": "menu_tagline",
       "label": "Tagline",
+      "info": "Marked as English text for screen readers: keep this line in English.",
       "default": "rare by nature. scarce by design."
     },
     {

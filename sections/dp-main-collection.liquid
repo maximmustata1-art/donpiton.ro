@@ -46,7 +46,7 @@
   <div class="dp-col__live" aria-live="polite" role="status" data-dp-live></div>
 
   {%- paginate collection.products by 24 -%}
-    <div class="dp-col__body dp-container" data-dp-col-body data-dp-live-text="{{ count_text | escape }}">
+    <div class="dp-col__body dp-container" data-dp-col-body data-dp-live-text="{{ count_text }}">
       {%- if section.settings.show_filters or section.settings.show_sort -%}
         {%- render 'dp-product-filters',
           results: collection,
@@ -65,7 +65,15 @@
         <ul class="dp-grid" data-dp-grid role="list" tabindex="-1">
           {%- for product in collection.products -%}
             <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
-              {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
+              {%- liquid
+                assign card_lazy = true
+                if forloop.index0 < 2 and current_page == 1
+                  unless section.settings.show_image and collection.image != blank
+                    assign card_lazy = false
+                  endunless
+                endif
+              -%}
+              {%- render 'dp-product-card', product: product, lazy: card_lazy, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
             </li>
           {%- endfor -%}
         </ul>

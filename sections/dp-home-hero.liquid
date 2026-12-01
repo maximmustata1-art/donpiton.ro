@@ -115,7 +115,7 @@
     {%- if s.show_dots -%}<div class="dp-hero__dots dp-dotgrid" aria-hidden="true"></div>{%- endif -%}
     <div class="dp-hero__inner">
       <div class="dp-hero__top">
-        <h1 class="dp-hero__h">
+        <h1 class="dp-hero__h"{% if s.heading_is_english %} lang="en"{% endif %}>
           <span class="dp-sr">{{ s.left_1 }} {{ s.left_2 }}</span>
           {%- if s.left_1 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0">{{ s.left_1 }}</span>{%- endif -%}
           {%- if s.left_2 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.15">{{ s.left_2 }}</span>{%- endif -%}
@@ -134,7 +134,7 @@
           </div>
         </div>
         <div class="dp-hero__right">
-          <h2 class="dp-hero__h">
+          <h2 class="dp-hero__h"{% if s.heading_is_english %} lang="en"{% endif %}>
             <span class="dp-sr">{{ s.right_1 }} {{ s.right_2 }}</span>
             {%- if s.right_1 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.3">{{ s.right_1 }}</span>{%- endif -%}
             {%- if s.right_2 != blank -%}<span class="dp-hero__line" aria-hidden="true" data-dp-scramble data-delay="0.45">{{ s.right_2 }}</span>{%- endif -%}
@@ -187,6 +187,7 @@
     { "type": "text", "id": "left_2", "label": "Left, line 2", "default": "by nature." },
     { "type": "text", "id": "right_1", "label": "Right, line 1", "default": "Scarce" },
     { "type": "text", "id": "right_2", "label": "Right, line 2", "default": "by design." },
+    { "type": "checkbox", "id": "heading_is_english", "label": "The four lines are in English", "info": "Marks the lines as English so screen readers pronounce them correctly on the Romanian store.", "default": true },
     { "type": "header", "content": "Description" },
     {
       "type": "textarea",
