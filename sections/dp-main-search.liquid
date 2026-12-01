@@ -4,8 +4,26 @@
   assign terms = search.terms
   assign runway_url = section.settings.runway_url | default: routes.collections_url
   assign vault_url = section.settings.vault_url | default: routes.collections_url
+  assign cols = section.settings.columns_desktop | default: '3' | append: ''
+  case cols
+    when '2'
+      assign card_sizes = '(min-width: 750px) 45vw, 50vw'
+    when '4'
+      assign card_sizes = '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 50vw'
+    else
+      assign card_sizes = '(min-width: 750px) 30vw, 50vw'
+  endcase
+  if search.results_count == 0
+    assign summary = 'search.results_zero' | t: terms: terms
+  else
+    assign summary = 'search.results_for' | t: count: search.results_count, terms: terms
+  endif
 -%}
-<section class="dp-col dp-searchpage dp-col--cols-{{ section.settings.columns_desktop | default: 3 }}" id="dp-search-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}">
+{%- comment -%}
+  The live region sits outside [data-dp-col-body] so it survives the JavaScript update and is announced; the text
+  to announce travels in data-dp-live-text on the body.
+{%- endcomment -%}
+<section class="dp-col dp-searchpage dp-col--cols-{{ cols }}" id="dp-search-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}">
   <header class="dp-col__head dp-container">
     <p class="dp-label dp-col__eyebrow">{{ 'search.eyebrow' | t }}</p>
     <h1 class="dp-sr">{{ 'search.title' | t }}</h1>
@@ -17,22 +35,19 @@
     </form>
   </header>
 
+  <div class="dp-col__live" aria-live="polite" role="status" data-dp-live></div>
+
   {%- paginate search.results by 24 -%}
-    <div class="dp-col__body dp-container" data-dp-col-body>
+    <div class="dp-col__body dp-container" data-dp-col-body{% if search.performed %} data-dp-live-text="{{ summary | escape }}"{% endif %}>
       {%- if search.performed -%}
         <p class="dp-col__count dp-label dp-search__summary" data-dp-count>
-          {%- if search.results_count == 0 -%}
-            {{ 'search.results_zero' | t: terms: terms }}
-          {%- elsif search.results_count == 1 -%}
-            {{ 'search.results_one' | t: terms: terms }}
-          {%- else -%}
-            {{ 'search.results_for' | t: count: search.results_count, terms: terms }}
-          {%- endif -%}
+          {{- summary -}}
         </p>
 
         {%- if search.results_count > 0 or search.filters.size > 0 -%}
           {%- render 'dp-product-filters',
             results: search,
+            url: routes.search_url,
             sort_options: search.sort_options,
             sort_by: search.sort_by,
             default_sort: search.default_sort_by,
@@ -43,14 +58,12 @@
           -%}
         {%- endif -%}
 
-        <div class="dp-col__live" aria-live="polite" role="status"><span class="dp-sr" data-dp-live>{{ search.results_count }}</span></div>
-
         {%- if search.results.size > 0 -%}
-          <ul class="dp-grid" data-dp-grid role="list">
+          <ul class="dp-grid" data-dp-grid role="list" tabindex="-1">
             {%- for item in search.results -%}
               {%- if item.object_type == 'product' -%}
                 <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
-                  {%- render 'dp-product-card', product: item, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 28vw, (min-width: 750px) 33vw, 50vw' -%}
+                  {%- render 'dp-product-card', product: item, lazy: true, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
                 </li>
               {%- else -%}
                 <li class="dp-grid__item dp-grid__item--text" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
@@ -68,13 +81,14 @@
           </ul>
           {%- render 'dp-product-pagination', paginate: paginate -%}
         {%- else -%}
-          <div class="dp-empty">
+          <div class="dp-empty" data-dp-grid tabindex="-1">
             <p class="dp-empty__mark" aria-hidden="true">∅</p>
             <h2 class="dp-empty__title">{{ 'search.no_results_title' | t }}</h2>
             <p class="dp-empty__body">{{ 'search.no_results_body' | t }}</p>
             <div class="dp-empty__links">
               <a class="dp-btn" href="{{ runway_url }}">{{ 'search.link_runway' | t }}</a>
               <a class="dp-btn dp-btn--ghost" href="{{ vault_url }}">{{ 'search.link_vault' | t }}</a>
+              <a class="dp-btn dp-btn--ghost" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
             </div>
           </div>
         {%- endif -%}

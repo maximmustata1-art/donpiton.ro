@@ -6,7 +6,7 @@
     lazy        (optional, default true) false = eager + fetchpriority high (above the fold)
     index       (optional) position in the grid, exposed as --dp-i for staggered reveals
     sizes       (optional) image sizes attribute
-    section_id  (optional) used for a unique element id
+    section_id  (optional) used for a unique element id; pass section.id so the same product can appear in two lists
     heading_tag (optional, default h3)
   Reads metafields: dp.leather_type (material line), dp.edition (badge, only when set).
   Unknown params are ignored. Styles live in dp-chrome.css (.dp-pcard).
@@ -64,9 +64,8 @@
               class: 'dp-pcard__img dp-pcard__img--alt'
           -}}
         {%- endif -%}
-      {%- else -%}
-        {{- 'product-1' | placeholder_svg_tag: 'dp-placeholder dp-pcard__placeholder' -}}
       {%- endif -%}
+      {%- comment -%} A product without photos keeps the empty dark frame of .dp-pcard__media: Shopify's sample drawing would show an item that is not this product. {%- endcomment -%}
       {%- if dp_edition != blank -%}
         <span class="dp-pcard__badge">{{ dp_edition }}</span>
       {%- endif -%}

@@ -2,8 +2,18 @@
   "sections": {
     "main": {
       "type": "dp-main-collection",
-      "settings": { "show_header": true, "show_description": true, "columns_desktop": "3", "show_filters": true, "show_sort": true, "scroll_to_grid": false }
+      "settings": {
+        "show_header": true,
+        "show_description": true,
+        "columns_desktop": "3",
+        "show_filters": true,
+        "show_sort": true,
+        "scroll_to_grid": false,
+        "show_image": true
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

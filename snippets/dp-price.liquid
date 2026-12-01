@@ -4,46 +4,66 @@
     product  (required)
     variant  (optional) exact variant; without it the product minimum is shown ("de la …" when prices vary)
     class    (optional) extra class on the wrapper
-    hide_vat (optional) true to drop the "TVA inclus" note (e.g. dense cards that show it elsewhere)
+    hide_vat (optional) true to drop the VAT note (e.g. dense cards that show it elsewhere)
   Rules:
-    · prices include VAT → "TVA inclus" note
-    · compare-at price is shown ONLY when it is higher AND metafield dp.lowest_price_30d exists,
-      together with the Omnibus line "Cel mai mic preț din ultimele 30 de zile: …"
-    · sold out → label
+    · The VAT note shows only when the store's prices include tax (Settings → Taxes), never hard-coded.
+    · Price reductions follow the EU Price Indication Directive (Art. 6a) as read by the EU Court of Justice in
+      case C-330/23 (Aldi Süd, 26 Sept 2024): a reduction must be measured against the prior price, which is
+      the lowest price of the last 30 days. So the struck-through reference is metafield dp.lowest_price_30d
+      (type: money), shown only when it is higher than the current price, with the line
+      "Cel mai mic preț din ultimele 30 de zile: …" as its label. compare_at_price is never displayed: on its own
+      it is not a lawful reference price. When the metafield is empty, only the current price is shown.
+    · Reductions are announced only in the store's own currency (see below); every amount goes through money filters,
+      so any presentment currency and money format displays correctly.
+    · The metafield is stored per product, so it cannot be right for every variant of a product whose variants
+      have different prices; such products never show a reduction (also never next to a "de la …" price).
+    · Unit price when the variant has a unit price measurement.
+    · Sold out → label.
   Unknown params are ignored.
 {%- endcomment -%}
 {%- liquid
-  assign dp_has_variant = false
   if variant != blank
-    assign dp_has_variant = true
+    assign dp_variant = variant
     assign dp_price = variant.price
-    assign dp_compare = variant.compare_at_price
     assign dp_available = variant.available
+    assign dp_from = false
   else
+    assign dp_variant = product.selected_or_first_available_variant
     assign dp_price = product.price
-    assign dp_compare = product.compare_at_price
     assign dp_available = product.available
+    assign dp_from = product.price_varies
+  endif
+-%}
+{%- comment -%}
+  A money metafield referenced directly gives its amount in cents; append + plus turns it into a number that can be
+  compared with the price (this also works for an integer metafield holding cents).
+  The 30-day lowest price is recorded in the store's own currency. In another presentment currency Shopify would only
+  convert it at today's rate, which is not a price that was actually charged there (and market price lists can set
+  different prices), so a reduction is announced only when the customer sees the store's own currency; otherwise
+  the current price is shown on its own, which is always lawful.
+{%- endcomment -%}
+{%- liquid
+  assign dp_lowest = 0
+  assign dp_lowest_raw = product.metafields.dp.lowest_price_30d.value
+  if dp_lowest_raw != blank and cart.currency.iso_code == shop.currency
+    assign dp_lowest = dp_lowest_raw | append: '' | plus: 0
   endif
 
-  assign dp_from = false
-  if dp_has_variant == false and product.price_varies
-    assign dp_from = true
+  assign dp_show_reduction = false
+  if product.price_varies == false and dp_lowest > dp_price
+    assign dp_show_reduction = true
   endif
 
-  assign dp_lowest = product.metafields.dp.lowest_price_30d.value
   assign dp_price_fmt = dp_price | money
-  assign dp_show_compare = false
-  if dp_compare != blank and dp_lowest != blank
-    if dp_compare > dp_price
-      assign dp_show_compare = true
-      assign dp_lowest_fmt = dp_lowest | money
-    endif
+  assign dp_show_vat = false
+  if cart.taxes_included and hide_vat != true
+    assign dp_show_vat = true
   endif
 -%}
 {%- if product != blank -%}
-  <div class="dp-price{% if dp_show_compare %} dp-price--compare{% endif %}{% unless dp_available %} dp-price--soldout{% endunless %}{% if class != blank %} {{ class }}{% endif %}">
+  <div class="dp-price{% if dp_show_reduction %} dp-price--compare{% endif %}{% unless dp_available %} dp-price--soldout{% endunless %}{% if class != blank %} {{ class }}{% endif %}">
     <span class="dp-price__row">
-      {%- if dp_show_compare -%}
+      {%- if dp_show_reduction -%}
         <span class="dp-sr">{{ 'general.price.sale_price' | t }}</span>
       {%- else -%}
         <span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>
@@ -55,16 +75,20 @@
           {{- dp_price_fmt -}}
         {%- endif -%}
       </span>
-      {%- if dp_show_compare -%}
-        <span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>
-        <s class="dp-price__compare">{{ dp_compare | money }}</s>
+      {%- if dp_show_reduction -%}
+        {%- comment -%} Screen readers get the same amount from the labelled line below. {%- endcomment -%}
+        <s class="dp-price__compare" aria-hidden="true">{{ dp_lowest | money }}</s>
       {%- endif -%}
-      {%- unless hide_vat -%}
+      {%- if dp_show_vat -%}
         <span class="dp-price__vat">{{ 'general.price.vat_included' | t }}</span>
-      {%- endunless -%}
+      {%- endif -%}
     </span>
-    {%- if dp_show_compare -%}
+    {%- if dp_show_reduction -%}
+      {%- assign dp_lowest_fmt = dp_lowest | money -%}
       <span class="dp-price__omnibus">{{ 'general.price.lowest_30d' | t: price: dp_lowest_fmt }}</span>
+    {%- endif -%}
+    {%- if dp_variant.unit_price_measurement -%}
+      <span class="dp-price__unit">{{ dp_variant.unit_price | money | unit_price_with_measurement: dp_variant.unit_price_measurement }}</span>
     {%- endif -%}
     {%- unless dp_available -%}
       <span class="dp-price__soldout">{{ 'general.price.sold_out' | t }}</span>

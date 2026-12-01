@@ -18,7 +18,7 @@
       <button class="dp-bigsearch__go dp-btn" type="submit">{{ 'notfound.search_submit' | t }}</button>
     </form>
 
-    <nav class="dp-404__links" aria-label="{{ 'notfound.eyebrow' | t }}">
+    <nav class="dp-404__links" aria-label="{{ 'notfound.links_label' | t }}">
       <a class="dp-link" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
       <a class="dp-link" href="{{ runway_url }}">{{ 'notfound.link_runway' | t }}</a>
       <a class="dp-link" href="{{ vault_url }}">{{ 'notfound.link_vault' | t }}</a>
@@ -35,7 +35,7 @@
       <ul class="dp-grid dp-grid--4" role="list">
         {%- for product in picks limit: 4 -%}
           <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 }}">
-            {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 22vw, 50vw' -%}
+            {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 750px) 22vw, 50vw', section_id: section.id -%}
           </li>
         {%- endfor -%}
       </ul>
