@@ -13,7 +13,7 @@
   assign dp_runway = settings.cart_runway_collection
   assign dp_vault = settings.cart_vault_collection
 -%}
-<dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t | escape }}" hidden>
+<dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t }}" hidden>
   <div class="dp-drawer__overlay" data-dp-drawer-close aria-hidden="true"></div>
   <div class="dp-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-panel>
     <div class="dp-drawer__handle" aria-hidden="true"></div>
@@ -32,6 +32,8 @@
     <div class="dp-drawer__content" data-dp-cart-content>
       {%- if cart.item_count > 0 -%}
         <form class="dp-drawer__form" id="DpCartDrawerForm" action="{{ routes.cart_url }}" method="post" novalidate>
+          {%- comment -%} Pressing Enter in a quantity field uses the first submit button: this one updates the cart instead of going to checkout. {%- endcomment -%}
+          <button type="submit" name="update" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ 'cart.update' | t }}</button>
           <div class="dp-drawer__scroll">
             {%- if dp_free_cents > 0 -%}
               {%- liquid
@@ -182,7 +184,7 @@
       {%- else -%}
         <div class="dp-cart-empty">
           <p class="dp-cart-empty__title">{{ 'cart.empty' | t }}</p>
-          <p class="dp-cart-empty__text">{{ section.settings.empty_text }}</p>
+          <p class="dp-cart-empty__text" lang="en">{{ section.settings.empty_text }}</p>
           <div class="dp-cart-empty__actions">
             {%- if dp_runway != blank -%}
               <a class="dp-btn" href="{{ dp_runway.url }}">{{ 'cart.empty_runway' | t }}</a>
@@ -213,6 +215,7 @@
       "type": "text",
       "id": "empty_text",
       "label": "Empty cart text",
+      "info": "Marked as English text for screen readers: keep this line in English.",
       "default": "rare by nature. scarce by design."
     },
     {

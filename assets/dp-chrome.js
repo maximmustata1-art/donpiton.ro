@@ -322,6 +322,9 @@
       const url = `${base}.json?q=${encodeURIComponent(q)}&resources[type]=product,collection,page,article&resources[limit]=6&resources[limit_scope]=each&resources[options][unavailable_products]=last`;
       const ctrl = new AbortController();
       this.abort = ctrl;
+      // a search that hangs is a failed search: stop after 8 s and say so
+      let timedOut = false;
+      const giveUp = setTimeout(() => { timedOut = true; ctrl.abort(); }, 8000);
       this.search.setAttribute('aria-busy', 'true');
       // show the loading state only for slow answers, so fast typing does not flicker
       this.loadingTimer = setTimeout(() => this.setLoading(true), 300);
@@ -333,8 +336,9 @@
         this.renderResults(data, q);
       } catch (err) {
         // a failed request is not "no results": say so, and keep the full search one key away
-        if (err.name !== 'AbortError' && !ctrl.signal.aborted) this.renderError(q);
+        if (timedOut ? this.abort === ctrl : (err.name !== 'AbortError' && !ctrl.signal.aborted)) this.renderError(q);
       } finally {
+        clearTimeout(giveUp);
         if (this.abort === ctrl) {
           clearTimeout(this.loadingTimer);
           this.setLoading(false);
@@ -453,10 +457,12 @@
         this.onCartChange = this.onCartChange.bind(this);
         this.onClickBase = this.onClickBase.bind(this);
         this.onChangeBase = this.onChangeBase.bind(this);
+        this.onKeyBase = this.onKeyBase.bind(this);
         this.pending = new Map();
         this.reqId = 0;
         this.addEventListener('click', this.onClickBase);
         this.addEventListener('change', this.onChangeBase);
+        this.addEventListener('keydown', this.onKeyBase);
       }
       document.addEventListener('dp:cart:change', this.onCartChange);
     }
@@ -481,11 +487,12 @@
       const id = ++this.reqId;
       try {
         const html = typeof given === 'string' ? given : await this.fetchFresh();
-        if (id !== this.reqId || !html) return;
+        if (id !== this.reqId) return true;
+        if (!html) return false;
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const fresh = doc.querySelector('[data-dp-cart-content]');
         const current = this.content();
-        if (!fresh || !current) return;
+        if (!fresh || !current) return false;
         const focusKey = document.activeElement && current.contains(document.activeElement)
           ? (document.activeElement.closest('[data-line-key]') || {}).dataset : null;
         const focusRole = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dpQty || (document.activeElement.hasAttribute('data-dp-qty-input') ? 'input' : '') : '';
@@ -498,7 +505,8 @@
           if (!target || target.disabled) target = this.fallbackFocus();
           if (target) target.focus({ preventScroll: true });
         }
-      } catch (e) { /* keep current markup */ }
+        return true;
+      } catch (e) { return false; /* keep current markup */ }
     }
 
     afterRender() {}
@@ -524,11 +532,45 @@
       } catch (err) {
         DP().toast(err.message || strings().cartError);
         this.refreshing = this.refresh();
-        await this.refreshing;
+        const ok = await this.refreshing;
+        // the fresh cart could not be loaded either: put the line back as it was
+        if (!ok && line && line.isConnected) {
+          line.classList.remove('is-loading');
+          const input = line.querySelector('[data-dp-qty-input]');
+          const prev = input ? Number(input.dataset.dpQtyPrev) : NaN;
+          if (input && isFinite(prev)) {
+            input.value = prev;
+            this.updateStepper(line, prev, input.max ? parseInt(input.max, 10) : Infinity);
+          }
+        }
       } finally {
         this.setBusy(false);
       }
       return null;
+    }
+
+    rememberQty(input) {
+      if (input && !('dpQtyPrev' in input.dataset)) input.dataset.dpQtyPrev = input.defaultValue || input.getAttribute('value') || input.value;
+    }
+
+    // Enter in a quantity field applies the change now instead of submitting the form (checkout)
+    onKeyBase(e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      const input = e.target.closest('[data-dp-qty-input]');
+      if (!input) return;
+      e.preventDefault();
+      const line = input.closest('[data-line-key]');
+      if (!line) return;
+      const max = input.max ? parseInt(input.max, 10) : Infinity;
+      let v = parseInt(input.value, 10);
+      if (!isFinite(v) || v < 0) v = 0;
+      v = Math.min(max, v);
+      input.value = v;
+      this.rememberQty(input);
+      this.updateStepper(line, v, max);
+      clearTimeout(this.pending.get(line.dataset.lineKey));
+      this.pending.delete(line.dataset.lineKey);
+      this.changeLine(line.dataset.lineKey, v);
     }
 
     scheduleChange(key, qty) {
@@ -546,6 +588,7 @@
         const max = input.max ? parseInt(input.max, 10) : Infinity;
         let v = parseInt(input.value, 10) || 0;
         v = step.dataset.dpQty === 'plus' ? Math.min(max, v + 1) : Math.max(0, v - 1);
+        this.rememberQty(input);
         input.value = v;
         this.updateStepper(line, v, max);
         this.scheduleChange(line.dataset.lineKey, v);
@@ -568,6 +611,7 @@
       if (!isFinite(v) || v < 0) v = 0;
       v = Math.min(max, v);
       input.value = v;
+      this.rememberQty(input);
       this.updateStepper(line, v, max);
       this.scheduleChange(line.dataset.lineKey, v);
     }
@@ -706,12 +750,8 @@
     onChangeBase(e) {
       const note = e.target.closest('[data-dp-cart-note]');
       if (note) {
-        const routes = DP().routes || cfg().routes || {};
-        fetch(`${(routes.cart_update || '/cart/update').replace(/\/$/, '')}.js`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ note: note.value })
-        }).catch(() => {});
+        // through the shared cart queue, so it cannot race a quantity change; a failure is said out loud
+        DP().cart.update({}, { note: note.value }).catch((err) => DP().toast((err && err.message) || strings().cartError));
         return;
       }
       super.onChangeBase(e);

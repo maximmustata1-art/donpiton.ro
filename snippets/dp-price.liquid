@@ -64,7 +64,7 @@
   <div class="dp-price{% if dp_show_reduction %} dp-price--compare{% endif %}{% unless dp_available %} dp-price--soldout{% endunless %}{% if class != blank %} {{ class }}{% endif %}">
     <span class="dp-price__row">
       {%- if dp_show_reduction -%}
-        <span class="dp-sr">{{ 'general.price.sale_price' | t }}</span>
+        <span class="dp-sr" data-dp-price-regular="{{ 'general.price.regular_price' | t }}">{{ 'general.price.sale_price' | t }}</span>
       {%- else -%}
         <span class="dp-sr">{{ 'general.price.regular_price' | t }}</span>
       {%- endif -%}
