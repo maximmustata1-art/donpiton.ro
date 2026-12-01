@@ -10,7 +10,10 @@
 {%- liquid
   assign s = section.settings
   assign h1 = s.heading | default: page.title
-  assign wd_url = s.withdrawal_url | default: settings.legal_withdrawal_url | default: pages.retragere.url | default: '/pages/retragere'
+  capture wd_default
+    render 'dp-withdrawal-url'
+  endcapture
+  assign wd_url = s.withdrawal_url | default: wd_default | strip
   assign wd_t_cta = 'withdrawal.type_value' | t
   assign group_open = false
   assign gi = 0
@@ -118,7 +121,7 @@
       <aside class="dpg-glass dpg-faq-cta" data-dp-reveal>
         <h2 class="dpg-h3">{{ s.cta_title }}</h2>
         {%- if s.cta_text != blank -%}<div class="dpg-prose">{{ s.cta_text }}</div>{%- endif -%}
-        <a class="dpg-btn" href="{{ wd_url }}">{{ s.cta_button | default: wd_t_cta }} <span aria-hidden="true">&rarr;</span></a>
+        {%- if wd_url != blank -%}<a class="dpg-btn" href="{{ wd_url }}">{{ s.cta_button | default: wd_t_cta }} <span aria-hidden="true">&rarr;</span></a>{%- endif -%}
       </aside>
     {%- endif -%}
   </div>

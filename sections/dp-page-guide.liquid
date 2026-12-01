@@ -210,8 +210,8 @@
                 {%- if block.type == 'compare_row' -%}
                   <tr {{ block.shopify_attributes }}>
                     <th scope="row">{{ block.settings.aspect }}</th>
-                    <td data-label="{{ 'pages.guide.exotic' | t | escape }}">{{ block.settings.exotic }}</td>
-                    <td data-label="{{ 'pages.guide.pressed' | t | escape }}">{{ block.settings.pressed }}</td>
+                    <td data-label="{{ 'pages.guide.exotic' | t }}">{{ block.settings.exotic }}</td>
+                    <td data-label="{{ 'pages.guide.pressed' | t }}">{{ block.settings.pressed }}</td>
                   </tr>
                 {%- endif -%}
               {%- endfor -%}

@@ -5,8 +5,13 @@
 {%- endcomment -%}
 {%- liquid
   assign dp_title = page_title
+  comment
+    Translations come out of | t already escaped, so the search title must not be escaped again.
+  endcomment
+  assign dp_title_escaped = false
   if request.page_type == 'search' and search.performed and search.terms != blank
     assign dp_title = 'general.meta.search_title' | t: terms: search.terms
+    assign dp_title_escaped = true
   endif
   if current_tags
     assign dp_tags = current_tags | join: ', '
@@ -42,7 +47,7 @@
     assign dp_og_locale = 'en_GB'
   endif
 -%}
-<title>{{ dp_title | strip_html | escape }}</title>
+<title>{% if dp_title_escaped %}{{ dp_title | strip_html }}{% else %}{{ dp_title | strip_html | escape }}{% endif %}</title>
 <meta name="description" content="{{ dp_desc | strip_html | strip_newlines | truncate: 300 | escape }}">
 <link rel="canonical" href="{{ canonical_url }}">
 
@@ -99,7 +104,13 @@
       "email": {{ settings.legal_email | json }},
       {%- endif %}
       {%- if settings.legal_cui != blank %}
-      "vatID": {{ settings.legal_cui | json }},
+      {%- comment -%} A CUI is a VAT number only for VAT-registered companies (written with the RO prefix). {%- endcomment -%}
+      {%- assign dp_cui = settings.legal_cui | strip | upcase -%}
+      {%- if dp_cui contains 'RO' and dp_cui.size > 2 and dp_cui.first == 'R' %}
+      "vatID": {{ dp_cui | json }},
+      {%- else %}
+      "taxID": {{ dp_cui | json }},
+      {%- endif %}
       {%- endif %}
       {%- if settings.logo != blank %}
       "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }},

@@ -49,7 +49,7 @@
     "editor": {
       "empty_hidden": "Empty: hidden on the storefront until you fill it in."
     },
-    "legal_guarantee": "Legal guarantee of conformity: 2 years from delivery, for any lack of conformity of the product. Details in the returns policy."
+    "legal_guarantee": "Legal guarantee of conformity: 2 years from delivery, for any lack of conformity of the product."
   },
   "header": {
     "home_label": "{{ shop }} — home",
@@ -77,7 +77,7 @@
     },
     "search": {
       "label": "Search",
-      "open": "Search – open search",
+      "open": "Open search",
       "close": "Close search",
       "dialog_label": "Search",
       "input_label": "Search the store",
@@ -91,7 +91,7 @@
       "no_results": "No results for “{{ terms }}”.",
       "view_all": "View all results",
       "results_count": "Results: {{ number }}",
-      "error": "Suggestions didn't load. Press Enter to see all results."
+      "error": "Suggestions didn’t load. Press Enter to see all results."
     },
     "account": {
       "word": "Account",
@@ -109,7 +109,7 @@
     "guarantee_link": "Details",
     "payment_methods": "Payment methods",
     "trader": {
-      "cui": "VAT ID",
+      "cui": "Tax ID (CUI)",
       "reg_com": "Trade Reg.",
       "editor_hint": "Fill in the trader identity in Theme settings › Trader identity (legal)."
     },
@@ -118,7 +118,7 @@
       "placeholder": "Your email address",
       "submit": "Subscribe",
       "privacy": "Privacy policy",
-      "success": "Thank you. You're on the list.",
+      "success": "Thank you. You’re on the list.",
       "consent": "I agree to receive marketing emails from don piton. I can withdraw my consent at any time."
     },
     "withdrawal_editor_hint": "The withdrawal link is missing: choose the withdrawal page in Theme settings › Trader identity (legal) › Withdrawal page, or create a page at /pages/retragere."
@@ -143,7 +143,7 @@
     "view_cart": "View cart",
     "update": "Update cart",
     "note": "Order note",
-    "note_placeholder": "Details for made-to-order pieces, gift wrapping…",
+    "note_placeholder": "Anything we should know about your order",
     "empty": "Your cart is empty.",
     "empty_runway": "Clothing",
     "empty_vault": "Bags & accessories",
@@ -227,7 +227,7 @@
     "added_some": "Pieces added to your cart",
     "added_look": "Look added to your cart",
     "bundle_title": "Complete the look",
-    "bundle_note": "{{ pieces }} · VAT included",
+    "bundle_note": "{{ pieces }}",
     "bundle_save": "Bundle all {{ count }} and save {{ percent }}%",
     "cta": "Add full look to cart",
     "cta_mobile": "Add full look — {{ total }}",
@@ -277,7 +277,7 @@
     "added": "Added to cart",
     "sold_out": "Sold out",
     "unavailable": "Unavailable",
-    "error_generic": "We couldn't add this piece to your cart. Please try again.",
+    "error_generic": "We couldn’t add this piece to your cart. Please try again.",
     "quantity": "Quantity",
     "quantity_decrease": "Decrease quantity",
     "quantity_increase": "Increase quantity",
@@ -323,7 +323,9 @@
     "size_guide": "Size guide",
     "lightbox_label": "Enlarged image",
     "guarantee_alt": "Legal guarantee of conformity",
-    "payment_note_plain": "Available payment methods appear at checkout."
+    "payment_note_plain": "Available payment methods appear at checkout.",
+    "policy_shipping": "Shipping policy",
+    "policy_refund": "Returns policy"
   },
   "collections": {
     "eyebrow": "Collection",
@@ -465,16 +467,20 @@
     "reason": "Reason",
     "confirm_title": "Check and confirm",
     "confirm_intro": "Check the details below. The withdrawal is only sent after you press the confirmation button.",
-    "late_note": "More than 14 days have passed since the date you received the goods. You can still send the request and we will review it.",
+    "late_note": "The date you received the goods is more than 14 days ago. You can still send the request.",
     "edit": "Edit details",
     "ack_nodata": "Your request was sent. The summary is no longer available in this browser; write to us if you need it.",
     "print": "Print or save as PDF",
     "ack_email": "We have also emailed you a copy of your request, with the date and time we received it.",
     "confirm_check": "I confirm that I withdraw from the contract, as stated above.",
     "privacy_service": "To email you a copy, your details are also sent to our form provider, described in the privacy policy.",
-    "order_hint": "You'll find it in your order confirmation email.",
+    "order_hint": "You’ll find it in your order confirmation email.",
     "model_form_title": "Model withdrawal form",
-    "model_form_to": "To"
+    "model_form_to": "To",
+    "next_button": "Continue",
+    "confirm_button": "Confirm withdrawal",
+    "declaration": "I hereby withdraw from the distance sales contract for the products above.",
+    "entire_order": "The entire order"
   },
   "blog": {
     "tags_label": "Tags",

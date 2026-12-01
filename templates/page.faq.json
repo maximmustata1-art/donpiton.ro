@@ -36,8 +36,8 @@
         "b4": {
           "type": "item",
           "settings": {
-            "question": "Stocul afișat este real?",
-            "answer": "<p>Da. Stocul afișat vine direct din inventarul magazinului.</p>"
+            "question": "Cum știu dacă un produs este disponibil?",
+            "answer": "<p>Pe pagina fiecărui produs scrie dacă este în stoc sau epuizat. Informația vine direct din inventarul magazinului.</p>"
           }
         },
         "b5": {

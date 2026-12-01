@@ -207,13 +207,13 @@
         "type": "text",
         "id": "delivery_promise",
         "label": "Delivery promise",
-        "info": "Shown next to Add to cart, for example: Livrare în România prin curier. Leave empty until shipping is set up; only promise what you deliver."
+        "info": "Shown next to Add to cart, for example: Delivery by courier, tracked. Leave empty until shipping is set up; only promise what you deliver in every market you sell to."
       },
       {
         "type": "text",
         "id": "returns_promise",
         "label": "Returns promise",
-        "default": "Drept de retragere 14 zile de la primire",
+        "info": "Leave empty for the standard wording in every language (the 14-day right of withdrawal).",
         "info": "Made-to-measure (bespoke) pieces may be excluded from withdrawal — keep this consistent with your Terms."
       },
       {

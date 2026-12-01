@@ -13,13 +13,14 @@
 {%- liquid
   assign s = section.settings
   assign h1 = s.heading | default: page.title
-  assign wd_decl = s.declaration | strip_html | strip
+  assign wd_t_decl = 'withdrawal.declaration' | t
+  assign wd_decl = s.declaration | default: wd_t_decl | strip_html | strip
   assign wd_endpoint = s.ack_endpoint | strip
   assign wd_t_model = 'withdrawal.model_form_title' | t
   assign wd_dl_label = s.model_form_label | default: wd_t_model
-  assign wd_t_next = 'withdrawal.step2' | t
+  assign wd_t_next = 'withdrawal.next_button' | t
   assign wd_next_label = s.next_label | default: wd_t_next
-  assign wd_t_confirm = 'withdrawal.step2' | t
+  assign wd_t_confirm = 'withdrawal.confirm_button' | t
   assign wd_confirm_label = s.confirm_label | default: wd_t_confirm
 
   comment
@@ -92,8 +93,8 @@
         <dp-withdrawal
           data-posted="{% if form.posted_successfully? %}true{% else %}false{% endif %}"
           data-errors="{% if form.errors %}true{% else %}false{% endif %}"
-          data-title="{{ 'withdrawal.type_value' | t | escape }}"
-          data-sent-label="{{ 'withdrawal.sent_label' | t | escape }}"
+          data-title="{{ 'withdrawal.type_value' | t }}"
+          data-sent-label="{{ 'withdrawal.sent_label' | t }}"
           data-declaration="{{ wd_decl | escape }}"
           data-ack-endpoint="{{ wd_endpoint | escape }}"
           data-ack-copy="{% if s.ack_service_sends_copy and wd_endpoint != blank %}true{% else %}false{% endif %}">
@@ -117,7 +118,7 @@
 
           {%- unless form.posted_successfully? -%}
             {%- comment -%} Server-side values make the message complete even without JavaScript; the script adds the full summary. {%- endcomment -%}
-            <input type="hidden" name="contact[Tip cerere]" value="{{ 'withdrawal.type_value' | t | escape }}">
+            <input type="hidden" name="contact[Tip cerere]" value="{{ 'withdrawal.type_value' | t }}">
             <input type="hidden" name="contact[Declaratie]" value="{{ wd_decl | escape }}" data-wd-declaration>
             <input type="hidden" name="contact[Data trimiterii]" value="" data-wd-sent>
             <input type="hidden" name="contact[body]" value="{{ wd_decl | escape }}" data-wd-body>
@@ -131,14 +132,14 @@
                   <div class="dpg-field">
                     <label class="dpg-field__label" for="dp-w-name">{{ 'withdrawal.name' | t }}</label>
                     <input class="dpg-input" id="dp-w-name" name="contact[name]" type="text" autocomplete="name" required
-                      data-wd-field data-label="{{ 'withdrawal.name' | t | escape }}" value="{{ customer.name | escape }}"
+                      data-wd-field data-label="{{ 'withdrawal.name' | t }}" value="{{ customer.name | escape }}"
                       {% if form.errors contains 'name' %}aria-invalid="true" aria-describedby="dp-w-name-err"{% endif %}>
                     {%- if form.errors contains 'name' -%}<p class="dpg-field__err" id="dp-w-name-err">{{ form.errors.translated_fields['name'] | capitalize }} {{ form.errors.messages['name'] }}</p>{%- endif -%}
                   </div>
                   <div class="dpg-field">
                     <label class="dpg-field__label" for="dp-w-email">{{ 'withdrawal.email' | t }}</label>
                     <input class="dpg-input" id="dp-w-email" name="contact[email]" type="email" autocomplete="email" inputmode="email" required spellcheck="false"
-                      data-wd-field data-label="{{ 'withdrawal.email' | t | escape }}"
+                      data-wd-field data-label="{{ 'withdrawal.email' | t }}"
                       value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
                       {% if form.errors contains 'email' %}aria-invalid="true" aria-describedby="dp-w-email-err"{% endif %}>
                     {%- if form.errors contains 'email' -%}<p class="dpg-field__err" id="dp-w-email-err">{{ form.errors.translated_fields['email'] | capitalize }} {{ form.errors.messages['email'] }}</p>{%- endif -%}
@@ -148,22 +149,22 @@
                   <div class="dpg-field">
                     <label class="dpg-field__label" for="dp-w-order">{{ 'withdrawal.order' | t }}</label>
                     <input class="dpg-input" id="dp-w-order" name="contact[Numar comanda]" type="text" required autocomplete="off"
-                      data-wd-field data-label="{{ 'withdrawal.order' | t | escape }}" aria-describedby="dp-w-order-h">
+                      data-wd-field data-label="{{ 'withdrawal.order' | t }}" aria-describedby="dp-w-order-h">
                     <p class="dpg-field__hint" id="dp-w-order-h">{{ 'withdrawal.order_hint' | t }}</p>
                   </div>
                   <div class="dpg-field">
                     <label class="dpg-field__label" for="dp-w-date">{{ 'withdrawal.date_received' | t }} <i>({{ 'contact.form.optional' | t }})</i></label>
-                    <input class="dpg-input" id="dp-w-date" name="contact[Data primirii]" type="date" data-wd-date data-wd-field data-label="{{ 'withdrawal.date_received' | t | escape }}">
+                    <input class="dpg-input" id="dp-w-date" name="contact[Data primirii]" type="date" data-wd-date data-wd-field data-label="{{ 'withdrawal.date_received' | t }}">
                   </div>
                 </div>
                 <div class="dpg-field">
                   <label class="dpg-field__label" for="dp-w-products">{{ 'withdrawal.products' | t }} <i>({{ 'contact.form.optional' | t }})</i></label>
-                  <textarea class="dpg-textarea dpg-textarea--short" id="dp-w-products" name="contact[Produse]" rows="3" data-wd-field data-label="{{ 'withdrawal.products' | t | escape }}" aria-describedby="dp-w-products-h"></textarea>
+                  <textarea class="dpg-textarea dpg-textarea--short" id="dp-w-products" name="contact[Produse]" rows="3" data-wd-field data-label="{{ 'withdrawal.products' | t }}" data-empty="{{ 'withdrawal.entire_order' | t }}" aria-describedby="dp-w-products-h"></textarea>
                   <p class="dpg-field__hint" id="dp-w-products-h">{{ 'withdrawal.products_hint' | t }}</p>
                 </div>
                 <div class="dpg-field">
                   <label class="dpg-field__label" for="dp-w-reason">{{ 'withdrawal.reason' | t }} <i>({{ 'contact.form.optional' | t }})</i></label>
-                  <textarea class="dpg-textarea dpg-textarea--short" id="dp-w-reason" name="contact[Motiv]" rows="3" data-wd-field data-label="{{ 'withdrawal.reason' | t | escape }}"></textarea>
+                  <textarea class="dpg-textarea dpg-textarea--short" id="dp-w-reason" name="contact[Motiv]" rows="3" data-wd-field data-label="{{ 'withdrawal.reason' | t }}"></textarea>
                 </div>
                 {%- if s.no_bank_note != blank -%}<p class="dpg-wd__nobank">{{ s.no_bank_note }}</p>{%- endif -%}
                 <div class="dpg-wd__actions" data-wd-js hidden>
@@ -181,7 +182,7 @@
               <p class="dpg-alert" data-wd-late hidden>{{ 'withdrawal.late_note' | t }}</p>
               {%- if wd_decl != blank -%}<p class="dpg-decl"><strong>{{ wd_decl }}</strong></p>{%- endif -%}
               <label class="dpg-check dpg-wd__check" for="dp-w-confirm" data-wd-nojs>
-                <input type="checkbox" id="dp-w-confirm" name="contact[Confirmare]" value="{{ 'withdrawal.confirm_check' | t | escape }}" required>
+                <input type="checkbox" id="dp-w-confirm" name="contact[Confirmare]" value="{{ 'withdrawal.confirm_check' | t }}" required>
                 <span>{{ 'withdrawal.confirm_check' | t }}</span>
               </label>
               <p class="dpg-form__fine dpg-wd__fine">
@@ -224,8 +225,8 @@
   "tag": "section",
   "class": "dp-section-page-withdrawal",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)", "default": "retragere" },
-    { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "retragere din contract" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)" },
+    { "type": "text", "id": "heading", "label": "Heading (empty = page title)" },
     { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Ai dreptul să te retragi dintr-un contract încheiat la distanță, fără să invoci un motiv, în 14 zile calendaristice de la primirea produselor. Completează formularul de mai jos.</p>" },
     { "type": "header", "content": "Legal information (have a lawyer check it)" },
     { "type": "text", "id": "legal_title", "label": "Title", "default": "Informații despre dreptul de retragere" },
@@ -248,9 +249,9 @@
     { "type": "textarea", "id": "return_address", "label": "Return address", "info": "Leave empty to hide." },
     { "type": "header", "content": "Form" },
     { "type": "text", "id": "no_bank_note", "label": "No-bank-details note", "default": "Nu îți cerem date bancare aici. Rambursarea se face prin același mijloc de plată folosit la comandă." },
-    { "type": "text", "id": "next_label", "label": "Step 1 button", "default": "Continuă" },
-    { "type": "text", "id": "confirm_label", "label": "Confirmation button (keep it clear)", "default": "Confirmați retragerea" },
-    { "type": "textarea", "id": "declaration", "label": "Declaration (included in the message)", "default": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus." },
+    { "type": "text", "id": "next_label", "label": "Step 1 button", "info": "Leave empty for the standard wording in every language (Continuă / Continue)." },
+    { "type": "text", "id": "confirm_label", "label": "Confirmation button (keep it clear)", "info": "Leave empty for the legal wording in every language (Confirmați retragerea / Confirm withdrawal)." },
+    { "type": "textarea", "id": "declaration", "label": "Declaration (included in the message)", "info": "Leave empty for the standard wording in every language." },
     { "type": "header", "content": "Acknowledgement" },
     { "type": "text", "id": "ack_title", "label": "Title", "default": "Cererea ta a fost trimisă" },
     { "type": "url", "id": "ack_endpoint", "label": "Email-copy service URL (optional)", "info": "EU law (art. 11a) requires an acknowledgement to the customer on a durable medium, e.g. email. Shopify's contact form emails only the shop. Paste the endpoint of a form service that emails the submitter a copy; the form posts there first, then to Shopify. Name that service in the privacy policy." },

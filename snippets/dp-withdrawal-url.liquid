@@ -1,0 +1,15 @@
+{%- doc -%}
+  Prints the address of the online withdrawal function, or nothing.
+  The theme setting wins; otherwise a page with the handle "retragere" is used if it exists.
+  Callers hide the link when this prints nothing, so it never leads to a missing page.
+
+  @example
+  {% capture wd_url %}{% render 'dp-withdrawal-url' %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign dp_wd_url = settings.legal_withdrawal_url
+  if dp_wd_url == blank and pages['retragere'] != blank
+    assign dp_wd_url = pages['retragere'].url
+  endif
+  echo dp_wd_url
+-%}

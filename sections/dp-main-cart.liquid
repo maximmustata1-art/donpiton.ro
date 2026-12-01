@@ -13,7 +13,7 @@
   assign dp_vault = settings.cart_vault_collection
   assign dp_t_title = 'cart.title' | t
 -%}
-<dp-cart-page class="dp-cart-page" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t | escape }}">
+<dp-cart-page class="dp-cart-page" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t }}">
   <div class="dp-container">
     <div data-dp-cart-content>
       <div class="dp-cart-page__head">
@@ -179,7 +179,7 @@
 
             <div class="dp-cart-page__promises">
               {%- if settings.delivery_promise != blank -%}<p>{{ settings.delivery_promise }}</p>{%- endif -%}
-              {%- if settings.returns_promise != blank -%}<p>{{ settings.returns_promise }}</p>{%- endif -%}
+              <p>{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</p>
               {%- if settings.payment_note != blank -%}<p>{{ settings.payment_note }}</p>{%- endif -%}
             </div>
           </aside>
@@ -187,7 +187,7 @@
       {%- else -%}
         <div class="dp-cart-empty">
           <p class="dp-cart-empty__title">{{ 'cart.empty' | t }}</p>
-          <p class="dp-cart-empty__text">{{ section.settings.empty_text }}</p>
+          <p class="dp-cart-empty__text" lang="en">{{ section.settings.empty_text }}</p>
           <div class="dp-cart-empty__actions">
             {%- if dp_runway != blank -%}
               <a class="dp-btn" href="{{ dp_runway.url }}">{{ 'cart.empty_runway' | t }}</a>
@@ -233,6 +233,7 @@
       "type": "text",
       "id": "empty_text",
       "label": "Empty cart text",
+      "info": "Marked as English text for screen readers: keep this line in English.",
       "default": "rare by nature. scarce by design."
     }
   ]

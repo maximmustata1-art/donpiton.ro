@@ -188,7 +188,10 @@
         assign direct = true
       endif
       assign picker_id = 'Picker-' | append: sid | append: '-' | append: block.id | append: '-' | append: pn
-      assign material = pp.metafields.dp.leather_type.value | default: pp.type | default: pp.vendor
+      comment
+        Only the product's own material field: no guessing from type or vendor (truthfulness).
+      endcomment
+      assign material = pp.metafields.dp.leather_type.value
       if pp.available
         assign total = total | plus: cv.price
         assign avail_count = avail_count | plus: 1
@@ -312,7 +315,7 @@
             <div class="rw__bundle-copy">
               <span class="rw__bundle-title">{{ bundle_title | escape }}</span>
               <span class="rw__bundle-note">
-                {%- if show_save -%}{{ 'runway.bundle_save' | t: count: avail_count, percent: discount }}{%- else -%}{{ 'runway.bundle_note' | t: pieces: avail_text }}{%- endif -%}
+                {%- if show_save -%}{{ 'runway.bundle_save' | t: count: avail_count, percent: discount }}{%- else -%}{{ 'runway.bundle_note' | t: pieces: avail_text }}{%- if cart.taxes_included %} · {{ 'general.price.vat_included' | t }}{%- endif -%}{%- endif -%}
               </span>
             </div>
             <div class="rw__bundle-price">

@@ -49,7 +49,7 @@
 -%}
 
 <dp-product class="dp-pdp" data-section-id="{{ section.id }}" data-product-url="{{ product.url }}" data-open-cart="{{ after_add_open }}" data-scheme="dark"
-  data-label-option-unavailable="{{ 'products.option_unavailable' | t | escape }}">
+  data-label-option-unavailable="{{ 'products.option_unavailable' | t }}">
   <nav class="dp-pdp__crumbs dp-container" aria-label="{{ 'products.breadcrumb_label' | t }}">
     <ol>
       <li><a href="{{ routes.root_url }}">{{ 'products.breadcrumb_home' | t }}</a></li>
@@ -84,10 +84,11 @@
 
         {%- form 'product', product, id: form_id, class: 'dp-pform', novalidate: 'novalidate', data-dp-form: 'product' -%}
           {%- comment -%}
-            Products with options: the variant id is named by dp-product.js, so that without JavaScript
-            only the <noscript> select below is posted (the radios alone cannot tell the cart which variant).
+            The hidden id is always named, so the form still posts a variant if the script fails to load.
+            Without JavaScript the <noscript> select further down also posts an id; being later in the form,
+            it is the value Shopify uses (the last value of a repeated field wins).
           {%- endcomment -%}
-          <input type="hidden" {% if product.has_only_default_variant %}name="id" {% endif %}value="{{ current_variant.id }}" data-dp-variant-id>
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-dp-variant-id>
 
           {%- unless product.has_only_default_variant -%}
             <div class="dp-pform__options">
@@ -150,9 +151,9 @@
             {%- endif -%}
 
             <button type="submit" class="dp-atc" data-dp-atc {% unless current_variant.available %}disabled{% endunless %}
-              data-label-add="{{ 'products.add_to_cart' | t | escape }}" data-label-adding="{{ 'products.adding' | t | escape }}"
-              data-label-added="{{ 'products.added' | t | escape }}" data-label-sold="{{ 'products.sold_out' | t | escape }}" data-label-unavailable="{{ 'products.unavailable' | t | escape }}"
-              data-label-error="{{ 'products.error_generic' | t | escape }}">
+              data-label-add="{{ 'products.add_to_cart' | t }}" data-label-adding="{{ 'products.adding' | t }}"
+              data-label-added="{{ 'products.added' | t }}" data-label-sold="{{ 'products.sold_out' | t }}" data-label-unavailable="{{ 'products.unavailable' | t }}"
+              data-label-error="{{ 'products.error_generic' | t }}">
               <span class="dp-atc__label" data-dp-atc-label>{%- if current_variant.available -%}{{ 'products.add_to_cart' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</span>
               <span class="dp-atc__shine" aria-hidden="true"></span>
             </button>
@@ -259,9 +260,18 @@
               {%- if settings.delivery_promise != blank -%}<p>{{ settings.delivery_promise }}</p>{%- endif -%}
               <p>{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</p>
               {%- if section.settings.shipping_extra != blank -%}<div class="rte">{{ section.settings.shipping_extra }}</div>{%- endif -%}
-              {%- assign withdrawal_fallback = routes.root_url | append: '/pages/retragere' | replace: '//pages', '/pages' -%}
-              {%- assign withdrawal = settings.legal_withdrawal_url | default: withdrawal_fallback -%}
-              <p><a class="dp-link" href="{{ withdrawal }}">{{ 'products.withdrawal_link' | t }}</a></p>
+              {%- if shop.shipping_policy != blank or shop.refund_policy != blank -%}
+                <p class="dp-acc__links">
+                  {%- if shop.shipping_policy != blank -%}<a class="dp-link" href="{{ shop.shipping_policy.url }}">{{ 'products.policy_shipping' | t }}</a>{%- endif -%}
+                  {%- if shop.shipping_policy != blank and shop.refund_policy != blank %} · {% endif -%}
+                  {%- if shop.refund_policy != blank -%}<a class="dp-link" href="{{ shop.refund_policy.url }}">{{ 'products.policy_refund' | t }}</a>{%- endif -%}
+                </p>
+              {%- endif -%}
+              {%- capture withdrawal -%}{%- render 'dp-withdrawal-url' -%}{%- endcapture -%}
+              {%- assign withdrawal = withdrawal | strip -%}
+              {%- if withdrawal != blank -%}
+                <p><a class="dp-link" href="{{ withdrawal }}">{{ 'products.withdrawal_link' | t }}</a></p>
+              {%- endif -%}
             </div>
           </details>
         </div>
@@ -277,7 +287,7 @@
           <p class="dp-sticky__title">{{ product.title | escape }}</p>
           <p class="dp-sticky__price" data-dp-sticky-price>{{ current_variant.price | money }}</p>
         </div>
-        <button type="button" class="dp-sticky__btn dp-btn" data-dp-sticky-atc data-label="{{ 'products.sticky_label' | t | escape }}" {% unless current_variant.available %}disabled{% endunless %}>{%- if current_variant.available -%}{{ 'products.sticky_label' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</button>
+        <button type="button" class="dp-sticky__btn dp-btn" data-dp-sticky-atc data-label="{{ 'products.sticky_label' | t }}" {% unless current_variant.available %}disabled{% endunless %}>{%- if current_variant.available -%}{{ 'products.sticky_label' | t }}{%- else -%}{{ 'products.sold_out' | t }}{%- endif -%}</button>
       </div>
     </div>
   {%- endif -%}

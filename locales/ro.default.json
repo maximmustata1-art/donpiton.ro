@@ -49,7 +49,7 @@
     "editor": {
       "empty_hidden": "Gol: ascuns pe site până îl completezi."
     },
-    "legal_guarantee": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
+    "legal_guarantee": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului."
   },
   "header": {
     "home_label": "{{ shop }} — pagina principală",
@@ -78,7 +78,7 @@
     },
     "search": {
       "label": "Caută",
-      "open": "Caută – deschide căutarea",
+      "open": "Caută în magazin",
       "close": "Închide căutarea",
       "dialog_label": "Căutare",
       "input_label": "Caută în magazin",
@@ -145,7 +145,7 @@
     "view_cart": "Vezi coșul",
     "update": "Actualizează coșul",
     "note": "Notă pentru comandă",
-    "note_placeholder": "Detalii pentru piese la comandă, ambalaj cadou…",
+    "note_placeholder": "Orice ar trebui să știm despre comandă",
     "empty": "Coșul tău este gol.",
     "empty_runway": "Îmbrăcăminte",
     "empty_vault": "Genți și accesorii",
@@ -230,7 +230,7 @@
     "added_some": "Piesele au fost adăugate în coș",
     "added_look": "Look-ul a fost adăugat în coș",
     "bundle_title": "Completează look-ul",
-    "bundle_note": "{{ pieces }} · TVA inclus",
+    "bundle_note": "{{ pieces }}",
     "bundle_save": "Ia toate cele {{ count }} piese și economisești {{ percent }}%",
     "cta": "Adaugă tot look-ul în coș",
     "cta_mobile": "Adaugă tot look-ul — {{ total }}",
@@ -327,7 +327,9 @@
     "size_guide": "Ghid de mărimi",
     "lightbox_label": "Imagine mărită",
     "guarantee_alt": "Garanție legală de conformitate",
-    "payment_note_plain": "Metodele de plată disponibile apar la finalizarea comenzii."
+    "payment_note_plain": "Metodele de plată disponibile apar la finalizarea comenzii.",
+    "policy_shipping": "Politica de livrare",
+    "policy_refund": "Politica de retur"
   },
   "collections": {
     "eyebrow": "Colecție",
@@ -472,7 +474,7 @@
     "reason": "Motiv",
     "confirm_title": "Verifică și confirmă",
     "confirm_intro": "Verifică datele de mai jos. Retragerea se trimite abia după ce apeși butonul de confirmare.",
-    "late_note": "Au trecut mai mult de 14 zile de la data primirii. Poți trimite cererea, iar noi o analizăm.",
+    "late_note": "Data primirii trecută aici este de acum mai mult de 14 zile. Poți trimite totuși cererea.",
     "edit": "Modifică datele",
     "ack_nodata": "Cererea a fost trimisă. Rezumatul nu mai este disponibil în acest browser; dacă ai nevoie de el, scrie-ne.",
     "print": "Tipărește sau salvează ca PDF",
@@ -481,7 +483,11 @@
     "privacy_service": "Pentru copia pe email, datele sunt trimise și furnizorului nostru de formulare, descris în politica de confidențialitate.",
     "order_hint": "Îl găsești în emailul de confirmare a comenzii.",
     "model_form_title": "Formular-tip de retragere",
-    "model_form_to": "Către"
+    "model_form_to": "Către",
+    "next_button": "Continuă",
+    "confirm_button": "Confirmați retragerea",
+    "declaration": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus.",
+    "entire_order": "Întreaga comandă"
   },
   "blog": {
     "tags_label": "Etichete",

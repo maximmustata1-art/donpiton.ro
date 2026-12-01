@@ -41,9 +41,9 @@
     data-grid-select="{{ section.settings.grid_selects_scene }}"
     data-open-cart="{{ section.settings.open_cart_after_add }}"
     data-s-announce="{{ 'vault.announce' | t: n: '{n}', total: '{total}', title: '{title}' | escape }}"
-    data-s-adding="{{ 'vault.adding' | t | escape }}"
-    data-s-added="{{ 'vault.added' | t | escape }}"
-    data-s-error="{{ 'vault.add_error' | t | escape }}"
+    data-s-adding="{{ 'vault.adding' | t }}"
+    data-s-added="{{ 'vault.added' | t }}"
+    data-s-error="{{ 'vault.add_error' | t }}"
     data-s-add="{{ cart_label | escape }}"
     style="--dpv-fit: {{ section.settings.image_fit }}; --dpv-cols: {{ section.settings.grid_columns }};"
   >
@@ -81,7 +81,11 @@
                 assign word_left = title_words.first
               endif
               assign word_right = product.metafields.dp.vault_word_right.value
-              if word_right == blank
+              comment
+                Without vault words the right word is taken from the title only for genuine exotic pieces:
+                on an embossed piece a title word such as "croco" in giant type would read as a material claim.
+              endcomment
+              if word_right == blank and product.metafields.dp.genuine_exotic.value == true
                 if title_words.size > 1
                   assign word_right = title_words.last
                 elsif product.type != blank
