@@ -55,7 +55,7 @@
 .dp-gal__thumb:hover, .dp-gal__thumb.is-current { opacity: 1; border-color: #fff; }
 .dp-gal__thumb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; opacity: 1; }
 .dp-gal__thumb--text { display: grid; place-items: center; }
-.dp-gal__badge { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0; text-align: center; background: rgba(0,0,0,.7); font-size: 9px; }
+.dp-gal__badge { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0; text-align: center; background: rgba(0,0,0,.82); color: #fff; font-size: 10px; }
 @media (min-width: 1100px) {
   .dp-gal { grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: start; }
   .dp-gal--single { grid-template-columns: minmax(0, 1fr); }
