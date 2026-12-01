@@ -172,16 +172,18 @@
           <li><span class="dp-label">{{ 'products.returns_label' | t }}</span><span class="dp-promise__txt">{%- if settings.returns_promise != blank -%}{{ settings.returns_promise }}{%- else -%}{{ 'products.returns_fallback' | t }}{%- endif -%}</span></li>
         </ul>
         {%- comment -%} EU harmonised legal-guarantee notice (Reg. (EU) 2025/1960), mandatory at the online point of sale since 27.09.2026 {%- endcomment -%}
-        {%- if settings.legal_guarantee_image != blank or settings.legal_guarantee_text != blank -%}
+        {%- assign g_text_fallback = 'general.legal_guarantee' | t -%}
+        {%- assign g_text = settings.legal_guarantee_text | default: g_text_fallback -%}
+        {%- if settings.legal_guarantee_image != blank or g_text != blank -%}
           <div class="dp-guarantee">
             {%- if settings.legal_guarantee_image != blank -%}
               {%- assign g_alt_fallback = 'products.guarantee_alt' | t -%}
-              {%- capture g_alt -%}{{ settings.legal_guarantee_text | default: g_alt_fallback | strip_html | escape }}{%- endcapture -%}
+              {%- capture g_alt -%}{{ g_text | default: g_alt_fallback | strip_html | escape }}{%- endcapture -%}
               {%- if settings.legal_guarantee_url != blank -%}<a href="{{ settings.legal_guarantee_url }}">{%- endif -%}
               {{ settings.legal_guarantee_image | image_url: width: 840 | image_tag: loading: 'lazy', widths: '420, 640, 840', sizes: '(min-width: 1100px) 420px, 90vw', alt: g_alt, class: 'dp-guarantee__img' }}
               {%- if settings.legal_guarantee_url != blank -%}</a>{%- endif -%}
             {%- else -%}
-              <p class="dp-guarantee__txt">{{ settings.legal_guarantee_text }}{% if settings.legal_guarantee_url != blank %} <a class="dp-link" href="{{ settings.legal_guarantee_url }}">{{ 'products.guarantee_link' | t }}</a>{% endif %}</p>
+              <p class="dp-guarantee__txt">{{ g_text | escape | newline_to_br }}{% if settings.legal_guarantee_url != blank %} <a class="dp-link" href="{{ settings.legal_guarantee_url }}">{{ 'products.guarantee_link' | t }}</a>{% endif %}</p>
             {%- endif -%}
           </div>
         {%- endif -%}

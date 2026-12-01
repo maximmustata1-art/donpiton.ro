@@ -39,6 +39,7 @@ def parse_args():
     ap.add_argument('--out', default='/tmp/donpiton-site')
     ap.add_argument('--origin', default='https://maximmustata1-art.github.io')
     ap.add_argument('--theme', default=os.path.abspath(os.path.join(HERE, '..', '..')))
+    ap.add_argument('--locale', default='ro', help='ro (default) or en: renders every page in that language, for checking translations')
     a = ap.parse_args()
     if not a.base.startswith('/'):
         a.base = '/' + a.base
@@ -241,7 +242,7 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     env = liquid.Environment()
-    shop = shopify.Shop(theme, D, base=a.base, origin=a.origin, env=env)
+    shop = shopify.Shop(theme, D, base=a.base, origin=a.origin, env=env, locale=a.locale)
     specs = page_specs(shop)
     dirs = {os.path.dirname(sp['out']) for sp in specs if sp['out'].endswith('/index.html')}
     rw = Rewriter(a.base, dirs)

@@ -48,7 +48,8 @@
     },
     "editor": {
       "empty_hidden": "Empty: hidden on the storefront until you fill it in."
-    }
+    },
+    "legal_guarantee": "Legal guarantee of conformity: 2 years from delivery, for any lack of conformity of the product. Details in the returns policy."
   },
   "header": {
     "home_label": "{{ shop }} — home",

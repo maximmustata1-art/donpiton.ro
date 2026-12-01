@@ -190,10 +190,13 @@
     </div>
 
     {%- if section.settings.show_guarantee -%}
-      {%- if settings.legal_guarantee_image != blank or settings.legal_guarantee_text != blank -%}
+      {%- comment -%} Without a typed text the standard wording comes from the locale files, so every language gets it. {%- endcomment -%}
+      {%- assign dp_guarantee_fallback = 'general.legal_guarantee' | t -%}
+      {%- assign dp_guarantee_text = settings.legal_guarantee_text | default: dp_guarantee_fallback -%}
+      {%- if settings.legal_guarantee_image != blank or dp_guarantee_text != blank -%}
         <div class="dp-footer__guarantee">
           {%- if settings.legal_guarantee_image != blank -%}
-            {%- assign dp_guarantee_alt = settings.legal_guarantee_text | default: dp_t_guarantee | strip_newlines | escape -%}
+            {%- assign dp_guarantee_alt = dp_guarantee_text | default: dp_t_guarantee | strip_newlines | escape -%}
             {%- if settings.legal_guarantee_url != blank -%}<a href="{{ settings.legal_guarantee_url }}" class="dp-footer__guarantee-link">{%- endif -%}
             {{- settings.legal_guarantee_image | image_url: width: 1200 | image_tag:
                 loading: 'lazy',
@@ -205,7 +208,7 @@
             {%- if settings.legal_guarantee_url != blank -%}</a>{%- endif -%}
           {%- else -%}
             <p class="dp-footer__guarantee-text">
-              {{ settings.legal_guarantee_text | escape | newline_to_br }}
+              {{ dp_guarantee_text | escape | newline_to_br }}
               {%- if settings.legal_guarantee_url != blank %}
                 <a class="dp-link" href="{{ settings.legal_guarantee_url }}">{{ 'footer.guarantee_link' | t }}</a>
               {%- endif -%}

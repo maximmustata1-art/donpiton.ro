@@ -48,7 +48,8 @@
     },
     "editor": {
       "empty_hidden": "Gol: ascuns pe site până îl completezi."
-    }
+    },
+    "legal_guarantee": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
   },
   "header": {
     "home_label": "{{ shop }} — pagina principală",

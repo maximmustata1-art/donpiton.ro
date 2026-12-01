@@ -180,7 +180,7 @@
         "type": "textarea",
         "id": "legal_guarantee_text",
         "label": "Legal guarantee text",
-        "default": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
+        "info": "Leave empty to use the standard wording, translated into every store language (2 years from delivery, for any lack of conformity). Text typed here replaces it in all languages."
       },
       {
         "type": "url",
