@@ -1,0 +1,11 @@
+{%- doc -%}
+  Loads the "Atelier" finish (Theme settings → Brand finish) and prints the brand colour.
+  Rendered in every layout right after dp-chrome.css. The html element carries the class
+  dp-atelier from the same setting; with the "Glass" finish nothing is printed.
+{%- enddoc -%}
+{%- if settings.finish != 'glass' -%}
+  {{ 'dp-atelier.css' | asset_url | stylesheet_tag }}
+  {%- if settings.accent_color != blank -%}
+    <style>html.dp-atelier { --dp-accent: {{ settings.accent_color }}; }</style>
+  {%- endif -%}
+{%- endif -%}

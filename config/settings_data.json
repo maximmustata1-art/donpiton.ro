@@ -3,7 +3,9 @@
   "presets": {
     "Default": {
       "logo_width": 32,
-      "logo_tint": "white",
+      "logo_tint": "copper",
+      "finish": "atelier",
+      "accent_color": "#b9826b",
       "logo_show_wordmark": true,
       "social_instagram": "https://www.instagram.com/donpiton.ro/",
       "social_tiktok": "",
@@ -24,7 +26,7 @@
       "payment_note": "",
       "cart_type": "drawer",
       "predictive_search": true,
-      "motion_scramble": true,
+      "motion_scramble": false,
       "legal_guarantee_text": ""
     }
   }

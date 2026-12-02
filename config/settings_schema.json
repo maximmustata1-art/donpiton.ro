@@ -36,8 +36,14 @@
         "label": "Monogram colour",
         "info": "Applies to the built-in monogram only. The rest of the interface stays monochrome.",
         "options": [
-          { "value": "white", "label": "White (black on light pages)" },
-          { "value": "copper", "label": "Copper" }
+          {
+            "value": "white",
+            "label": "White (black on light pages)"
+          },
+          {
+            "value": "copper",
+            "label": "Copper"
+          }
         ],
         "default": "white"
       },
@@ -213,7 +219,6 @@
         "type": "text",
         "id": "returns_promise",
         "label": "Returns promise",
-        "info": "Leave empty for the standard wording in every language (the 14-day right of withdrawal).",
         "info": "Made-to-measure (bespoke) pieces may be excluded from withdrawal — keep this consistent with your Terms."
       },
       {
@@ -227,8 +232,14 @@
         "id": "cart_type",
         "label": "Cart type",
         "options": [
-          { "value": "drawer", "label": "Drawer" },
-          { "value": "page", "label": "Page" }
+          {
+            "value": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "value": "page",
+            "label": "Page"
+          }
         ],
         "default": "drawer"
       },
@@ -262,14 +273,42 @@
     ]
   },
   {
+    "name": "Brand finish",
+    "settings": [
+      {
+        "type": "select",
+        "id": "finish",
+        "label": "Finish",
+        "options": [
+          {
+            "value": "atelier",
+            "label": "Atelier: copper, embossed hide, stitched seams"
+          },
+          {
+            "value": "glass",
+            "label": "Glass: see-through panels (original)"
+          }
+        ],
+        "default": "atelier"
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "label": "Brand colour",
+        "info": "Buttons, links, focus ring and stitching in the Atelier finish. Keep it light enough for black button text (the default copper is 6.2:1).",
+        "default": "#b9826b"
+      }
+    ]
+  },
+  {
     "name": "Motion",
     "settings": [
       {
         "type": "checkbox",
         "id": "motion_scramble",
         "label": "Text scramble effects",
-        "info": "Always off for visitors who prefer reduced motion.",
-        "default": true
+        "info": "Off in the Atelier finish by default. Always off for visitors who prefer reduced motion.",
+        "default": false
       }
     ]
   }
