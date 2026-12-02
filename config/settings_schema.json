@@ -281,15 +281,20 @@
         "label": "Finish",
         "options": [
           {
+            "value": "stone",
+            "label": "Stone: pale stone, compact, leather pages in their own colours"
+          },
+          {
             "value": "atelier",
-            "label": "Atelier: copper, embossed hide, stitched seams"
+            "label": "Atelier: black, copper, embossed hide, stitched seams"
           },
           {
             "value": "glass",
             "label": "Glass: see-through panels (original)"
           }
         ],
-        "default": "atelier"
+        "default": "stone",
+        "info": "Stone uses the Atelier details (copper, stitching) as accents. The cart, menu, search and footer stay dark in every finish."
       },
       {
         "type": "color",
@@ -297,6 +302,20 @@
         "label": "Brand colour",
         "info": "Buttons, links, focus ring and stitching in the Atelier finish. Keep it light enough for black button text (the default copper is 6.2:1).",
         "default": "#b9826b"
+      },
+      {
+        "type": "checkbox",
+        "id": "python_scroll",
+        "label": "Python moving down the page background while scrolling",
+        "info": "Stone finish only. Shown still for visitors who prefer reduced motion.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "page_transitions",
+        "label": "Smooth transitions between pages",
+        "info": "Browsers without support simply change page. Off for visitors who prefer reduced motion.",
+        "default": true
       }
     ]
   },

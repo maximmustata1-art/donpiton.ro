@@ -1,0 +1,101 @@
+{%- comment -%}
+  dp-home-leathers — the swatch book: one leather swatch per leather page, each in that leather's
+  colour and texture (dp-stone.css .dp-swatch--*). A swatch shows only when its collection exists
+  (picked, or found by the leather's handle), so it never leads to an empty page.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign dp_title = s.title | default: 'home.leathers.title'
+  if s.title == blank
+    assign dp_title = 'home.leathers.title' | t
+  endif
+  assign dp_shown = 0
+-%}
+<section class="dp-swatches dp-home-section" aria-labelledby="DpSwatches-{{ section.id }}">
+  <div class="dp-container">
+    <div class="dp-swatches__head">
+      <h2 class="dp-swatches__title" id="DpSwatches-{{ section.id }}">{{ dp_title }}</h2>
+      {%- if s.intro != blank -%}<p class="dp-swatches__intro">{{ s.intro }}</p>{%- endif -%}
+    </div>
+    <ul class="dp-swatches__list" role="list" style="--dp-swatch-cols: {{ section.blocks.size | at_least: 1 | at_most: 5 }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign dp_l = b.leather | default: 'python'
+          assign dp_col = b.collection
+          if dp_col == blank
+            assign dp_col = collections[dp_l]
+          endif
+          assign dp_name_key = 'leather.' | append: dp_l | append: '.name'
+          assign dp_mat_key = 'leather.' | append: dp_l | append: '.material'
+          assign dp_name = b.label | default: dp_col.title
+          if dp_name == blank
+            assign dp_name = dp_name_key | t
+          endif
+        -%}
+        {%- if dp_col != blank or request.design_mode -%}
+          {%- assign dp_shown = dp_shown | plus: 1 -%}
+          <li {{ block.shopify_attributes }}>
+            <a class="dp-swatch dp-swatch--{{ dp_l }}" href="{{ dp_col.url | default: routes.collections_url }}">
+              <span class="dp-swatch__hole" aria-hidden="true"></span>
+              <span>
+                <span class="dp-swatch__name">{{ dp_name }}</span>
+                <span class="dp-swatch__sub">
+                  <span>{{ dp_mat_key | t }}</span>
+                  {%- if dp_col.products_count > 0 -%}<span>{{ dp_col.products_count }}</span>{%- endif -%}
+                </span>
+              </span>
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Leather swatches",
+  "class": "dp-swatches-section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "info": "Empty: \"Choose the leather.\" in the visitor's language." },
+    { "type": "text", "id": "intro", "label": "Intro" }
+  ],
+  "blocks": [
+    {
+      "type": "swatch",
+      "name": "Leather",
+      "settings": [
+        {
+          "type": "select",
+          "id": "leather",
+          "label": "Leather",
+          "options": [
+            { "value": "croc", "label": "Croc" },
+            { "value": "ostrich", "label": "Ostrich" },
+            { "value": "lzrd", "label": "LZRD (lizard)" },
+            { "value": "python", "label": "Python" },
+            { "value": "embossed", "label": "Embossed (not exotic)" }
+          ],
+          "default": "python"
+        },
+        { "type": "collection", "id": "collection", "label": "Collection", "info": "Empty: the collection whose handle is the leather's name (croc, ostrich, lzrd, python, embossed). Hidden when neither exists." },
+        { "type": "text", "id": "label", "label": "Name", "info": "Empty: the collection's title." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Leather swatches",
+      "blocks": [
+        { "type": "swatch", "settings": { "leather": "croc" } },
+        { "type": "swatch", "settings": { "leather": "ostrich" } },
+        { "type": "swatch", "settings": { "leather": "lzrd" } },
+        { "type": "swatch", "settings": { "leather": "python" } },
+        { "type": "swatch", "settings": { "leather": "embossed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -194,6 +194,14 @@
       "email": "Email",
       "atelier": "Atelier",
       "social": "Social"
+    },
+    "leathers": {
+      "title": "Alege pielea.",
+      "intro": "Fiecare piele are pagina ei, în culorile și textura ei."
+    },
+    "products": {
+      "title": "Piese noi",
+      "all": "Toate piesele"
     }
   },
   "runway": {
@@ -521,5 +529,28 @@
     },
     "copy_manual": "Linkul este selectat. Copiază-l pentru a-l trimite.",
     "copy_field_label": "Linkul articolului"
+  },
+  "leather": {
+    "croc": {
+      "material": "Piele de crocodil",
+      "name": "croc"
+    },
+    "ostrich": {
+      "material": "Piele de struț",
+      "name": "struț"
+    },
+    "lzrd": {
+      "material": "Piele de șopârlă",
+      "name": "lzrd"
+    },
+    "python": {
+      "material": "Piele de piton",
+      "name": "piton"
+    },
+    "embossed": {
+      "material": "Piele bovină presată",
+      "note": "Piele bovină naturală, presată cu un model de solzi. Nu este piele exotică.",
+      "name": "presat"
+    }
   }
 }

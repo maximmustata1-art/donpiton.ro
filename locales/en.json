@@ -192,6 +192,14 @@
       "email": "Email",
       "atelier": "Atelier",
       "social": "Social"
+    },
+    "leathers": {
+      "title": "Choose the leather.",
+      "intro": "Every leather has its own page, in its own colour and texture."
+    },
+    "products": {
+      "title": "New pieces",
+      "all": "All pieces"
     }
   },
   "runway": {
@@ -513,5 +521,28 @@
     },
     "copy_manual": "The link is selected. Copy it to share.",
     "copy_field_label": "Article link"
+  },
+  "leather": {
+    "croc": {
+      "material": "Crocodile leather",
+      "name": "croc"
+    },
+    "ostrich": {
+      "material": "Ostrich leather",
+      "name": "ostrich"
+    },
+    "lzrd": {
+      "material": "Lizard leather",
+      "name": "lzrd"
+    },
+    "python": {
+      "material": "Python leather",
+      "name": "python"
+    },
+    "embossed": {
+      "material": "Embossed cowhide",
+      "note": "Natural cowhide pressed with a scale pattern. It is not exotic leather.",
+      "name": "embossed"
+    }
   }
 }

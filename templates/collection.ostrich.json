@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "leather": {
+      "type": "dp-leather-hero",
+      "settings": {
+        "leather": "ostrich",
+        "title": "",
+        "text": "",
+        "show_count": true
+      }
+    },
+    "main": {
+      "type": "dp-main-collection",
+      "settings": {
+        "show_header": false,
+        "show_description": true,
+        "columns_desktop": "3",
+        "show_filters": true,
+        "show_sort": true,
+        "scroll_to_grid": false,
+        "show_image": true
+      }
+    }
+  },
+  "order": [
+    "leather",
+    "main"
+  ]
+}

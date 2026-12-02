@@ -7,9 +7,8 @@
   'use strict';
   const KEY = 'dp-preview-look-v2';
   const LOOKS = {
-    atelier: { label: 'Atelier', note: 'În temă: cupru, piele presată cu solzi, cusături.', cls: [], atelier: true },
-    'atelier-serif': { label: 'Atelier + titluri serif', note: 'Propunere: titluri cu serif clasic, mai mari.', cls: ['pv-maison'], atelier: true },
-    glass: { label: 'Original (sticlă)', note: 'Designul anterior, doar pentru comparație.', cls: [], atelier: false }
+    atelier: { label: 'Stone', note: 'În temă: piatră deschisă, pagini pe piele, pitonul care coboară.', cls: [], atelier: true },
+    'atelier-serif': { label: 'Stone + titluri serif', note: 'Propunere: titluri cu serif clasic, mai mari.', cls: ['pv-maison'], atelier: true }
   };
   const ALL = ['pv-maison', 'pv-signature'];
   const html = document.documentElement;

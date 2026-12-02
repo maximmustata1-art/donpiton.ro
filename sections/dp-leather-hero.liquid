@@ -1,0 +1,62 @@
+{%- comment -%}
+  dp-leather-hero — the band at the top of a leather page (collection templates croc, ostrich,
+  lzrd, python, embossed). It carries the leather's own texture and colour (dp-stone.css, from
+  body[data-dp-leather]) and the page's only h1. The material line is a fixed, true description
+  of the leather; the embossed page always says it is not exotic leather.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign dp_l = s.leather | default: 'python'
+  assign dp_key_material = 'leather.' | append: dp_l | append: '.material'
+  assign dp_key_name = 'leather.' | append: dp_l | append: '.name'
+  assign dp_title = s.title
+  if dp_title == blank
+    assign dp_title = collection.title | default: dp_key_name
+    if collection.title == blank
+      assign dp_title = dp_key_name | t
+    endif
+  endif
+-%}
+<section class="dp-leather dp-leather--{{ dp_l }}" aria-labelledby="DpLeatherTitle-{{ section.id }}">
+  <div class="dp-leather__tex" aria-hidden="true"></div>
+  <p class="dp-leather__kicker">{{ dp_key_material | t }}</p>
+  <h1 class="dp-leather__title" id="DpLeatherTitle-{{ section.id }}">{{ dp_title }}</h1>
+  <div class="dp-leather__meta">
+    {%- assign dp_desc = s.text | default: collection.description -%}
+    {%- if dp_desc != blank -%}<div class="dp-leather__desc">{{ dp_desc }}</div>{%- endif -%}
+    {%- if s.show_count and collection.products_count > 0 -%}
+      <p class="dp-leather__count">{{ 'collections.products_count' | t: count: collection.products_count }}</p>
+    {%- endif -%}
+  </div>
+  {%- if dp_l == 'embossed' -%}
+    <p class="dp-leather__note">{{ 'leather.embossed.note' | t }}</p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Leather band",
+  "tag": "div",
+  "class": "dp-leather-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "leather",
+      "label": "Leather",
+      "info": "Sets the colour and texture of the whole page. Put only genuine skins on the croc, ostrich, lzrd and python pages; embossed pieces go on the embossed page.",
+      "options": [
+        { "value": "croc", "label": "Croc" },
+        { "value": "ostrich", "label": "Ostrich" },
+        { "value": "lzrd", "label": "LZRD (lizard)" },
+        { "value": "python", "label": "Python" },
+        { "value": "embossed", "label": "Embossed (not exotic)" }
+      ],
+      "default": "python"
+    },
+    { "type": "text", "id": "title", "label": "Title", "info": "Empty: the collection's title." },
+    { "type": "richtext", "id": "text", "label": "Text", "info": "Empty: the collection's description." },
+    { "type": "checkbox", "id": "show_count", "label": "Show the number of pieces", "default": true }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

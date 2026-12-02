@@ -207,6 +207,18 @@ COLLECTIONS = [
     {'handle': 'lzrd-collection', 'title': 'LZRD Collection',
      'description': '<p>Prima capsulă don piton. #LZRDCollection</p>',
      'products': ['port-card-lzrd', 'portofel-bifold']},
+    # leather pages (sample assignment for the preview only; the real store holds genuine skins
+    # on croc / ostrich / lzrd / python and embossed cowhide on its own page)
+    {'handle': 'croc', 'title': 'Croc', 'template_suffix': 'croc',
+     'description': '<p>Solzi mari, pătrați, așezați în rânduri. Piese de colecție.</p>', 'products': ['geanta-bowling', 'geanta-tote']},
+    {'handle': 'ostrich', 'title': 'Struț', 'template_suffix': 'ostrich',
+     'description': '<p>Recunoscută după punctele în relief lăsate de pene.</p>', 'products': ['geanta-rotunda']},
+    {'handle': 'lzrd', 'title': 'LZRD', 'template_suffix': 'lzrd',
+     'description': '<p>Solzi mici, fini, ca niște mărgele. Capsula LZRD.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
+    {'handle': 'python', 'title': 'Piton', 'template_suffix': 'python',
+     'description': '<p>Pielea care a dat numele casei.</p>', 'products': ['jacheta-piele-piton', 'portofel-bifold']},
+    {'handle': 'embossed', 'title': 'Presat', 'template_suffix': 'embossed',
+     'description': '', 'products': ['geanta-rotunda']},
     {'handle': 'genti', 'title': 'Genți', 'description': '', 'products': BAGS},
     {'handle': 'portofele', 'title': 'Portofele', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
     {'handle': 'curele', 'title': 'Curele', 'description': '', 'products': ['curea-de-ceas']},
@@ -215,7 +227,7 @@ COLLECTIONS = [
 ]
 
 # list-collections page shows these (Shopify lists every published collection; 'all' is virtual)
-LISTED_COLLECTIONS = ['runway', 'vault', 'lzrd-collection', 'genti', 'portofele', 'curele', 'accesorii']
+LISTED_COLLECTIONS = ['croc', 'ostrich', 'lzrd', 'python', 'embossed', 'runway', 'vault', 'lzrd-collection', 'genti', 'portofele', 'curele', 'accesorii']
 
 # ----------------------------------------------------------------------------- menus
 LINKLISTS = {

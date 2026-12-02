@@ -1,0 +1,42 @@
+{%- comment -%}
+  dp-home-products — a compact grid of pieces from one collection (all pieces by default).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign dp_col = s.collection | default: collections['all']
+  assign dp_title = s.title
+  if dp_title == blank
+    assign dp_title = 'home.products.title' | t
+  endif
+  assign dp_limit = s.limit | default: 8
+-%}
+{%- if dp_col.products_count > 0 or request.design_mode -%}
+<section class="dp-hp dp-home-section" aria-labelledby="DpHp-{{ section.id }}">
+  <div class="dp-container">
+    <div class="dp-hp__head">
+      <h2 class="dp-hp__title" id="DpHp-{{ section.id }}">{{ dp_title }}</h2>
+      {%- if dp_col.url != blank -%}<a class="dp-link dp-hp__all" href="{{ dp_col.url }}">{{ 'home.products.all' | t }}</a>{%- endif -%}
+    </div>
+    <ul class="dp-hp__grid" role="list">
+      {%- for product in dp_col.products limit: dp_limit -%}
+        <li>{%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw', section_id: section.id, heading_tag: 'h3' -%}</li>
+      {%- else -%}
+        {%- for i in (1..4) -%}<li>{%- render 'dp-product-card', product: blank, index: forloop.index0 -%}</li>{%- endfor -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product grid",
+  "class": "dp-hp-section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "info": "Empty: \"New pieces\" in the visitor's language." },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Empty: all pieces." },
+    { "type": "range", "id": "limit", "label": "Pieces shown", "min": 4, "max": 16, "step": 4, "default": 8 }
+  ],
+  "presets": [{ "name": "Product grid" }]
+}
+{% endschema %}

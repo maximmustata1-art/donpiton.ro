@@ -4,7 +4,9 @@
     "Default": {
       "logo_width": 32,
       "logo_tint": "copper",
-      "finish": "atelier",
+      "finish": "stone",
+      "python_scroll": true,
+      "page_transitions": true,
       "accent_color": "#b9826b",
       "logo_show_wordmark": true,
       "social_instagram": "https://www.instagram.com/donpiton.ro/",

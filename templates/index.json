@@ -116,12 +116,72 @@
         "social_2_label": "",
         "social_2_url": ""
       }
+    },
+    "leathers": {
+      "type": "dp-home-leathers",
+      "blocks": {
+        "croc": {
+          "type": "swatch",
+          "settings": {
+            "leather": "croc",
+            "label": ""
+          }
+        },
+        "ostrich": {
+          "type": "swatch",
+          "settings": {
+            "leather": "ostrich",
+            "label": ""
+          }
+        },
+        "lzrd": {
+          "type": "swatch",
+          "settings": {
+            "leather": "lzrd",
+            "label": ""
+          }
+        },
+        "python": {
+          "type": "swatch",
+          "settings": {
+            "leather": "python",
+            "label": ""
+          }
+        },
+        "embossed": {
+          "type": "swatch",
+          "settings": {
+            "leather": "embossed",
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "croc",
+        "ostrich",
+        "lzrd",
+        "python",
+        "embossed"
+      ],
+      "settings": {
+        "title": "",
+        "intro": ""
+      }
+    },
+    "products": {
+      "type": "dp-home-products",
+      "settings": {
+        "title": "",
+        "limit": 8
+      }
     }
   },
   "order": [
     "hero",
-    "highlights",
+    "leathers",
+    "products",
     "collections",
+    "highlights",
     "contact"
   ]
 }

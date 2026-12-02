@@ -1,10 +1,18 @@
 {%- doc -%}
-  Loads the "Atelier" finish (Theme settings → Brand finish) and prints the brand colour.
+  Loads the chosen finish (Theme settings → Brand finish): Atelier, or Stone (Atelier details on a
+  pale stone base, with the scrolling python and page transitions), and prints the brand colour.
   Rendered in every layout right after dp-chrome.css. The html element carries the class
   dp-atelier from the same setting; with the "Glass" finish nothing is printed.
 {%- enddoc -%}
 {%- if settings.finish != 'glass' -%}
   {{ 'dp-atelier.css' | asset_url | stylesheet_tag }}
+  {%- if settings.finish == 'stone' or settings.finish == blank -%}
+    {{ 'dp-stone.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'dp-stone.js' | asset_url }}" defer></script>
+    {%- if settings.page_transitions != false -%}
+      <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+    {%- endif -%}
+  {%- endif -%}
   {%- if settings.accent_color != blank -%}
     <style>html.dp-atelier { --dp-accent: {{ settings.accent_color }}; }</style>
   {%- endif -%}

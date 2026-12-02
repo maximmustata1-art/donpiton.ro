@@ -1,19 +1,40 @@
 <!doctype html>
 {%- liquid
+  comment
+    Scheme: dark by default; light on the Runway. In the Stone finish every page is light except
+    the Vault and the dark leather pages (croc, lzrd). Leather pages are collection templates with
+    the suffix croc, ostrich, lzrd, python or embossed; each sets its own colour and texture.
+  endcomment
+  assign dp_finish = settings.finish | default: 'stone'
+  assign dp_leather = ''
+  if template.name == 'collection'
+    case template.suffix
+      when 'croc', 'ostrich', 'lzrd', 'python', 'embossed'
+        assign dp_leather = template.suffix
+    endcase
+  endif
   assign dp_scheme = 'dark'
   if template.suffix == 'runway'
     assign dp_scheme = 'light'
+  elsif dp_finish == 'stone'
+    assign dp_scheme = 'light'
+    if template.suffix == 'vault' or dp_leather == 'croc' or dp_leather == 'lzrd'
+      assign dp_scheme = 'dark'
+    endif
   endif
   assign dp_theme_color = '#050505'
   if dp_scheme == 'light'
     assign dp_theme_color = '#ffffff'
+    if dp_finish == 'stone'
+      assign dp_theme_color = '#e8e4dd'
+    endif
   endif
   assign dp_free_ship_cents = 0
   if settings.free_shipping_threshold != blank and settings.free_shipping_threshold > 0
     assign dp_free_ship_cents = settings.free_shipping_threshold | times: 100 | round
   endif
 -%}
-<html class="no-js{% if settings.finish != 'glass' %} dp-atelier{% endif %}" lang="{{ request.locale.iso_code }}">
+<html class="no-js{% if dp_finish != 'glass' %} dp-atelier{% endif %}{% if dp_finish == 'stone' %} dp-stone{% endif %}" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -65,6 +86,8 @@
         template: {{ template.name | json }},
         templateSuffix: {{ template.suffix | json }},
         scheme: {{ dp_scheme | json }},
+        leather: {{ dp_leather | json }},
+        python: {% if dp_finish == 'stone' and settings.python_scroll != false %}true{% else %}false{% endif %},
         routes: {
           root: {{ routes.root_url | json }},
           cart: {{ routes.cart_url | json }},
@@ -113,6 +136,7 @@
   <body
     class="template-{{ template.name }} template-suffix-{{ template.suffix | default: 'none' }}"
     data-dp-scheme="{{ dp_scheme }}"
+    {%- if dp_leather != blank %} data-dp-leather="{{ dp_leather }}"{% endif %}
     data-dp-cart-type="{{ settings.cart_type | default: 'drawer' }}"
   >
     <a class="dp-skip" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
