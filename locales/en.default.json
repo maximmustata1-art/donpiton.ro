@@ -543,6 +543,10 @@
       "material": "Embossed cowhide",
       "note": "Natural cowhide pressed with a scale pattern. It is not exotic leather.",
       "name": "embossed"
+    },
+    "runway": {
+      "name": "runway",
+      "material": "Complete looks"
     }
   }
 }

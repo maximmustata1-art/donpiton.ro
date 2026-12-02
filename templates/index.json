@@ -8,10 +8,10 @@
         "left_2": "by nature.",
         "right_1": "Scarce",
         "right_2": "by design.",
-        "description": "Haine, genți și accesorii de lux, create la comandă sau în serii foarte mici, cu o linie dedicată din piele exotică. Puține piese, făcute să dureze — iar fiecare produs își spune deschis din ce material este.",
-        "cta_label": "Descoperă colecțiile",
+        "description": "Clothing, bags and accessories in exotic leather, made to order or in very small runs. Few pieces, made to last, and every piece says plainly what it is made of.",
+        "cta_label": "Discover the collections",
         "show_dots": true,
-        "ai_disclosure": "Film generat cu AI"
+        "ai_disclosure": "AI-generated film"
       }
     },
     "highlights": {
@@ -20,22 +20,22 @@
         "card_1": {
           "type": "card",
           "settings": {
-            "title": "Piele exotică, pe linia exotică",
-            "text": "Piesele din linia exotică sunt din piele naturală de piton sau de șopârlă. Pe fiecare pagină de produs găsești materialul exact — nu lăsăm loc de presupuneri."
+            "title": "Exotic leather, named as such",
+            "text": "Pieces in the exotic line are genuine python, crocodile, ostrich or lizard. Every product page states the exact material, so nothing is left to guesswork."
           }
         },
         "card_2": {
           "type": "card",
           "settings": {
-            "title": "1 of 1 — ediții limitate",
-            "text": "Unele piese există într-un singur exemplar, altele într-o serie foarte mică. Numărul exact apare pe produs, doar atunci când este real."
+            "title": "1 of 1, limited editions",
+            "text": "Some pieces exist only once, others in a very small run. The exact number appears on the product, only when it is true."
           }
         },
         "card_3": {
           "type": "card",
           "settings": {
-            "title": "Croită la comandă",
-            "text": "Altă mărime, altă culoare, alt croi? Discutăm și realizăm piesa pe măsura ta. Scrie-ne și îți spunem ce este posibil."
+            "title": "Made to measure",
+            "text": "Another size, colour or cut? Made-to-measure pieces are ordered separately: write to us and we will tell you what is possible."
           }
         }
       },
@@ -45,8 +45,8 @@
         "card_3"
       ],
       "settings": {
-        "eyebrow": "De ce don piton",
-        "heading": "Puține piese. Făcute să dureze."
+        "eyebrow": "Why don piton",
+        "heading": "Few pieces. Made to last."
       }
     },
     "collections": {
@@ -57,12 +57,12 @@
           "settings": {
             "layout": "half",
             "label": "Catalog 01",
-            "title": "Runway — încearcă look-ul",
-            "text": "Look-uri complete, îmbrăcate de la cap la picioare. Alege un look și vezi fiecare piesă mai de aproape.",
-            "cta": "Intră în Runway →",
+            "title": "Runway: try the look",
+            "text": "Complete looks, head to toe. Pick a look and see every piece up close.",
+            "cta": "Enter the Runway →",
             "link": "/collections/runway",
             "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_031646_fd1630e8-13ea-4bc2-8568-008c6bb90b64.mp4",
-            "ai_disclosure": "Film generat cu AI"
+            "ai_disclosure": "AI-generated film"
           }
         },
         "tile_vault": {
@@ -70,12 +70,12 @@
           "settings": {
             "layout": "half",
             "label": "Catalog 02",
-            "title": "The Vault — genți & accesorii",
-            "text": "Genți și accesorii pe care le poți roti și privi din toate unghiurile, cu materialul real scris pe fiecare.",
-            "cta": "Deschide The Vault →",
+            "title": "The Vault: every piece in 360°",
+            "text": "The archive of every piece: turn each one and see it from every angle, with its real material written on it.",
+            "cta": "Open the Vault →",
             "link": "/collections/vault",
             "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_152342_9c9acb46-6816-49f8-8174-c42b20b4f622.mp4",
-            "ai_disclosure": "Film generat cu AI"
+            "ai_disclosure": "AI-generated film"
           }
         },
         "tile_lzrd": {
@@ -84,11 +84,11 @@
             "layout": "wide",
             "label": "Capsulă",
             "title": "LZRD Collection",
-            "text": "Prima capsulă don piton, construită în jurul pielii de șopârlă. #LZRDCollection",
-            "cta": "Descoperă colecția →",
+            "text": "The first don piton capsule, built around lizard leather. #LZRDCollection",
+            "cta": "Discover the collection →",
             "link": "/collections/lzrd-collection",
             "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261127_062300_abf136c0-88fc-4909-abe8-386c96293b8c.mp4",
-            "ai_disclosure": "Film generat cu AI"
+            "ai_disclosure": "AI-generated film"
           }
         }
       },
@@ -106,10 +106,10 @@
     "contact": {
       "type": "dp-home-contact",
       "settings": {
-        "eyebrow": "Intră în cerc",
-        "heading": "Primii care află de piesele noi.",
-        "text": "Piesele noastre apar în serii mici și se termină. Lasă-ne adresa ta de email și îți scriem când intră o piesă sau o ediție nouă — fără zgomot, doar când contează.",
-        "consent_text": "Sunt de acord să primesc emailuri de la don piton despre piese noi și ediții limitate. Mă pot dezabona oricând.",
+        "eyebrow": "Join the circle",
+        "heading": "First to hear about new pieces.",
+        "text": "Our pieces come in small runs and sell out. Leave your email and we will write when a new piece or edition arrives: no noise, only what is worth seeing.",
+        "consent_text": "I agree to receive emails from don piton about new pieces and limited editions. I can unsubscribe at any time.",
         "email": "",
         "atelier": "România",
         "instagram_url": "https://www.instagram.com/donpiton.ro/",
@@ -120,10 +120,19 @@
     "leathers": {
       "type": "dp-home-leathers",
       "blocks": {
+        "runway": {
+          "type": "swatch",
+          "settings": {
+            "leather": "runway",
+            "collection": "runway",
+            "label": "Runway"
+          }
+        },
         "croc": {
           "type": "swatch",
           "settings": {
             "leather": "croc",
+            "collection": "",
             "label": ""
           }
         },
@@ -131,6 +140,7 @@
           "type": "swatch",
           "settings": {
             "leather": "ostrich",
+            "collection": "",
             "label": ""
           }
         },
@@ -138,6 +148,7 @@
           "type": "swatch",
           "settings": {
             "leather": "lzrd",
+            "collection": "",
             "label": ""
           }
         },
@@ -145,6 +156,7 @@
           "type": "swatch",
           "settings": {
             "leather": "python",
+            "collection": "",
             "label": ""
           }
         },
@@ -152,11 +164,13 @@
           "type": "swatch",
           "settings": {
             "leather": "embossed",
+            "collection": "",
             "label": ""
           }
         }
       },
       "block_order": [
+        "runway",
         "croc",
         "ostrich",
         "lzrd",
@@ -165,7 +179,8 @@
       ],
       "settings": {
         "title": "",
-        "intro": ""
+        "intro": "",
+        "style": "leathers"
       }
     },
     "products": {
@@ -174,11 +189,60 @@
         "title": "",
         "limit": 8
       }
+    },
+    "types": {
+      "type": "dp-home-leathers",
+      "blocks": {
+        "jackets": {
+          "type": "swatch",
+          "settings": {
+            "leather": "none",
+            "collection": "jackets",
+            "label": "Jackets"
+          }
+        },
+        "bags": {
+          "type": "swatch",
+          "settings": {
+            "leather": "none",
+            "collection": "bags",
+            "label": "Bags"
+          }
+        },
+        "wallets": {
+          "type": "swatch",
+          "settings": {
+            "leather": "none",
+            "collection": "wallets-phone-cases",
+            "label": "Wallets & phone cases"
+          }
+        },
+        "belts": {
+          "type": "swatch",
+          "settings": {
+            "leather": "none",
+            "collection": "belts-others",
+            "label": "Belts & others"
+          }
+        }
+      },
+      "block_order": [
+        "jackets",
+        "bags",
+        "wallets",
+        "belts"
+      ],
+      "settings": {
+        "title": "Shop by piece.",
+        "intro": "",
+        "style": "types"
+      }
     }
   },
   "order": [
     "hero",
     "leathers",
+    "types",
     "products",
     "collections",
     "highlights",

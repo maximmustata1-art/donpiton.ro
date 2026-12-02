@@ -11,13 +11,13 @@
   endif
   assign dp_shown = 0
 -%}
-<section class="dp-swatches dp-home-section" aria-labelledby="DpSwatches-{{ section.id }}">
+<section class="dp-swatches dp-swatches--{{ s.style | default: 'leathers' }} dp-home-section" aria-labelledby="DpSwatches-{{ section.id }}">
   <div class="dp-container">
     <div class="dp-swatches__head">
       <h2 class="dp-swatches__title" id="DpSwatches-{{ section.id }}">{{ dp_title }}</h2>
       {%- if s.intro != blank -%}<p class="dp-swatches__intro">{{ s.intro }}</p>{%- endif -%}
     </div>
-    <ul class="dp-swatches__list" role="list" style="--dp-swatch-cols: {{ section.blocks.size | at_least: 1 | at_most: 5 }};">
+    <ul class="dp-swatches__list" role="list" style="--dp-swatch-cols: {{ section.blocks.size | at_least: 1 | at_most: 6 }};">
       {%- for block in section.blocks -%}
         {%- liquid
           assign b = block.settings
@@ -41,7 +41,7 @@
               <span>
                 <span class="dp-swatch__name">{{ dp_name }}</span>
                 <span class="dp-swatch__sub">
-                  <span>{{ dp_mat_key | t }}</span>
+                  {%- unless dp_l == 'none' -%}<span>{{ dp_mat_key | t }}</span>{%- endunless -%}
                   {%- if dp_col.products_count > 0 -%}<span>{{ dp_col.products_count }}</span>{%- endif -%}
                 </span>
               </span>
@@ -59,7 +59,8 @@
   "class": "dp-swatches-section",
   "settings": [
     { "type": "text", "id": "title", "label": "Heading", "info": "Empty: \"Choose the leather.\" in the visitor's language." },
-    { "type": "text", "id": "intro", "label": "Intro" }
+    { "type": "text", "id": "intro", "label": "Intro" },
+    { "type": "select", "id": "style", "label": "Row", "options": [ { "value": "leathers", "label": "Leathers (tall swatches)" }, { "value": "types", "label": "Types of piece (wide tiles)" } ], "default": "leathers" }
   ],
   "blocks": [
     {
@@ -75,7 +76,9 @@
             { "value": "ostrich", "label": "Ostrich" },
             { "value": "lzrd", "label": "LZRD (lizard)" },
             { "value": "python", "label": "Python" },
-            { "value": "embossed", "label": "Embossed (not exotic)" }
+            { "value": "embossed", "label": "Embossed (not exotic)" },
+            { "value": "runway", "label": "Runway (looks)" },
+            { "value": "none", "label": "No leather (a type of piece)" }
           ],
           "default": "python"
         },

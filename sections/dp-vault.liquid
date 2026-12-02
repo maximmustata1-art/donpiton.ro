@@ -26,9 +26,19 @@
   assign cart_label = 'vault.add' | t
 -%}
 
-{%- paginate collection.products by per_page -%}
+{%- liquid
+  comment
+    The Vault is the archive of every piece (with its 360° view), so by default it lists the whole
+    store, not only the products put in this collection. The setting can limit it to the collection.
+  endcomment
+  assign dp_src = collections.all
+  if section.settings.every_piece == false
+    assign dp_src = collection
+  endif
+-%}
+{%- paginate dp_src.products by per_page -%}
   {%- liquid
-    assign total_scenes = collection.products.size
+    assign total_scenes = dp_src.products.size
     if total_scenes > scene_cap
       assign total_scenes = scene_cap
     endif
@@ -57,7 +67,7 @@
 
         {%- comment -%} Two film layers cross-fade between scenes. Layer 1 carries the first product's poster (LCP). {%- endcomment -%}
         <div class="dpv-films" aria-hidden="true">
-          {%- assign first_product = collection.products.first -%}
+          {%- assign first_product = dp_src.products.first -%}
           <div class="dpv-film is-current" data-film>
             <video class="dpv-film__video" muted playsinline preload="auto" tabindex="-1" disablepictureinpicture></video>
             <div class="dpv-film__seq" data-seq></div>
@@ -77,7 +87,7 @@
 
         {%- comment -%} Two giant words, one pair per scene; only the active pair is visible. {%- endcomment -%}
         <div class="dpv-words" data-parallax>
-          {%- for product in collection.products limit: scene_cap -%}
+          {%- for product in dp_src.products limit: scene_cap -%}
             {%- liquid
               assign title_words = product.title | split: ' '
               assign word_left = product.metafields.donpiton.vault_word_left.value
@@ -112,7 +122,7 @@
         </div>
 
         {%- comment -%} Intro block per scene (also carries the scene data read by dp-vault.js). {%- endcomment -%}
-        {%- for product in collection.products limit: scene_cap -%}
+        {%- for product in dp_src.products limit: scene_cap -%}
           {%- liquid
             assign blurb = product.metafields.donpiton.vault_blurb.value
             if blurb == blank
@@ -195,7 +205,7 @@
         {%- comment -%} Keyboard / screen-reader scene chooser: hidden until it has focus (roving tabindex, arrow keys). {%- endcomment -%}
         <nav class="dpv-scenelist" aria-label="{{ 'vault.scene_list' | t }}">
           <ul>
-            {%- for product in collection.products limit: scene_cap -%}
+            {%- for product in dp_src.products limit: scene_cap -%}
               <li><button type="button" data-scene-btn data-index="{{ forloop.index0 }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"{% if forloop.first %} aria-current="true"{% endif %}>{{ 'vault.scene_choose' | t: title: product.title }}</button></li>
             {%- endfor -%}
           </ul>
@@ -231,7 +241,7 @@
       <div class="dpv-wrap">
         <header class="dpv-grid__head">
           <h2 class="dpv-grid__title" id="dpv-grid-title-{{ section.id }}">{{ grid_heading | escape }}</h2>
-          <p class="dpv-grid__count">{{ 'vault.pieces_count' | t: count: collection.products_count }}</p>
+          <p class="dpv-grid__count">{{ 'vault.pieces_count' | t: count: dp_src.products_count }}</p>
         </header>
 
         {%- if section.settings.grid_text != blank -%}
@@ -249,9 +259,9 @@
           </nav>
         {%- endif -%}
 
-        {%- if collection.products.size > 0 -%}
+        {%- if dp_src.products.size > 0 -%}
           <ul class="dpv-grid__list" role="list">
-            {%- for product in collection.products -%}
+            {%- for product in dp_src.products -%}
               <li class="dpv-cell" data-handle="{{ product.handle }}">
                 {% render 'dp-product-card', product: product, section_id: section.id, index: forloop.index %}
               </li>
@@ -305,6 +315,13 @@
   },
   "max_blocks": 6,
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "every_piece",
+      "label": "Show every piece in the store",
+      "info": "The Vault is the archive with a 360° view of each piece. Off: only this collection's products.",
+      "default": true
+    },
     {
       "type": "header",
       "content": "Stage"

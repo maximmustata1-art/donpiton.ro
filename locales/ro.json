@@ -551,6 +551,10 @@
       "material": "Piele bovină presată",
       "note": "Piele bovină naturală, presată cu un model de solzi. Nu este piele exotică.",
       "name": "presat"
+    },
+    "runway": {
+      "name": "runway",
+      "material": "Look-uri complete"
     }
   }
 }

@@ -39,7 +39,7 @@ def parse_args():
     ap.add_argument('--out', default='/tmp/donpiton-site')
     ap.add_argument('--origin', default='https://maximmustata1-art.github.io')
     ap.add_argument('--theme', default=os.path.abspath(os.path.join(HERE, '..', '..')))
-    ap.add_argument('--locale', default='ro', help='ro (default) or en: renders every page in that language, for checking translations')
+    ap.add_argument('--locale', default='en', help='en (default, the primary language) or ro: renders every page in that language')
     a = ap.parse_args()
     if not a.base.startswith('/'):
         a.base = '/' + a.base

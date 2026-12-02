@@ -39,7 +39,7 @@ INPUT_TYPES = {
 }
 SIDEBAR_TYPES = {'header', 'paragraph'}
 PLURAL_KEYS = {'zero', 'one', 'two', 'few', 'many', 'other'}
-PLURALS_NEEDED = {'ro.default.json': {'one', 'few', 'other'}, 'en.json': {'one', 'other'}}
+PLURALS_NEEDED = {'ro.json': {'one', 'few', 'other'}, 'en.default.json': {'one', 'other'}}
 
 MARKERS = (r'\b(?:TODO|FIXME|XXX|HACK)\b|(?i:lorem ipsum)|/\*\s*\.\.\.\s*\*/|//\s*\.\.\.\s*$|(?i:rest of (?:styles|code))'
            r'|\[(?i:de completat|to be completed|de confirmat|placeholder|tbd)[^\]\n]{0,80}\]')
@@ -237,7 +237,7 @@ def main():
 
     # ---- locales
     loc = {}
-    for lf in ('ro.default.json', 'en.json'):
+    for lf in ('ro.json', 'en.default.json'):
         p = os.path.join(ROOT, 'locales', lf)
         data = load_json(p)
         flat = {}
@@ -262,11 +262,11 @@ def main():
             for s in vals:
                 if isinstance(s, str) and s.strip() == '':
                     add('WARN', p, 'key %s is empty' % k)
-    ro, en = loc['ro.default.json'], loc['en.json']
+    ro, en = loc['ro.json'], loc['en.default.json']
     for k in sorted(set(ro) - set(en)):
-        add('ERROR', 'locales/en.json', 'missing key %s (present in ro.default.json)' % k)
+        add('ERROR', 'locales/en.default.json', 'missing key %s (present in ro.json)' % k)
     for k in sorted(set(en) - set(ro)):
-        add('ERROR', 'locales/ro.default.json', 'missing key %s (present in en.json)' % k)
+        add('ERROR', 'locales/ro.json', 'missing key %s (present in en.default.json)' % k)
     var_re = re.compile(r'\{\{\s*([\w.]+)\s*\}\}')
     for k in sorted(set(ro) & set(en)):
         def vars_of(v):

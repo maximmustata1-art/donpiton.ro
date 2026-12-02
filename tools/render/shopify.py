@@ -1409,7 +1409,7 @@ class Shop:
         self.money_with_currency_format = data.SHOP['money_with_currency_format']
         self.asset_hashes = {}
         self.locales = {}
-        for name, lang in (('ro.default.json', 'ro'), ('en.json', 'en')):
+        for name, lang in (('ro.json', 'ro'), ('en.default.json', 'en')):
             p = os.path.join(theme_dir, 'locales', name)
             if os.path.exists(p):
                 with open(p, encoding='utf-8') as f:
@@ -1847,8 +1847,8 @@ class Shop:
                 cur = cur[part]
             return cur
         val = find(self.locale)
-        if val is None and self.locale != 'ro':
-            val = find('ro')
+        if val is None and self.locale != 'en':
+            val = find('en')
         file = ctx.template_name if ctx else '?'
         line = ctx.line if ctx else 0
         if val is None:

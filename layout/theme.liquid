@@ -1,8 +1,8 @@
 <!doctype html>
 {%- liquid
   comment
-    Scheme: dark by default; light on the Runway. In the Stone finish every page is light except
-    the Vault and the dark leather pages (croc, lzrd). Leather pages are collection templates with
+    Scheme: dark by default; light on the Runway. The Stone finish is dark too (the founder asked for a
+    darker theme); only its header, layout and extras differ. Leather pages are collection templates with
     the suffix croc, ostrich, lzrd, python or embossed; each sets its own colour and texture.
   endcomment
   assign dp_finish = settings.finish | default: 'stone'
@@ -16,18 +16,10 @@
   assign dp_scheme = 'dark'
   if template.suffix == 'runway'
     assign dp_scheme = 'light'
-  elsif dp_finish == 'stone'
-    assign dp_scheme = 'light'
-    if template.suffix == 'vault' or dp_leather == 'croc' or dp_leather == 'lzrd'
-      assign dp_scheme = 'dark'
-    endif
   endif
   assign dp_theme_color = '#050505'
   if dp_scheme == 'light'
     assign dp_theme_color = '#ffffff'
-    if dp_finish == 'stone'
-      assign dp_theme_color = '#e8e4dd'
-    endif
   endif
   assign dp_free_ship_cents = 0
   if settings.free_shipping_threshold != blank and settings.free_shipping_threshold > 0
@@ -45,6 +37,9 @@
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
       <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- else -%}
+      <link rel="icon" type="image/png" href="{{ 'dp-favicon.png' | asset_url }}">
+      <link rel="apple-touch-icon" href="{{ 'dp-favicon.png' | asset_url }}">
     {%- endif -%}
 
     {%- render 'dp-meta-tags' -%}
@@ -88,6 +83,12 @@
         scheme: {{ dp_scheme | json }},
         leather: {{ dp_leather | json }},
         python: {% if dp_finish == 'stone' and settings.python_scroll != false %}true{% else %}false{% endif %},
+        {%- liquid
+          assign dp_py_strip = images['dp-python-skin-2.png']
+          assign dp_py_head = images['dp-python-head-2.png']
+        -%}
+        pythonStrip: {% if dp_py_strip != blank %}{{ dp_py_strip | image_url: width: 1800 | json }}{% else %}null{% endif %},
+        pythonHead: {% if dp_py_head != blank %}{{ dp_py_head | image_url: width: 700 | json }}{% else %}null{% endif %},
         routes: {
           root: {{ routes.root_url | json }},
           cart: {{ routes.cart_url | json }},

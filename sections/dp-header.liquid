@@ -16,14 +16,9 @@
     assign dp_light = true
   elsif settings.finish == 'stone' or settings.finish == blank
     comment
-      Stone finish: the compact light header everywhere except the dark pages (Vault, croc, lzrd).
+      Stone finish: the compact header (nav links) on every page, styled dark by dp-stone.css.
     endcomment
     assign dp_light = true
-    if template.suffix == 'vault' or template.suffix == 'croc' or template.suffix == 'lzrd'
-      if template.name == 'collection'
-        assign dp_light = false
-      endif
-    endif
   endif
   assign dp_menu = section.settings.menu
   assign dp_withdrawal = settings.legal_withdrawal_url
