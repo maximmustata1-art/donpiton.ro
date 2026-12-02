@@ -246,62 +246,204 @@
   "tag": "section",
   "class": "dp-section-page-guide",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)", "default": "ghid" },
-    { "type": "text", "id": "heading", "label": "Heading (empty = page title)", "default": "ghidul pieselor" },
-    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Mărimi, îngrijire și cum deosebești pielea exotică de pielea presată.</p>" },
-    { "type": "header", "content": "Tab names" },
-    { "type": "text", "id": "tab_1", "label": "Tab 1", "default": "Mărimi" },
-    { "type": "text", "id": "tab_2", "label": "Tab 2", "default": "Îngrijire" },
-    { "type": "text", "id": "tab_3", "label": "Tab 3", "default": "Piele exotică vs. piele presată" },
-    { "type": "header", "content": "Tab 1: Sizes" },
-    { "type": "richtext", "id": "sizes_intro", "label": "Intro", "default": "<p>Tabelele de mai jos sunt orientative. Dacă ești între două mărimi, scrie-ne și te ajutăm.</p>" },
-    { "type": "richtext", "id": "sizes_howto", "label": "How to measure", "default": "<p><strong>Cum te măsori.</strong> Piept: în jurul părții celei mai late a pieptului. Talie: în jurul celei mai înguste părți a taliei. Șold: în jurul celei mai late părți a șoldurilor. Folosește o ruletă flexibilă, fără să strângi.</p>" },
-    { "type": "header", "content": "Tab 2: Care" },
-    { "type": "richtext", "id": "care_intro", "label": "Intro", "default": "<p>Pielea exotică este un material natural și se poartă frumos ani la rând dacă este tratată cu grijă. Iată regulile de bază, pe materiale.</p>" },
-    { "type": "textarea", "id": "care_disclaimer", "label": "Disclaimer", "default": "Recomandări generale. Pentru pete, urme de umezeală sau piese deosebite, apelează la un specialist în piele exotică și testează orice produs pe o zonă ascunsă." },
-    { "type": "header", "content": "Tab 3: Exotic vs. embossed" },
-    { "type": "richtext", "id": "compare_intro", "label": "Intro", "default": "<p>Pe piață există piele exotică reală (piton, crocodil, struț, șopârlă) și piele bovină cu model presat, care imită aspectul. Ambele pot fi frumoase, dar sunt materiale diferite și trebuie numite corect. Iată cum le deosebești.</p>" },
-    { "type": "video", "id": "compare_video", "label": "Comparison video (optional)" },
-    { "type": "image_picker", "id": "compare_poster", "label": "Image (used if there is no video)" },
-    { "type": "text", "id": "compare_video_caption", "label": "Video / image caption" },
-    { "type": "richtext", "id": "compare_footer", "label": "Closing note", "default": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>" }
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow (empty = page title)",
+      "default": "ghid"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (empty = page title)",
+      "default": "ghidul pieselor"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Mărimi, îngrijire și cum deosebești pielea exotică de pielea presată.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Tab names"
+    },
+    {
+      "type": "text",
+      "id": "tab_1",
+      "label": "Tab 1",
+      "default": "Mărimi"
+    },
+    {
+      "type": "text",
+      "id": "tab_2",
+      "label": "Tab 2",
+      "default": "Îngrijire"
+    },
+    {
+      "type": "text",
+      "id": "tab_3",
+      "label": "Tab 3",
+      "default": "Piele exotică vs. piele presată"
+    },
+    {
+      "type": "header",
+      "content": "Tab 1: Sizes"
+    },
+    {
+      "type": "richtext",
+      "id": "sizes_intro",
+      "label": "Intro",
+      "default": "<p>Tabelele de mai jos sunt orientative. Dacă ești între două mărimi, scrie-ne și te ajutăm.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "sizes_howto",
+      "label": "How to measure",
+      "default": "<p><strong>Cum te măsori.</strong> Piept: în jurul părții celei mai late a pieptului. Talie: în jurul celei mai înguste părți a taliei. Șold: în jurul celei mai late părți a șoldurilor. Folosește o ruletă flexibilă, fără să strângi.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Tab 2: Care"
+    },
+    {
+      "type": "richtext",
+      "id": "care_intro",
+      "label": "Intro",
+      "default": "<p>Pielea exotică este un material natural și se poartă frumos ani la rând dacă este tratată cu grijă. Iată regulile de bază, pe materiale.</p>"
+    },
+    {
+      "type": "textarea",
+      "id": "care_disclaimer",
+      "label": "Disclaimer",
+      "default": "Recomandări generale. Pentru pete, urme de umezeală sau piese deosebite, apelează la un specialist în piele exotică și testează orice produs pe o zonă ascunsă."
+    },
+    {
+      "type": "header",
+      "content": "Tab 3: Exotic vs. embossed"
+    },
+    {
+      "type": "richtext",
+      "id": "compare_intro",
+      "label": "Intro",
+      "default": "<p>Pe piață există piele exotică reală (piton, crocodil, struț, șopârlă) și piele bovină cu model presat, care imită aspectul. Ambele pot fi frumoase, dar sunt materiale diferite și trebuie numite corect. Iată cum le deosebești.</p>"
+    },
+    {
+      "type": "video",
+      "id": "compare_video",
+      "label": "Comparison video (optional)"
+    },
+    {
+      "type": "image_picker",
+      "id": "compare_poster",
+      "label": "Image (used if there is no video)"
+    },
+    {
+      "type": "text",
+      "id": "compare_video_caption",
+      "label": "Video / image caption"
+    },
+    {
+      "type": "richtext",
+      "id": "compare_footer",
+      "label": "Closing note",
+      "default": "<p><strong>Nicio metodă vizuală nu este 100% sigură.</strong> Cea mai bună garanție este declarația clară a materialului. La don piton, fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>"
+    }
   ],
   "blocks": [
     {
       "type": "size_table",
       "name": "Size table",
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "Îmbrăcăminte" },
-        { "type": "text", "id": "note", "label": "Note" },
-        { "type": "textarea", "id": "table", "label": "Table (one row per line, cells separated by |, first line = header)", "default": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nS | | |\nM | | |\nL | | |", "info": "Rows without measurements are hidden; a table without any measured row is hidden." }
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Îmbrăcăminte"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Note"
+        },
+        {
+          "type": "textarea",
+          "id": "table",
+          "label": "Table",
+          "default": "Mărime | Piept (cm) | Talie (cm) | Șold (cm)\nS | | |\nM | | |\nL | | |",
+          "info": "One row per line, cells separated by |, first line = header. Rows without measurements are hidden; a table without any measured row is hidden."
+        }
       ]
     },
     {
       "type": "care",
       "name": "Care: material",
       "settings": [
-        { "type": "text", "id": "material", "label": "Material", "default": "Piton" },
-        { "type": "textarea", "id": "summary", "label": "Summary" },
-        { "type": "textarea", "id": "do", "label": "Do (one per line)" },
-        { "type": "textarea", "id": "dont", "label": "Avoid (one per line)" },
-        { "type": "text", "id": "note", "label": "Small note" }
+        {
+          "type": "text",
+          "id": "material",
+          "label": "Material",
+          "default": "Piton"
+        },
+        {
+          "type": "textarea",
+          "id": "summary",
+          "label": "Summary"
+        },
+        {
+          "type": "textarea",
+          "id": "do",
+          "label": "Do (one per line)"
+        },
+        {
+          "type": "textarea",
+          "id": "dont",
+          "label": "Avoid (one per line)"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Small note"
+        }
       ]
     },
     {
       "type": "compare_row",
       "name": "Comparison row",
       "settings": [
-        { "type": "text", "id": "aspect", "label": "Criterion", "default": "Desenul" },
-        { "type": "textarea", "id": "exotic", "label": "Genuine exotic leather" },
-        { "type": "textarea", "id": "pressed", "label": "Embossed / pressed leather" }
+        {
+          "type": "text",
+          "id": "aspect",
+          "label": "Criterion",
+          "default": "Desenul"
+        },
+        {
+          "type": "textarea",
+          "id": "exotic",
+          "label": "Genuine exotic leather"
+        },
+        {
+          "type": "textarea",
+          "id": "pressed",
+          "label": "Embossed / pressed leather"
+        }
       ]
     },
     {
       "type": "howto",
       "name": "How-to step",
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "1. Privește desenul" },
-        { "type": "richtext", "id": "text", "label": "Text" }
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "1. Privește desenul"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
       ]
     }
   ],
@@ -309,10 +451,29 @@
     {
       "name": "Page: Guide",
       "blocks": [
-        { "type": "size_table" },
-        { "type": "care", "settings": { "material": "Piton", "summary": "Pielea de piton este fină și flexibilă.", "do": "Șterge ușor cu o cârpă moale, uscată.", "dont": "Nu o expune la ploaie sau la soare direct." } },
-        { "type": "compare_row", "settings": { "aspect": "Desenul", "exotic": "Solzii variază ușor ca formă și mărime.", "pressed": "Modelul se repetă uniform." } },
-        { "type": "howto" }
+        {
+          "type": "size_table"
+        },
+        {
+          "type": "care",
+          "settings": {
+            "material": "Piton",
+            "summary": "Pielea de piton este fină și flexibilă.",
+            "do": "Șterge ușor cu o cârpă moale, uscată.",
+            "dont": "Nu o expune la ploaie sau la soare direct."
+          }
+        },
+        {
+          "type": "compare_row",
+          "settings": {
+            "aspect": "Desenul",
+            "exotic": "Solzii variază ușor ca formă și mărime.",
+            "pressed": "Modelul se repetă uniform."
+          }
+        },
+        {
+          "type": "howto"
+        }
       ]
     }
   ]

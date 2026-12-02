@@ -5,6 +5,10 @@
   Font note: Azaka names Inter Tight for the display words; the store uses ONE display family, "DP Display" (Inter Display).
   Uses the shared snippets `dp-price` (product, variant) and `dp-product-card` (product).
 {%- endcomment -%}
+{%- comment -%}
+  Placeholders for scripts use [[n]] brackets: a closing brace inside a Liquid string would end
+  the output tag early in Shopify's parser.
+{%- endcomment -%}
 {{ 'dp-vault.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'dp-vault.js' | asset_url }}" defer></script>
 
@@ -40,7 +44,7 @@
     data-cursor="{{ section.settings.enable_cursor }}"
     data-grid-select="{{ section.settings.grid_selects_scene }}"
     data-open-cart="{{ section.settings.open_cart_after_add }}"
-    data-s-announce="{{ 'vault.announce' | t: n: '{n}', total: '{total}', title: '{title}' | escape }}"
+    data-s-announce="{{ 'vault.announce' | t: n: '[[n]]', total: '[[total]]', title: '[[title]]' | escape }}"
     data-s-adding="{{ 'vault.adding' | t }}"
     data-s-added="{{ 'vault.added' | t }}"
     data-s-error="{{ 'vault.add_error' | t }}"
@@ -212,7 +216,7 @@
               {%- endif -%}
             {%- endfor -%}
           </nav>
-          <span class="dpv-counter" data-fade role="img" aria-label="{{ 'vault.counter_aria' | t: n: 1, total: total_scenes }}" data-counter-aria="{{ 'vault.counter_aria' | t: n: '{n}', total: '{total}' | escape }}"><span data-cur>01</span> / <span data-total>{{ total_pad }}</span></span>
+          <span class="dpv-counter" data-fade role="img" aria-label="{{ 'vault.counter_aria' | t: n: 1, total: total_scenes }}" data-counter-aria="{{ 'vault.counter_aria' | t: n: '[[n]]', total: '[[total]]' | escape }}"><span data-cur>01</span> / <span data-total>{{ total_pad }}</span></span>
           {%- if total_scenes > 1 -%}
             <div class="dpv-ctls">
               <button type="button" class="dpv-ctl" data-prev data-fade aria-label="{{ 'vault.prev_aria' | t }}"><span class="dp-link">{{ 'vault.prev' | t }}</span></button>
@@ -294,10 +298,17 @@
   "name": "The Vault (catalogue)",
   "tag": "section",
   "class": "dp-vault-section",
-  "enabled_on": { "templates": ["collection"] },
+  "enabled_on": {
+    "templates": [
+      "collection"
+    ]
+  },
   "max_blocks": 6,
   "settings": [
-    { "type": "header", "content": "Stage" },
+    {
+      "type": "header",
+      "content": "Stage"
+    },
     {
       "type": "checkbox",
       "id": "title_en",
@@ -320,28 +331,57 @@
       "id": "image_fit",
       "label": "Fit of video and photos",
       "options": [
-        { "value": "cover", "label": "Fill the screen (crops)" },
-        { "value": "contain", "label": "Show the whole piece" }
+        {
+          "value": "cover",
+          "label": "Fill the screen (crops)"
+        },
+        {
+          "value": "contain",
+          "label": "Show the whole piece"
+        }
       ],
       "default": "cover"
     },
-    { "type": "checkbox", "id": "enable_cursor", "label": "Custom dot and ring cursor (mouse devices only)", "default": true },
-    { "type": "checkbox", "id": "enable_add_to_cart", "label": "Show \"Add to cart\" when a product has exactly one available variant", "default": true },
-    { "type": "checkbox", "id": "open_cart_after_add", "label": "Open the cart drawer after adding", "default": true },
+    {
+      "type": "checkbox",
+      "id": "enable_cursor",
+      "label": "Custom dot and ring cursor (mouse devices only)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_add_to_cart",
+      "label": "Show \"Add to cart\" when a product has exactly one",
+      "default": true,
+      "info": "Show \"Add to cart\" when a product has exactly one available variant."
+    },
+    {
+      "type": "checkbox",
+      "id": "open_cart_after_add",
+      "label": "Open the cart drawer after adding",
+      "default": true
+    },
     {
       "type": "text",
       "id": "cta_label",
       "label": "Product link label",
       "info": "Leave empty to use the translated default (\"Vezi piesa\")."
     },
-    { "type": "header", "content": "Grid below the stage" },
+    {
+      "type": "header",
+      "content": "Grid below the stage"
+    },
     {
       "type": "text",
       "id": "grid_heading",
       "label": "Grid heading",
       "info": "Leave empty to use the translated default (\"Toate piesele\")."
     },
-    { "type": "textarea", "id": "grid_text", "label": "Grid intro text (optional)" },
+    {
+      "type": "textarea",
+      "id": "grid_text",
+      "label": "Grid intro text (optional)"
+    },
     {
       "type": "range",
       "id": "per_page",
@@ -356,8 +396,14 @@
       "id": "grid_columns",
       "label": "Columns on large screens",
       "options": [
-        { "value": "3", "label": "3" },
-        { "value": "4", "label": "4" }
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        }
       ],
       "default": "3"
     },
@@ -375,8 +421,17 @@
       "name": "Category link",
       "limit": 6,
       "settings": [
-        { "type": "text", "id": "label", "label": "Label", "default": "Genți" },
-        { "type": "url", "id": "url", "label": "Link" }
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Genți"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Link"
+        }
       ]
     }
   ],
@@ -384,10 +439,30 @@
     {
       "name": "The Vault (catalogue)",
       "blocks": [
-        { "type": "category", "settings": { "label": "Genți" } },
-        { "type": "category", "settings": { "label": "Portofele" } },
-        { "type": "category", "settings": { "label": "Curele" } },
-        { "type": "category", "settings": { "label": "Accesorii" } }
+        {
+          "type": "category",
+          "settings": {
+            "label": "Genți"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Portofele"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Curele"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Accesorii"
+          }
+        }
       ]
     }
   ]

@@ -260,7 +260,7 @@
       this.last = 0;
       this.cur = 0;
       this.strings = {
-        announce: this.dataset.sAnnounce || '{n} / {total}: {title}',
+        announce: this.dataset.sAnnounce || '[[n]] / [[total]]: [[title]]',
         adding: this.dataset.sAdding || '…',
         added: this.dataset.sAdded || '',
         error: this.dataset.sError || '',
@@ -647,7 +647,7 @@
       const i = this.cur;
       if (this.curEl) this.curEl.textContent = pad2(i + 1);
       if (this.counterEl && this.counterEl.dataset.counterAria) {
-        this.counterEl.setAttribute('aria-label', this.counterEl.dataset.counterAria.replace('{n}', i + 1).replace('{total}', n));
+        this.counterEl.setAttribute('aria-label', this.counterEl.dataset.counterAria.replace('[[n]]', i + 1).replace('[[total]]', n));
       }
       this.listBtns.forEach((b, k) => {
         const on = k === i;
@@ -655,7 +655,7 @@
         b.tabIndex = on ? 0 : -1;
       });
       if (announce && this.live) {
-        this.live.textContent = this.strings.announce.replace('{n}', i + 1).replace('{total}', n).replace('{title}', this.scenes[i].title);
+        this.live.textContent = this.strings.announce.replace('[[n]]', i + 1).replace('[[total]]', n).replace('[[title]]', this.scenes[i].title);
       }
     }
 

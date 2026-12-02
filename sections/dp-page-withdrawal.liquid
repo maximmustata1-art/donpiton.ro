@@ -225,11 +225,32 @@
   "tag": "section",
   "class": "dp-section-page-withdrawal",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow (empty = page title)" },
-    { "type": "text", "id": "heading", "label": "Heading (empty = page title)" },
-    { "type": "richtext", "id": "intro", "label": "Intro", "default": "<p>Ai dreptul să te retragi dintr-un contract încheiat la distanță, fără să invoci un motiv, în 14 zile calendaristice de la primirea produselor. Completează formularul de mai jos.</p>" },
-    { "type": "header", "content": "Legal information (have a lawyer check it)" },
-    { "type": "text", "id": "legal_title", "label": "Title", "default": "Informații despre dreptul de retragere" },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow (empty = page title)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (empty = page title)"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Ai dreptul să te retragi dintr-un contract încheiat la distanță, fără să invoci un motiv, în 14 zile calendaristice de la primirea produselor. Completează formularul de mai jos.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Legal information (have a lawyer check it)"
+    },
+    {
+      "type": "text",
+      "id": "legal_title",
+      "label": "Title",
+      "default": "Informații despre dreptul de retragere"
+    },
     {
       "type": "richtext",
       "id": "legal_text",
@@ -244,20 +265,86 @@
       "info": "Shown in a fold-out under the legal text. The \"Către\" line with the company name, address and email comes from Theme settings → Trader identity.",
       "default": "<p><em>(completați și returnați acest formular numai dacă doriți să vă retrageți din contract)</em></p><ul><li>Prin prezenta vă informez că doresc să renunț la contractul privind vânzarea următoarelor produse (*)/prestarea următoarelor servicii (*)</li><li>Comandat la data (*)/primit la data (*)</li><li>Numele consumatorului (consumatorilor)</li><li>Adresa consumatorului (consumatorilor)</li><li>Semnătura consumatorului (consumatorilor) (doar în cazul în care acest formular este notificat pe hârtie)</li><li>Data</li></ul><p>(*) Se elimină după caz.</p>"
     },
-    { "type": "url", "id": "model_form_url", "label": "Model withdrawal form: file/link (optional, PDF uploaded in Content → Files)" },
-    { "type": "text", "id": "model_form_label", "label": "Model form download label", "default": "Descarcă formularul-tip" },
-    { "type": "textarea", "id": "return_address", "label": "Return address", "info": "Leave empty to hide." },
-    { "type": "header", "content": "Form" },
-    { "type": "text", "id": "no_bank_note", "label": "No-bank-details note", "default": "Nu îți cerem date bancare aici. Rambursarea se face prin același mijloc de plată folosit la comandă." },
-    { "type": "text", "id": "next_label", "label": "Step 1 button", "info": "Leave empty for the standard wording in every language (Continuă / Continue)." },
-    { "type": "text", "id": "confirm_label", "label": "Confirmation button (keep it clear)", "info": "Leave empty for the legal wording in every language (Confirmați retragerea / Confirm withdrawal)." },
-    { "type": "textarea", "id": "declaration", "label": "Declaration (included in the message)", "info": "Leave empty for the standard wording in every language." },
-    { "type": "header", "content": "Acknowledgement" },
-    { "type": "text", "id": "ack_title", "label": "Title", "default": "Cererea ta a fost trimisă" },
-    { "type": "url", "id": "ack_endpoint", "label": "Email-copy service URL (optional)", "info": "EU law (art. 11a) requires an acknowledgement to the customer on a durable medium, e.g. email. Shopify's contact form emails only the shop. Paste the endpoint of a form service that emails the submitter a copy; the form posts there first, then to Shopify. Name that service in the privacy policy." },
-    { "type": "checkbox", "id": "ack_service_sends_copy", "label": "The service above emails the customer a copy", "info": "Only when this is on and the service answers OK does the page tell the customer that a copy was emailed.", "default": false },
-    { "type": "richtext", "id": "ack_note", "label": "Note under the acknowledgement", "default": "<p>Păstrează această pagină ca dovadă: o poți tipări sau salva ca PDF.</p>" }
+    {
+      "type": "url",
+      "id": "model_form_url",
+      "label": "Model withdrawal form: file/link",
+      "info": "Optional, PDF uploaded in Content → Files."
+    },
+    {
+      "type": "text",
+      "id": "model_form_label",
+      "label": "Model form download label",
+      "default": "Descarcă formularul-tip"
+    },
+    {
+      "type": "textarea",
+      "id": "return_address",
+      "label": "Return address",
+      "info": "Leave empty to hide."
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "no_bank_note",
+      "label": "No-bank-details note",
+      "default": "Nu îți cerem date bancare aici. Rambursarea se face prin același mijloc de plată folosit la comandă."
+    },
+    {
+      "type": "text",
+      "id": "next_label",
+      "label": "Step 1 button",
+      "info": "Leave empty for the standard wording in every language (Continuă / Continue)."
+    },
+    {
+      "type": "text",
+      "id": "confirm_label",
+      "label": "Confirmation button (keep it clear)",
+      "info": "Leave empty for the legal wording in every language (Confirmați retragerea / Confirm withdrawal)."
+    },
+    {
+      "type": "textarea",
+      "id": "declaration",
+      "label": "Declaration (included in the message)",
+      "info": "Leave empty for the standard wording in every language."
+    },
+    {
+      "type": "header",
+      "content": "Acknowledgement"
+    },
+    {
+      "type": "text",
+      "id": "ack_title",
+      "label": "Title",
+      "default": "Cererea ta a fost trimisă"
+    },
+    {
+      "type": "url",
+      "id": "ack_endpoint",
+      "label": "Email-copy service URL (optional)",
+      "info": "Optional. The law requires a copy to the customer by email; Shopify's form emails only the shop. Paste a form service that emails the sender a copy, and name it in the privacy policy."
+    },
+    {
+      "type": "checkbox",
+      "id": "ack_service_sends_copy",
+      "label": "The service above emails the customer a copy",
+      "info": "Only when this is on and the service answers OK does the page tell the customer that a copy was emailed.",
+      "default": false
+    },
+    {
+      "type": "richtext",
+      "id": "ack_note",
+      "label": "Note under the acknowledgement",
+      "default": "<p>Păstrează această pagină ca dovadă: o poți tipări sau salva ca PDF.</p>"
+    }
   ],
-  "presets": [ { "name": "Page: Withdrawal" } ]
+  "presets": [
+    {
+      "name": "Page: Withdrawal"
+    }
+  ]
 }
 {% endschema %}
