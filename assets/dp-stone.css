@@ -122,6 +122,8 @@ html.dp-stone .dp-header--light :is(.dp-header__navlink, .dp-header__text, .dp-l
   text-transform: uppercase;
 }
 html.dp-stone .dp-header--light .dp-header__navlist { gap: 22px; }
+/* the nav needs the room of a wide screen; below it the menu button opens the full menu */
+@media (max-width: 1279px) { html.dp-stone .dp-header--light .dp-header__nav { display: none; } }
 html.dp-stone .dp-header--light .dp-header__navlink:hover,
 html.dp-stone .dp-header--light .dp-header__navlink[aria-current="page"] { text-decoration-color: var(--dp-accent); text-decoration-thickness: 1px; }
 html.dp-stone .dp-header--light .dp-header__cart { height: 36px; padding: 0 16px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
