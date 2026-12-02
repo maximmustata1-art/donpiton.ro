@@ -1,14 +1,14 @@
 /* Preview-only look picker. Not part of the Shopify theme.
-   Applies the look classes from looks.css on <html>. The choice comes from ?look= in the address
-   (actual | maison | signature | maison-signature) or from the last choice saved in this browser. */
+   The Atelier finish is built into the theme (Theme settings → Brand finish). The picker lets the
+   founder compare it with an optional serif-headline proposal and with the original glass finish.
+   The choice comes from ?look= in the address (atelier | atelier-serif | glass) or from the last
+   choice saved in this browser. Older links (actual, signature, maison…) open the Atelier finish. */
 (() => {
   'use strict';
-  const KEY = 'dp-preview-look';
+  const KEY = 'dp-preview-look-v2';
   const LOOKS = {
-    actual: { label: 'Actual', note: 'Designul aprobat, neschimbat.', cls: [] },
-    maison: { label: 'Maison', note: 'Titluri cu serif clasic, mult mai mari.', cls: ['pv-maison'] },
-    signature: { label: 'Semnătură', note: 'Solzi de piton ca textură de brand + cupru din monograma dp.', cls: ['pv-signature'] },
-    'maison-signature': { label: 'Maison + Semnătură', note: 'Ambele împreună.', cls: ['pv-maison', 'pv-signature'] }
+    atelier: { label: 'Stone', note: 'În temă: piatră deschisă, pagini pe piele, pitonul care coboară.', cls: [], atelier: true },
+    'atelier-serif': { label: 'Stone + titluri serif', note: 'Propunere: titluri cu serif clasic, mai mari.', cls: ['pv-maison'], atelier: true }
   };
   const ALL = ['pv-maison', 'pv-signature'];
   const html = document.documentElement;
@@ -18,9 +18,10 @@
   const save = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode */ } };
 
   function apply(name) {
-    const look = LOOKS[name] ? name : 'actual';
+    const look = LOOKS[name] ? name : 'atelier';
     ALL.forEach((c) => html.classList.remove(c));
     LOOKS[look].cls.forEach((c) => html.classList.add(c));
+    html.classList.toggle('dp-atelier', LOOKS[look].atelier);
     return look;
   }
 
@@ -87,7 +88,7 @@
   /* Keep the chosen look when following links inside the preview. */
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || current === 'actual' || a.target === '_blank') return;
+    if (!a || current === 'atelier' || a.target === '_blank') return;
     try {
       const u = new URL(a.href, location.href);
       if (u.origin !== location.origin) return;

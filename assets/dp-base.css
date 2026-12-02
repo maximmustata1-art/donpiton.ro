@@ -46,6 +46,11 @@
   --dp-btn-bg-hover: #e2e2e6;
   --dp-focus: #fff;
   --dp-logo-color: #fff;
+  /* ink = the scheme's text colour (white on dark, near-black on light), as a colour and as
+     RGB channels for alphas; paper = text on an ink-filled element */
+  --dp-ink: #fff;
+  --dp-ink-rgb: 255 255 255;
+  --dp-paper: #000;
 
   /* light scheme values (used by body[data-dp-scheme="light"]) */
   --dp-light-bg: #fff;
@@ -107,6 +112,9 @@ body[data-dp-scheme="light"] {
   --dp-btn-bg-hover: #2c2a28;
   --dp-focus: #151413;
   --dp-logo-color: #151413;
+  --dp-ink: #151413;
+  --dp-ink-rgb: 21 20 19;
+  --dp-paper: #fff;
   --dp-header-h: 88px;
 }
 @media (max-width: 749px) { body[data-dp-scheme="light"] { --dp-header-h: 68px; } }

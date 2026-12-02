@@ -9,6 +9,9 @@
 
 /* ---------- Dark chrome keeps dark tokens even on the light (runway) page ---------- */
 .dp-drawer, .dp-menu, .dp-search, .dp-footer, .dp-password, .dp-gift {
+  --dp-ink: #fff;
+  --dp-ink-rgb: 255 255 255;
+  --dp-paper: #000;
   --dp-fg: #fff;
   --dp-fg-muted: rgba(255, 255, 255, .66);
   --dp-fg-faint: rgba(255, 255, 255, .42);
