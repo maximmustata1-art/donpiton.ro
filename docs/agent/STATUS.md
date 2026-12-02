@@ -1,15 +1,24 @@
 # Status — don piton store completion
 
-Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 1 Dec 2026, night.
+Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2026.
 
-## Where things stand (1 Dec 2026, night)
+## Where things stand (2 Dec 2026)
 
-- Phases 0–5 done. Phase 6: pull request into `main` opened, **not merged** (the published/connected theme cannot be checked while the store is locked).
-- Every lane is committed: A head/home/settings, B chrome/cart, C1 catalogue, C2 Runway/Vault, D product, F pages.
-- Independent review: 0 P0, 0 P1, 6 P2, 18 P3. All 24 findings fixed (see "Review outcome").
-- Preview republished with all work and the two design looks ("Aspect" tab).
-- Waiting on the founder: the look; languages at launch; made-to-measure; cash on delivery; hero tagline capitals.
-- Founder direction (1 Dec): Europe and worldwide; quality first, value second; "the new Hermès" with Bottega-level recognition. Applied to new copy; the look itself waits for the founder's choice.
+- The founder chose Signature, then asked for a crafted, less floaty finish (Atelier) and, within
+  the hour, for a Yeezy-like compact site that is not plain: a python moving down the page while
+  scrolling, a page per leather with its own colour and texture, smooth transitions. Answers to
+  the questions: light stone base with leather pages tinted; python drawn in code; copper and
+  stitching kept as accents; embossed pieces on their own page; every logo = the original snake dp.
+- Built: Brand finish setting with Stone (default), Atelier and Glass; leather pages; swatch book
+  and product grid on home; scrolling python; view transitions; COD and made-to-measure wording.
+- Store active: theme uploaded as "don piton — Stone (preview)" (unpublished, id 202907189592);
+  16 product metafield definitions (namespace donpiton; Shopify refuses 2-letter namespaces, so dp
+  was renamed); 7 collections and 4 pages created and published to the password-protected store;
+  menu "donpiton-main". Existing data untouched. Store language is English by default (founder).
+- Upload lessons: a `}` inside a string in `{{ }}` ends the tag in Shopify's parser; setting labels
+  must be 70 characters or fewer. Both fixed.
+- Waiting on the founder: the original logo file; publishing the theme (his yes); products.
+- PR #1 open, not merged.
 
 ## Verification (final run, after the review fixes)
 
@@ -58,6 +67,6 @@ Found by rendering every template, each one would also break on Shopify:
 
 ## Next steps
 
-1. Founder: the blockers in `FOUNDER-INPUTS.md`, starting with reactivating the store.
-2. When the store is reachable: preview theme, metafield definitions, collections, pages, menus, film re-hosting; then a test on Shopify itself and the merge checks.
-3. Build the chosen look into the theme when the founder answers.
+1. Logo: when the file arrives, add it as an asset and use it in the logo snippet and favicon.
+2. Founder: default language, products into leather collections, logo, then the yes to publish.
+3. Footer menus on the store (still Horizon's footer menu) and translations of section texts.

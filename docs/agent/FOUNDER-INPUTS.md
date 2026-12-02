@@ -1,10 +1,12 @@
 # Founder inputs — what only you can supply or do
 
-Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Online Store → Themes → Customize.
+Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Online Store → Themes → Customize.
 
 ## A. Blockers (the store cannot open, or breaks the law, without these)
 
-1. **Reactivate the Shopify store.** Shopify refuses API access ("resolve a billing issue or upgrade the plan"): https://admin.shopify.com/store/9pgvma-1i/access_account. Until then nothing can be set up or tested on Shopify itself.
+1. **Done 2 Dec: the store is active.** The new theme is on the store as **"don piton — Stone (preview)"** (Online Store → Themes → Preview). It is not published; the live store keeps its current theme until you say yes. Already set up for you: the product fields (namespace `donpiton`), the collections Croc, Ostrich, LZRD Collection, Python, Embossed, Runway and The Vault, the pages Retragere din contract, Întrebări frecvente, Ghid and Despre, and a new menu "don piton main". Your existing menus and pages were not changed.
+   - **Default language:** the store's primary language is English, so the site shows English first. Settings → Languages: make Romanian the default and publish English.
+   - **The original logo:** send the file (copper dp with the coiled snake) so it can replace the drawn mark everywhere, including the browser-tab icon.
 2. **Company identification.** Theme editor → Theme settings → Trader identity (legal): legal company name, CUI, Nr. Reg. Com., registered address, contact email, contact phone. They show in the footer on every page and on the contact page; each line is hidden while empty. Put the same details in Settings → Policies → Contact information.
 3. **Withdrawal acknowledgement email.** The law requires you to email the customer an acknowledgement (content, date and time) without undue delay. Shopify's contact form only emails the store. Choose one of these:
    - an automatic reply on the mailbox that receives contact-form mail;
@@ -19,6 +21,7 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
    - `donpiton.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
    - A product whose variants have different prices never shows a reduction.
    - Set every product's **vendor** to "don piton". It appears on the product page and in search-engine data.
+   - **Put each piece in its leather collection:** Croc, Ostrich, LZRD Collection and Python hold only genuine skins; embossed pieces (e.g. the croc-look and ostrich-look vanity cases) go only in Embossed, whose page always says it is not exotic leather.
    - **Fill `donpiton.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
    - Tick `donpiton.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
 10. **Payments, shipping, taxes, markets** (Settings). Then:
@@ -46,10 +49,10 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 
 ## C. Decisions waiting for you
 
-- **Design look**: Actual, Maison, Semnătură or both. Compare them on the preview with the "Aspect" tab.
-- **Languages at launch**: Romanian and English, or also French and Dutch.
-- **Made-to-measure pieces**: do you sell any? If so, the exclusion from the right of withdrawal must be stated on those products before purchase.
-- **Cash on delivery**: offered or not? It decides FAQ and withdrawal wording.
+- Answered 2 Dec: Signature look, then the Stone direction (Yeezy-like, compact, scrolling python, a page per leather, copper and stitching as accents); Romanian and English; made-to-measure only as a separate custom order; cash on delivery offered; embossed pieces on their own page.
+- **Made-to-measure orders:** before the customer confirms a custom order, tell them in writing (offer or email) that it cannot be returned under the 14-day right, because it is made to their specifications. The FAQ and the withdrawal page now say so; a lawyer should confirm the wording.
+- **Cash on delivery:** turn it on in Settings → Payments → Manual payment methods. Refunds for it go by bank transfer; ask the customer for the account after a withdrawal, never through the website form.
+- **Serif headlines:** optional proposal, visible on the GitHub preview ("Aspect" tab → Stone + serif). Say if you want it.
 - **Hero tagline capitals**: the hero reads "Rare / by nature. / Scarce / by design." with capitals, while the menu, footer and empty cart use "rare by nature. scarce by design." in lowercase. Which one is the brand line?
 
 ## D. Text that was removed or emptied because it was a placeholder or an unconfirmed fact
