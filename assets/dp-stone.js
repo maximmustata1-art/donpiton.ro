@@ -44,6 +44,12 @@
   let colors = null;
   let target = 0; let pos = 0;   // arc position of the head (eased toward target)
   let raf = 0; let lastT = 0; let tongue = 0; let idle = 0;
+  // real python skin and head (photos in the store's Files); the drawn snake is the fallback
+  const skin = { strip: null, head: null };
+  const loadImg = (src) => { if (!src) return null; const im = new Image(); im.decoding = 'async'; im.onload = () => { if (typeof draw === 'function') draw(); }; im.src = src; return im; };
+  skin.strip = loadImg(cfg.pythonStrip);
+  skin.head = loadImg(cfg.pythonHead);
+  const ready = (im) => !!(im && im.complete && im.naturalWidth);
   const STEP = 6;
 
   function readColors() {
@@ -59,7 +65,7 @@
   }
 
   function length() { return Math.max(520, Math.min(H * 1.35, 1500)); }
-  function girth() { return Math.max(18, Math.min(W * 0.045, 46)); }
+  function girth() { return Math.max(22, Math.min(W * 0.05, 58)); }
 
   // the track: a slow S-curve with a second harmonic, so the snake never looks mechanical
   function buildTrack() {
@@ -93,7 +99,11 @@
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
   }
 
+  // QA only: ?dp_snake_y=1400 pins the head at that page height, so a screenshot that cannot
+  // scroll still shows the snake mid-page. Visitors never pass it.
+  const qaY = parseFloat(new URLSearchParams(location.search).get('dp_snake_y'));
   function headTarget() {
+    if (qaY === qaY) return sAtY(qaY);
     // the head leads, a little below the middle of the screen; still snakes keep their place
     if (reduced()) return sAtY(H * 0.9);
     return sAtY(window.scrollY + H * 0.68);
@@ -146,6 +156,29 @@
     for (let i = 1; i <= n; i++) ctx.lineTo(left[i].x, left[i].y);
     for (let i = n; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
     ctx.closePath();
+    if (ready(skin.strip)) {
+      // the photo of the skin is laid along the spine, slice by slice; the pattern keeps its size
+      // (set by the full girth) and moves with the body, so the snake looks alive, not printed
+      ctx.save();
+      ctx.clip();
+      const im = skin.strip; const iw = im.naturalWidth; const ih = im.naturalHeight;
+      const perPx = ih / G; let u = 0;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i]; const b = pts[i + 1];
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const w = Math.max(widths[i], widths[i + 1]) + 1;
+        const sh = Math.min(ih, w * perPx); const sw = Math.max(1, len * perPx);
+        const sx = u % Math.max(1, iw - sw - 1); u += sw;
+        ctx.save();
+        ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+        ctx.drawImage(im, sx, (ih - sh) / 2, sw, sh, 0, -w / 2, len + 0.8, w);
+        ctx.restore();
+      }
+      // rim shade: the body turns away from the light at its edges
+      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = Math.max(2, G * 0.22); ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+    } else {
     ctx.fillStyle = colors.body;
     ctx.fill();
     ctx.save();
@@ -179,6 +212,7 @@
     }
     ctx.stroke();
     ctx.restore();
+    }
     // outline
     ctx.strokeStyle = colors.edge; ctx.lineWidth = 1;
     ctx.beginPath();
@@ -190,6 +224,15 @@
     // head: a rounded wedge along the last tangent, two eyes, and the tongue now and then
     const h = pts[n]; const hb = pts[n - 3];
     const ang = Math.atan2(h.y - hb.y, h.x - hb.x);
+    if (ready(skin.head)) {
+      // the head photo faces right with its neck at the left edge; it overlaps the last of the body
+      const hs = G * 2.4;
+      ctx.save();
+      ctx.translate(h.x, h.y); ctx.rotate(ang);
+      ctx.drawImage(skin.head, -hs * 0.34, -hs / 2, hs, hs);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(h.x, h.y); ctx.rotate(ang);
     const hw = G * 0.62; const hl = G * 1.05;
@@ -240,6 +283,7 @@
 
   function start() {
     document.body.prepend(canvas);
+    if (new URLSearchParams(location.search).has('dp_snake_top')) canvas.style.zIndex = '60'; // QA only
     resize();
     window.addEventListener('scroll', () => { if (reduced()) { draw(); return; } clearTimeout(idle); kick(); }, { passive: true });
     let rt = 0;

@@ -539,3 +539,9 @@ html.dp-scroll-locked body { padding-right: var(--dp-scrollbar-w); overscroll-be
   a { text-decoration: underline; }
   .dp-main { padding-top: 0 !important; }
 }
+
+/* The original dp monogram (an image): sized by height so every context shows it in miniature */
+.dp-logo__mark--img { display: block; width: auto !important; height: var(--dp-mark-h, 32px) !important; max-width: none; object-fit: contain; }
+.dp-logo-pill { --dp-mark-h: 28px; }
+@media (min-width: 640px) { .dp-logo-pill { --dp-mark-h: 38px; } }
+.dp-header--light { --dp-mark-h: 40px; }
