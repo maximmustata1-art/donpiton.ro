@@ -84,7 +84,7 @@
           "type": "item",
           "settings": {
             "question": "Ce metode de plată acceptați?",
-            "answer": "<p>Metodele de plată disponibile apar la finalizarea comenzii.</p>"
+            "answer": "<p>Metodele de plată disponibile apar la finalizarea comenzii. Poți plăti și ramburs, la livrare.</p>"
           }
         },
         "b12": {
@@ -105,7 +105,7 @@
           "type": "item",
           "settings": {
             "question": "Cum funcționează plata ramburs?",
-            "answer": ""
+            "answer": "<p>La finalizarea comenzii alegi plata ramburs și plătești curierului când primești coletul. Dacă te retragi din contract, rambursăm prin transfer bancar, în contul pe care ni-l indici.</p>"
           }
         },
         "b15": {
@@ -146,7 +146,7 @@
           "type": "item",
           "settings": {
             "question": "Piesele bespoke se pot returna?",
-            "answer": ""
+            "answer": "<p>Nu prin dreptul de retragere: piesele realizate la comandă, după specificațiile tale, sunt exceptate de lege (art. 16 lit. c din OUG nr. 34/2014). Garanția legală de conformitate li se aplică la fel ca oricărui produs.</p>"
           }
         },
         "b21": {
@@ -241,7 +241,7 @@
           "type": "item",
           "settings": {
             "question": "Ce înseamnă bespoke?",
-            "answer": "<p>Piese realizate după dorința ta: material, culoare, dimensiuni, detalii.</p>"
+            "answer": "<p>Piese realizate la comandă, după măsurile și dorințele tale: material, culoare, dimensiuni, detalii. Se comandă separat, printr-o comandă personalizată, nu prin coșul magazinului.</p>"
           }
         },
         "b35": {
