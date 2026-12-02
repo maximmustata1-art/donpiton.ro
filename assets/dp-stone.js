@@ -99,7 +99,11 @@
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
   }
 
+  // QA only: ?dp_snake_y=1400 pins the head at that page height, so a screenshot that cannot
+  // scroll still shows the snake mid-page. Visitors never pass it.
+  const qaY = parseFloat(new URLSearchParams(location.search).get('dp_snake_y'));
   function headTarget() {
+    if (qaY === qaY) return sAtY(qaY);
     // the head leads, a little below the middle of the screen; still snakes keep their place
     if (reduced()) return sAtY(H * 0.9);
     return sAtY(window.scrollY + H * 0.68);

@@ -16,7 +16,7 @@
       assign ph_lizard = images['dp-leather-lizard.png']
       assign ph_python = images['dp-leather-python-2.png']
     -%}
-    <style>html.dp-stone {
+    <style>html.dp-stone { --dp-logo-mark: url("{{ 'dp-logo-mark.png' | asset_url }}");
       {%- if ph_croc != blank %} --dp-photo-croc: url("{{ ph_croc | image_url: width: 1800 }}");{% endif -%}
       {%- if ph_ostrich != blank %} --dp-photo-ostrich: url("{{ ph_ostrich | image_url: width: 1800 }}");{% endif -%}
       {%- if ph_lizard != blank %} --dp-photo-lzrd: url("{{ ph_lizard | image_url: width: 1800 }}");{% endif -%}

@@ -82,7 +82,7 @@
           "type": "tile",
           "settings": {
             "layout": "wide",
-            "label": "Capsulă",
+            "label": "Capsule",
             "title": "LZRD Collection",
             "text": "The first don piton capsule, built around lizard leather. #LZRDCollection",
             "cta": "Discover the collection →",
@@ -98,8 +98,8 @@
         "tile_lzrd"
       ],
       "settings": {
-        "eyebrow": "Colecții",
-        "heading": "Alege-ți intrarea.",
+        "eyebrow": "Collections",
+        "heading": "Choose your way in.",
         "text": ""
       }
     },
@@ -111,7 +111,7 @@
         "text": "Our pieces come in small runs and sell out. Leave your email and we will write when a new piece or edition arrives: no noise, only what is worth seeing.",
         "consent_text": "I agree to receive emails from don piton about new pieces and limited editions. I can unsubscribe at any time.",
         "email": "",
-        "atelier": "România",
+        "atelier": "Romania",
         "instagram_url": "https://www.instagram.com/donpiton.ro/",
         "social_2_label": "",
         "social_2_url": ""

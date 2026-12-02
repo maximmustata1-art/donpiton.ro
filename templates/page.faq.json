@@ -3,232 +3,232 @@
     "main": {
       "type": "dp-page-faq",
       "settings": {
-        "eyebrow": "întrebări frecvente",
-        "heading": "răspunsuri",
-        "intro": "<p>Tot ce ne întrebi cel mai des. Dacă nu găsești răspunsul, scrie-ne.</p>",
+        "eyebrow": "frequently asked questions",
+        "heading": "answers",
+        "intro": "<p>What you ask us most often. If the answer is not here, write to us.</p>",
         "show_nav": true,
         "show_search": true,
-        "cta_title": "Vrei să te retragi dintr-un contract?",
-        "cta_text": "<p>Ai 14 zile calendaristice de la primirea produselor. Poți folosi formularul online.</p>",
-        "cta_button": "Retragere din contract"
+        "cta_title": "Want to withdraw from a contract?",
+        "cta_text": "<p>You have 14 calendar days from receiving the goods. You can use the online form.</p>",
+        "cta_button": "Withdraw from the contract"
       },
       "blocks": {
         "b1": {
           "type": "group",
           "settings": {
-            "title": "Comenzi"
+            "title": "Orders"
           }
         },
         "b2": {
           "type": "item",
           "settings": {
-            "question": "Cum plasez o comandă?",
-            "answer": "<p>Alegi produsul, îl adaugi în coș și finalizezi comanda. Prețurile afișate includ TVA. După plasare primești confirmarea pe email.</p>"
+            "question": "How do I place an order?",
+            "answer": "<p>Choose the piece, add it to your cart and complete checkout. Prices shown include VAT. You receive a confirmation by email once the order is placed.</p>"
           }
         },
         "b3": {
           "type": "item",
           "settings": {
-            "question": "Pot modifica sau anula o comandă?",
-            "answer": "<p>Scrie-ne cât mai repede, cu numărul comenzii, prin pagina de contact. Dacă produsul nu a fost expediat, încercăm să facem modificarea.</p>"
+            "question": "Can I change or cancel an order?",
+            "answer": "<p>Write to us as soon as possible through the contact page, with your order number. If the piece has not shipped yet, we will try to make the change.</p>"
           }
         },
         "b4": {
           "type": "item",
           "settings": {
-            "question": "Cum știu dacă un produs este disponibil?",
-            "answer": "<p>Pe pagina fiecărui produs scrie dacă este în stoc sau epuizat. Informația vine direct din inventarul magazinului.</p>"
+            "question": "How do I know if a piece is available?",
+            "answer": "<p>Each product page says whether the piece is in stock or sold out. This comes straight from the store's inventory.</p>"
           }
         },
         "b5": {
           "type": "group",
           "settings": {
-            "title": "Livrare"
+            "title": "Delivery"
           }
         },
         "b6": {
           "type": "item",
           "settings": {
-            "question": "În ce țări livrați?",
-            "answer": "<p>Țările în care livrăm apar la finalizarea comenzii, când introduci adresa de livrare.</p>"
+            "question": "Which countries do you deliver to?",
+            "answer": "<p>The countries we deliver to are shown at checkout, when you enter your delivery address.</p>"
           }
         },
         "b7": {
           "type": "item",
           "settings": {
-            "question": "Cât durează și cât costă livrarea?",
-            "answer": "<p>Opțiunile și costul livrării apar la finalizarea comenzii, înainte de plată.</p>"
+            "question": "How long does delivery take and what does it cost?",
+            "answer": "<p>Delivery options and costs are shown at checkout, before you pay.</p>"
           }
         },
         "b8": {
           "type": "item",
           "settings": {
-            "question": "Cum urmăresc coletul?",
-            "answer": "<p>După expediere primești un email cu numărul de urmărire.</p>"
+            "question": "How do I track my parcel?",
+            "answer": "<p>Once your order ships, you receive an email with the tracking number.</p>"
           }
         },
         "b9": {
           "type": "item",
           "settings": {
-            "question": "Ce fac dacă coletul sosește deteriorat?",
-            "answer": "<p>Dacă coletul sosește deteriorat, scrie-ne cu fotografii ale coletului și ale produsului.</p>"
+            "question": "What if my parcel arrives damaged?",
+            "answer": "<p>If the parcel arrives damaged, write to us with photos of the parcel and of the piece.</p>"
           }
         },
         "b10": {
           "type": "group",
           "settings": {
-            "title": "Plată"
+            "title": "Payment"
           }
         },
         "b11": {
           "type": "item",
           "settings": {
-            "question": "Ce metode de plată acceptați?",
-            "answer": "<p>Metodele de plată disponibile apar la finalizarea comenzii. Poți plăti și ramburs, la livrare.</p>"
+            "question": "Which payment methods do you accept?",
+            "answer": "<p>The available payment methods are shown at checkout. You can also pay cash on delivery.</p>"
           }
         },
         "b12": {
           "type": "item",
           "settings": {
-            "question": "Prețurile includ TVA?",
-            "answer": "<p>Da, prețurile afișate includ TVA.</p>"
+            "question": "Do prices include VAT?",
+            "answer": "<p>Yes, the prices shown include VAT.</p>"
           }
         },
         "b13": {
           "type": "item",
           "settings": {
-            "question": "Plata cu cardul este sigură?",
-            "answer": "<p>Plata este procesată de procesatorul de plăți al magazinului, iar datele complete ale cardului nu sunt stocate de don piton.</p>"
+            "question": "Is paying by card safe?",
+            "answer": "<p>Payments are handled by the store's payment processor, and don piton does not store your full card details.</p>"
           }
         },
         "b14": {
           "type": "item",
           "settings": {
-            "question": "Cum funcționează plata ramburs?",
-            "answer": "<p>La finalizarea comenzii alegi plata ramburs și plătești curierului când primești coletul. Dacă te retragi din contract, rambursăm prin transfer bancar, în contul pe care ni-l indici.</p>"
+            "question": "How does cash on delivery work?",
+            "answer": "<p>Choose cash on delivery at checkout and pay the courier when the parcel arrives. If you withdraw from the contract, we refund by bank transfer to the account you give us.</p>"
           }
         },
         "b15": {
           "type": "item",
           "settings": {
-            "question": "Primesc factură?",
+            "question": "Will I get an invoice?",
             "answer": ""
           }
         },
         "b16": {
           "type": "group",
           "settings": {
-            "title": "Retur & dreptul de retragere"
+            "title": "Returns & right of withdrawal"
           }
         },
         "b17": {
           "type": "item",
           "settings": {
-            "question": "Pot returna un produs?",
-            "answer": "<p>Da. Ai dreptul să te retragi din contract în 14 zile calendaristice de la primirea produselor, fără a invoca un motiv. Poți folosi formularul online de pe pagina „Retragere din contract”.</p>"
+            "question": "Can I return a piece?",
+            "answer": "<p>Yes. You can withdraw from the contract within 14 calendar days of receiving the goods, without giving a reason. You can use the online form on the “Withdraw from the contract” page.</p>"
           }
         },
         "b18": {
           "type": "item",
           "settings": {
-            "question": "Cine suportă costul returnării?",
+            "question": "Who pays for the return shipping?",
             "answer": ""
           }
         },
         "b19": {
           "type": "item",
           "settings": {
-            "question": "Când primesc banii înapoi?",
-            "answer": "<p>Rambursăm sumele fără întârzieri nejustificate și cel târziu în 14 zile de la data la care am fost informați despre retragere. Putem amâna rambursarea până la primirea produselor sau a dovezii expedierii.</p>"
+            "question": "When do I get my money back?",
+            "answer": "<p>We refund without undue delay and at the latest within 14 days of the day we are informed of your withdrawal. We may hold the refund until we receive the goods or proof that you sent them.</p>"
           }
         },
         "b20": {
           "type": "item",
           "settings": {
-            "question": "Piesele bespoke se pot returna?",
-            "answer": "<p>Nu prin dreptul de retragere: piesele realizate la comandă, după specificațiile tale, sunt exceptate de lege (art. 16 lit. c din OUG nr. 34/2014). Garanția legală de conformitate li se aplică la fel ca oricărui produs.</p>"
+            "question": "Can bespoke pieces be returned?",
+            "answer": "<p>Not through the right of withdrawal: pieces made to order to your specifications are excluded by law (art. 16 letter c of Government Emergency Ordinance no. 34/2014). The legal guarantee of conformity applies to them like to any other product.</p>"
           }
         },
         "b21": {
           "type": "item",
           "settings": {
-            "question": "Ce se întâmplă dacă produsul are un defect?",
-            "answer": "<p>Ai drepturi legale privind conformitatea produselor, independente de dreptul de retragere. Scrie-ne cu fotografii și numărul comenzii.</p>"
+            "question": "What if a piece is faulty?",
+            "answer": "<p>You have legal rights on the conformity of goods, separate from the right of withdrawal. Write to us with photos and your order number.</p>"
           }
         },
         "b22": {
           "type": "group",
           "settings": {
-            "title": "Materiale & îngrijire"
+            "title": "Materials & care"
           }
         },
         "b23": {
           "type": "item",
           "settings": {
-            "question": "Ce materiale folosiți?",
-            "answer": "<p>Piton, crocodil, struț și șopârlă, iar la unele piese piele bovină cu model presat. Fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>"
+            "question": "Which materials do you use?",
+            "answer": "<p>Python, crocodile, ostrich and lizard, and for some pieces cowhide with a pressed pattern. Every product names its material on its page, and pressed cowhide is always called what it is.</p>"
           }
         },
         "b24": {
           "type": "item",
           "settings": {
-            "question": "Care este diferența dintre pielea exotică și pielea presată?",
-            "answer": "<p>Pielea exotică provine de la reptile sau păsări; pielea presată este piele bovină cu un model imprimat, care imită aspectul. Detalii și cum le deosebești găsești în ghid.</p>"
+            "question": "What is the difference between exotic leather and pressed leather?",
+            "answer": "<p>Exotic leather comes from reptiles or birds; pressed leather is cowhide with a printed pattern that imitates the look. The guide explains the details and how to tell them apart.</p>"
           }
         },
         "b25": {
           "type": "item",
           "settings": {
-            "question": "Cum îngrijesc o piesă?",
-            "answer": "<p>Evită apa, căldura și soarele direct, depozitează piesa într-un săculeț și șterge-o cu o cârpă moale, uscată. Instrucțiuni pe materiale găsești în ghid.</p>"
+            "question": "How do I care for a piece?",
+            "answer": "<p>Keep it away from water, heat and direct sun, store it in a dust bag and wipe it with a soft, dry cloth. The guide has care notes for each material.</p>"
           }
         },
         "b26": {
           "type": "item",
           "settings": {
-            "question": "Variațiile de solzi sunt un defect?",
-            "answer": "<p>Nu. Mărimea solzilor, nuanțele și marcajele naturale diferă de la o piesă la alta și fac fiecare piesă unică.</p>"
+            "question": "Are differences in the scales a defect?",
+            "answer": "<p>No. Scale size, shades and natural markings differ from one piece to the next and make every piece unique.</p>"
           }
         },
         "b27": {
           "type": "group",
           "settings": {
-            "title": "Autenticitate & origine"
+            "title": "Authenticity & origin"
           }
         },
         "b28": {
           "type": "item",
           "settings": {
-            "question": "De unde provin pieile?",
+            "question": "Where do the skins come from?",
             "answer": ""
           }
         },
         "b29": {
           "type": "item",
           "settings": {
-            "question": "Piesele sunt făcute în România?",
-            "answer": "<p>Eticheta „Made in Romania” apare doar pe piesele pentru care este adevărată, în pagina produsului.</p>"
+            "question": "Are the pieces made in Romania?",
+            "answer": "<p>The “Made in Romania” label appears on the product page only for the pieces where it is true.</p>"
           }
         },
         "b30": {
           "type": "item",
           "settings": {
-            "question": "Ce documente de origine există?",
+            "question": "Which origin documents exist?",
             "answer": ""
           }
         },
         "b31": {
           "type": "item",
           "settings": {
-            "question": "Cum știu ce material primesc?",
-            "answer": "<p>Fiecare produs își indică materialul în pagina sa, iar pielea bovină presată este numită ca atare.</p>"
+            "question": "How do I know which material I will receive?",
+            "answer": "<p>Every product names its material on its page, and pressed cowhide is always called what it is.</p>"
           }
         },
         "b32": {
           "type": "item",
           "settings": {
-            "question": "Ce înseamnă „1 of 1”?",
-            "answer": "<p>O piesă realizată într-un singur exemplar. Folosim eticheta doar atunci când este adevărat.</p>"
+            "question": "What does “1 of 1” mean?",
+            "answer": "<p>A piece made only once. We use the label only when it is true.</p>"
           }
         },
         "b33": {
@@ -240,28 +240,28 @@
         "b34": {
           "type": "item",
           "settings": {
-            "question": "Ce înseamnă bespoke?",
-            "answer": "<p>Piese realizate la comandă, după măsurile și dorințele tale: material, culoare, dimensiuni, detalii. Se comandă separat, printr-o comandă personalizată, nu prin coșul magazinului.</p>"
+            "question": "What does bespoke mean?",
+            "answer": "<p>Pieces made to order, to your measurements and wishes: material, colour, size, details. They are ordered separately, through a custom order, not through the store's cart.</p>"
           }
         },
         "b35": {
           "type": "item",
           "settings": {
-            "question": "Cum comand o piesă bespoke?",
-            "answer": "<p>Scrie-ne prin formularul de contact, alegând subiectul „Bespoke”. Revenim cu o propunere.</p>"
+            "question": "How do I order a bespoke piece?",
+            "answer": "<p>Write to us through the contact form and choose the subject “Bespoke”. We will come back with a proposal.</p>"
           }
         },
         "b36": {
           "type": "item",
           "settings": {
-            "question": "Cât durează și cât costă?",
+            "question": "How long does it take and what does it cost?",
             "answer": ""
           }
         },
         "b37": {
           "type": "item",
           "settings": {
-            "question": "Pot veni cu propriul design?",
+            "question": "Can I bring my own design?",
             "answer": ""
           }
         }

@@ -6,19 +6,19 @@
         "look_1": {
           "type": "look",
           "settings": {
-            "name": "LZRD Nocturn"
+            "name": "LZRD Nocturne"
           }
         },
         "look_2": {
           "type": "look",
           "settings": {
-            "name": "Piton de oraș"
+            "name": "City Python"
           }
         },
         "look_3": {
           "type": "look",
           "settings": {
-            "name": "Galerie"
+            "name": "Gallery"
           }
         },
         "look_4": {
@@ -36,7 +36,7 @@
         "look_6": {
           "type": "look",
           "settings": {
-            "name": "Seară"
+            "name": "Evening"
           }
         }
       },
@@ -49,9 +49,9 @@
         "look_6"
       ],
       "settings": {
-        "title": "Încearcă look-ul.",
+        "title": "Try the look.",
         "title_tag": "h1",
-        "subtitle": "Șase ținute, de la cap la picioare. Atinge un punct pentru a vedea piesa.",
+        "subtitle": "Six outfits, head to toe. Tap a point to see the piece.",
         "style": "ring",
         "mobile_style": "classic",
         "autoplay": true,

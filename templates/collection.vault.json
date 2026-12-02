@@ -6,28 +6,28 @@
         "cat_bags": {
           "type": "category",
           "settings": {
-            "label": "Genți",
+            "label": "Bags",
             "url": "/collections/genti"
           }
         },
         "cat_wallets": {
           "type": "category",
           "settings": {
-            "label": "Portofele",
+            "label": "Wallets",
             "url": "/collections/portofele"
           }
         },
         "cat_belts": {
           "type": "category",
           "settings": {
-            "label": "Curele",
+            "label": "Belts",
             "url": "/collections/curele"
           }
         },
         "cat_accessories": {
           "type": "category",
           "settings": {
-            "label": "Accesorii",
+            "label": "Accessories",
             "url": "/collections/accesorii"
           }
         }
