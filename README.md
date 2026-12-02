@@ -18,5 +18,5 @@ The theme is added unpublished; publish it from the Themes page when ready.
 | Product page | `product` |
 | Despre / Contact / FAQ / Ghid / Retragere | `page.about`, `page.contact`, `page.faq`, `page.guide`, `page.withdrawal` |
 
-Product custom data uses the `dp` metafield namespace (material, genuine-exotic flag, origin, care, GPSR, Omnibus 30-day price, 360° video, vault words, runway cut-out).
+Product custom data uses the `donpiton` metafield namespace (material, genuine-exotic flag, origin, care, GPSR, Omnibus 30-day price, 360° video, vault words, runway cut-out).
 Fonts: Inter / Inter Display (SIL OFL 1.1), self-hosted in `assets/`.

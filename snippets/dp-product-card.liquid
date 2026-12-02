@@ -8,7 +8,7 @@
     sizes       (optional) image sizes attribute
     section_id  (optional) used for a unique element id; pass section.id so the same product can appear in two lists
     heading_tag (optional, default h3)
-  Reads metafields: dp.leather_type (material line), dp.edition (badge, only when set).
+  Reads metafields: donpiton.leather_type (material line), donpiton.edition (badge, only when set).
   Unknown params are ignored. Styles live in dp-chrome.css (.dp-pcard).
 {%- endcomment -%}
 {%- liquid
@@ -35,8 +35,8 @@
       assign dp_img_2 = product.media[1].preview_image
     endif
     assign dp_alt = product.featured_media.alt | default: product.title
-    assign dp_leather = product.metafields.dp.leather_type.value
-    assign dp_edition = product.metafields.dp.edition.value
+    assign dp_leather = product.metafields.donpiton.leather_type.value
+    assign dp_edition = product.metafields.donpiton.edition.value
   -%}
   <article
     class="dp-pcard{% unless product.available %} is-soldout{% endunless %}{% if dp_img_2 != blank %} has-alt{% endif %}"

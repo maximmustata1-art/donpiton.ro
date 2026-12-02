@@ -11,16 +11,16 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
    - a Shopify Flow automation;
    - a forms service. The withdrawal page has an "Email-copy service URL" setting and a checkbox "The service above emails the customer a copy". Tick the checkbox only if that is true.
 4. **Withdrawal page.** Theme settings → Trader identity → "Withdrawal page": pick the page. If it is empty, the theme falls back to a page with the handle `retragere`, and hides the link if that page doesn't exist.
-5. **Product safety (GPSR).** Per product in the `dp.gpsr` field, or once for all in Theme settings → Trader identity → "Product safety (GPSR)". It needs the manufacturer's name, postal address and electronic contact. Your goods are made outside the EU, so it also needs the name and contact of an **EU responsible person**. The product-page block stays hidden until this is filled in.
+5. **Product safety (GPSR).** Per product in the `donpiton.gpsr` field, or once for all in Theme settings → Trader identity → "Product safety (GPSR)". It needs the manufacturer's name, postal address and electronic contact. Your goods are made outside the EU, so it also needs the name and contact of an **EU responsible person**. The product-page block stays hidden until this is filled in.
 6. **Harmonised legal-guarantee notice** (required since 27 Sept 2026). Download the official Romanian notice (Regulation (EU) 2025/1960, Annex I) and upload it in Theme settings → Legal guarantee notice.
 7. **Policies.** Review the drafts in your private "Legal drafts" document (ideally with a Romanian lawyer), then publish them in Settings → Policies: refund, privacy, terms of service, shipping and contact information. The footer links only to published policies.
 8. **Legal review** of the withdrawal page text, the model withdrawal form and the legal-guarantee wording. They are drafts wired into the theme, not final legal text. A lawyer should confirm the exact button wording „Confirmați retragerea".
 9. **Products.** Add products, variants, prices, inventory and photos, and fill the `dp` fields: material, genuine-exotic yes/no, origin, care, dimensions, GPSR. Notes:
-   - `dp.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
+   - `donpiton.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
    - A product whose variants have different prices never shows a reduction.
    - Set every product's **vendor** to "don piton". It appears on the product page and in search-engine data.
-   - **Fill `dp.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
-   - Tick `dp.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
+   - **Fill `donpiton.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
+   - Tick `donpiton.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
 10. **Payments, shipping, taxes, markets** (Settings). Then:
     - fill Theme settings → Shopping → "Payment methods note" with only the methods that are really active (it is empty and hidden now);
     - fill "Delivery promise" only with what you deliver everywhere you sell (also empty now);
@@ -35,7 +35,7 @@ Updated 1 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 15. **Logo, favicon, social sharing image** (1200 × 630): Theme settings → Logo & favicon.
 16. **Store name** in Settings → General: "don piton" (lowercase). It appears in the logo's accessible name, the copyright line and the gift card.
 17. **Runway looks.** Theme editor → Runway collection → each Look → Pieces 1–4. On the real store the Runway shows nothing until the looks have products.
-18. **Vault words.** For every piece in the Vault, fill `dp.vault_word_left/right`. Without them, genuine exotic pieces take the words from the product title; embossed pieces show only the first title word, so that a title word like "croco" never appears in giant type as a material claim.
+18. **Vault words.** For every piece in the Vault, fill `donpiton.vault_word_left/right`. Without them, genuine exotic pieces take the words from the product title; embossed pieces show only the first title word, so that a title word like "croco" never appears in giant type as a material claim.
 19. **Size guide.** Fill the measurements in Theme editor → Guide → Size tables (centimetres; watch straps in millimetres). The size-guide link under size options appears once Theme editor → Product → "Size guide page" is set.
 20. **Cookie banner** (Settings → Customer privacy): turn it on for the EU. The footer's cookie-preferences link appears only when it is on.
 21. **Marketing consent**: turn on double opt-in for email marketing.

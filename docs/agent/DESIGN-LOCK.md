@@ -99,7 +99,7 @@ The Runway stylesheet aliases these as `--rw-c-*` (`--rw-c-text #151413`, `--rw-
 - Every class, file, section and snippet is prefixed `dp-` (content pages `dpg-`, Vault `dpv-`, Runway `rw-`).
 - Shared JavaScript contract in `assets/dp-global.js`: `window.DonPiton = { cart: { add, get, change, open, close }, formatMoney, toast, scramble, reducedMotion, lockScroll }`; events `dp:cart:change`, `dp:cart:open`; cart count elements carry `[data-dp-cart-count]`. Configuration and translated strings reach scripts only through `window.DonPitonConfig` (defined in `layout/theme.liquid`).
 - Components are vanilla custom elements; no build step, no libraries except Lenis (lazy, desktop home only).
-- Product data lives in the `dp` metafield namespace.
+- Product data lives in the `donpiton` metafield namespace.
 
 ## 10. Writing tone (existing strings)
 

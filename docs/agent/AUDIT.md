@@ -45,8 +45,8 @@ Theme Check (Shopify CLI) could not run: package installs are blocked in this wo
 | Trader identity in the footer (9.1) | Built from theme settings, each line hidden when empty. **Values are founder inputs.** | Law 365/2002, OG 21/1992 (brief) |
 | ANPC SAL instead of SOL/ODR (9.2) | Text link to reclamatiisal.anpc.ro on every page; image when uploaded; no ODR link anywhere | ANPC Order 270/2026 (financialintelligence.ro, informat.ro reports) |
 | Online withdrawal function (9.3) | Footer link on every page labelled „Retrageți-vă din contract aici"; two-step form with „Confirmați retragerea"; works without JavaScript; on-screen confirmation with date, time and time zone. **Acknowledgement email is a founder input.** | OUG 18/2026 amending OUG 34/2014; Directive (EU) 2023/2673 art. 11a (avocatnet.ro, puterea.ro, law-firm summaries). Exact confirmation wording to be confirmed by a lawyer. |
-| Prices incl. VAT, Omnibus (9.4) | VAT note follows the tax setting; reductions only against `dp.lowest_price_30d` | Directive 98/6/EC art. 6a; CJEU C-330/23 |
-| GPSR (9.5) | Product block from `dp.gpsr`, or the store-wide setting; hidden when empty. **Data is a founder input.** | Regulation (EU) 2023/988 |
+| Prices incl. VAT, Omnibus (9.4) | VAT note follows the tax setting; reductions only against `donpiton.lowest_price_30d` | Directive 98/6/EC art. 6a; CJEU C-330/23 |
+| GPSR (9.5) | Product block from `donpiton.gpsr`, or the store-wide setting; hidden when empty. **Data is a founder input.** | Regulation (EU) 2023/988 |
 | Legal guarantee (9.6) | Text notice on the product page. **The official harmonised notice (required since 27 Sept 2026) is a founder upload.** | OUG 140/2021; Implementing Regulation (EU) 2025/1960 (eur-lex) |
 | Privacy and consent (9.7) | Every form has a privacy line; marketing consent unticked; no tracking in the theme | GDPR; Law 506/2004 |
 | Accessibility (9.8) | Built to WCAG 2.2 AA; see the lane audits | EAA / Romanian transposition |

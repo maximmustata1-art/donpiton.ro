@@ -23,7 +23,7 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 1 Dec 2
 
 All 24 findings (R-1 … R-24 in the reviewer's report) were fixed; none rejected or deferred. The two that needed a judgement call:
 - R-13: the English brand lines are marked `lang="en"`; the hero has a setting for it (on by default). Whether the hero should be capitalised is a founder question.
-- R-17: Runway material comes only from `dp.leather_type`, so filling that field on every product is now a launch item in `FOUNDER-INPUTS.md`.
+- R-17: Runway material comes only from `donpiton.leather_type`, so filling that field on every product is now a launch item in `FOUNDER-INPUTS.md`.
 
 ## Facts found in phase 0
 

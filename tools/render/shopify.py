@@ -1597,7 +1597,7 @@ class Shop:
             'featured_image': images[0] if images else None,
             'selected_variant': None, 'selected_or_first_available_variant': selected,
             'first_available_variant': selected,
-            'metafields': MetafieldsDrop({'dp': mf}),
+            'metafields': MetafieldsDrop({'donpiton': mf}),
             'created_at': p['created_at'], 'published_at': p['created_at'], 'template_suffix': None,
             'requires_selling_plan': False, 'selling_plan_groups': [], 'selected_selling_plan': None,
             'selected_or_first_available_selling_plan_allocation': None, 'gift_card?': False, 'rating': None,
@@ -2211,7 +2211,7 @@ class Shop:
         S = Sentinel
         prod = Obj('product', {'title': '@@title@@', 'handle': '@@handle@@', 'url': '@@url@@', 'has_only_default_variant': False,
                                'available': True, 'featured_image': img, 'featured_media': img, 'type': '@@type@@', 'vendor': 'don piton',
-                               'metafields': MetafieldsDrop({'dp': {'leather_type': metafield('@@leather@@', 'single_line_text_field')}})}, text='@@title@@')
+                               'metafields': MetafieldsDrop({'donpiton': {'leather_type': metafield('@@leather@@', 'single_line_text_field')}})}, text='@@title@@')
         var = Obj('variant', {'id': '@@variant_id@@', 'title': '@@variant_title@@', 'inventory_management': None, 'inventory_policy': 'deny',
                               'inventory_quantity': 0, 'available': True, 'sku': '@@sku@@', 'price': S('price', 79000), 'product': prod}, text='@@variant_title@@')
         item = Obj('line_item', {

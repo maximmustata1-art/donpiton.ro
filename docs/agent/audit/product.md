@@ -30,7 +30,7 @@ Testing: the static render was served on port 8814. I used Playwright with Chrom
 *Locale:* none (uses `option.name` and `products.sold_out`).
 
 ### PRD-02 · P1 · `sections/dp-main-product.liquid:18–21, 195–211`; `locales/*.json products.safety_fallback`
-**The GPSR block never hides and shows placeholder text.** The block has no condition around it. When `dp.gpsr` and `settings.legal_gpsr` are both empty, it shows the trader's identity under "Comerciant" (the seller is not necessarily the manufacturer or the EU responsible person that GPSR asks for). If the trader identity is also empty, it prints "Datele producătorului sau ale persoanei responsabile din UE vor fi completate înainte de lansare."
+**The GPSR block never hides and shows placeholder text.** The block has no condition around it. When `donpiton.gpsr` and `settings.legal_gpsr` are both empty, it shows the trader's identity under "Comerciant" (the seller is not necessarily the manufacturer or the EU responsible person that GPSR asks for). If the trader identity is also empty, it prints "Datele producătorului sau ale persoanei responsabile din UE vor fi completate înainte de lansare."
 *Scenario:* on every one of the seven sample products a customer opens "Siguranța produsului (GPSR)" and reads a "to be completed before launch" note. That is placeholder text a customer can see (brief 4.3), and brief 9.5 says this block should hide itself.
 *Verified:* rendered (all seven products show the fallback sentence). The fallback to `settings.legal_gpsr` is correct as a store-wide default and is used correctly.
 *Fix:* wrap the whole `<details>` in `{%- if gpsr != blank -%}` (after the existing fallback to `settings.legal_gpsr`). Remove the trader-identity branch and the `safety_fallback` branch. Delete `products.safety_fallback` from both locales, or leave it unused. List the missing GPSR data as a P0 founder input (0 of 7 sample products have it, and `legal_gpsr` is empty).
@@ -38,7 +38,7 @@ Testing: the static render was served on port 8814. I used Playwright with Chrom
 ### PRD-03 · P2 · `sections/dp-main-product.liquid:156–161`; `products.material_missing`
 **Material case (d) makes a claim no data supports.** When the flag is true and the material is empty, the Material block reads "Materialul exact este precizat în descrierea piesei." and then "Piele exotică autentică". The theme cannot know whether the description states the material. In the test the description actually said the material "este în curs de confirmare".
 *Verified:* rendered in the copy with `genuine_exotic: true` and no `leather_type`. Output: `Material · Materialul exact este precizat în descrierea piesei. · Piele exotică autentică`.
-*Fix:* when `leather` is blank, print only the genuine statement and drop the `material_missing` paragraph. Remove the `products.material_missing` key. Founder input: any product with the flag set needs `dp.leather_type` filled in.
+*Fix:* when `leather` is blank, print only the genuine statement and drop the `material_missing` paragraph. Remove the `products.material_missing` key. Founder input: any product with the flag set needs `donpiton.leather_type` filled in.
 
 ### PRD-04 · P2 · `sections/dp-main-product.liquid:84–87`; `assets/dp-product.js:261–273`; `assets/dp-product.css:116–118`
 **Sold-out and missing combinations are shown only visually.** They get a dashed border, line-through or 40 % opacity from classes added by JavaScript. There is no text for screen readers (`products.option_unavailable` exists but is never used) and nothing on the server render, so no-JS and first paint show nothing. The `is-missing` text at 40 % opacity is about 3.7:1 on #050505, which is below the 4.5:1 needed for 12 px text, and those pills remain selectable.
@@ -152,13 +152,13 @@ The alt fallback for the guarantee image is hard-coded Romanian ('Garanție lega
 *Fix:* wrap the VAT note in `{% if cart.taxes_included %}`. Unit price is optional for leather goods; propose it only if the founder sells by measure.
 
 ### PRD-25 · P3 · founder note (brief 8.16)
-`dp.lowest_price_30d` is stored per product and applied to every variant. If variants are ever priced differently, the Omnibus line will be wrong for some of them. It must be a `money` metafield, because a decimal number would print 100 times too small through `| money`.
+`donpiton.lowest_price_30d` is stored per product and applied to every variant. If variants are ever priced differently, the Omnibus line will be wrong for some of them. It must be a `money` metafield, because a decimal number would print 100 times too small through `| money`.
 
 ---
 
 ## 3. Verified sound
 
-**Material and genuine-exotic statement (brief 3.4).** Rendered in `/tmp/product/site`. Material text comes only from `dp.leather_type`, and the genuine statement only from `dp.genuine_exotic == true`. Nothing is read from tags, vendor, type or title.
+**Material and genuine-exotic statement (brief 3.4).** Rendered in `/tmp/product/site`. Material text comes only from `donpiton.leather_type`, and the genuine statement only from `donpiton.genuine_exotic == true`. Nothing is read from tags, vendor, type or title.
 
 | Case | Material block | Card line | JSON-LD `material` | Genuine text anywhere |
 |---|---|---|---|---|
@@ -168,9 +168,9 @@ The alt fallback for the guarantee image is hard-coded Romanian ('Garanție lega
 | (d) flag true, no material | "…precizat în descrierea piesei." + genuine | absent | absent | Material block (see PRD-03) |
 
 - Alt text and the meta description never contain material or genuine text (read: `media.alt | default: product.title`; `dp-meta-tags` uses `page_description`).
-- `dp.origin` renders only when set (case a shows "Origine · Indonezia").
-- "Origine legală" (`dp.cites_note`) renders only with the flag true.
-- The edition badge renders only from `dp.edition`.
+- `donpiton.origin` renders only when set (case a shows "Origine · Indonezia").
+- "Origine legală" (`donpiton.cites_note`) renders only with the flag true.
+- The edition badge renders only from `donpiton.edition`.
 - No "certified", "ethically sourced", scarcity, stock-count or review text exists in the lane. `general.*` and `products.*` were checked.
 
 **`dp` metafields read by the product page** (key → expected type → when empty):
@@ -226,7 +226,7 @@ Do not define any of these as rich text: `.value | escape` would print the objec
 - Information blocks are `<details>/<summary>` and work without JavaScript. Every data block hides itself with its heading when empty, except GPSR (PRD-02).
 - Shipping and returns links to the withdrawal page (`settings.legal_withdrawal_url`, falling back to `/pages/retragere`, which exists).
 - The legal guarantee notice comes from `settings.legal_guarantee_image` or `legal_guarantee_text`, with the optional `legal_guarantee_url`. It hides when both are empty and is separate from any commercial warranty (none exists in the theme). The default text "2 ani de la livrare" agrees with OUG 140/2021; flag the wording for the founder's review.
-- Omnibus (brief 9.4): `dp-price` shows the struck-through compare-at price only when it is higher than the price **and** `dp.lowest_price_30d` is set, always together with "Cel mai mic preț din ultimele 30 de zile: …" (read). This applies on the product page and in related-product cards.
+- Omnibus (brief 9.4): `dp-price` shows the struck-through compare-at price only when it is higher than the price **and** `donpiton.lowest_price_30d` is set, always together with "Cel mai mic preț din ultimele 30 de zile: …" (read). This applies on the product page and in related-product cards.
 - Related products:
   - URL is `routes.product_recommendations_url?section_id&product_id&limit&intent=related`, fetched lazily;
   - the section is 0 px with no heading when the response is empty or HTTP 500 (rendered);

@@ -53,7 +53,7 @@
               {%- for item in cart.items -%}
                 {%- liquid
                   assign dp_title = item.product.title | default: item.title
-                  assign dp_leather = item.product.metafields.dp.leather_type.value
+                  assign dp_leather = item.product.metafields.donpiton.leather_type.value
                   assign dp_max = ''
                   if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
                     assign dp_max = item.variant.inventory_quantity

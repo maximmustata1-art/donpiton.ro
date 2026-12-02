@@ -184,7 +184,7 @@ On desktop the blurb (`rgba(255,255,255,.75)`), price and links sit at top 44% o
 
 **RV-41 · P3 · `sections/dp-vault.liquid:78-93`: word fallbacks**
 A one-word title with an empty `product.type` gets the first word of the collection title, which is "The" for "The Vault". The last-word fallback can put "piton" or "croco" as a giant word next to an embossed piece whose title mentions the pattern. That is not a claim the theme invents, but it reads like one (brief 3.4).
-*Fix:* replace the collection-word fallback with an empty right word (don't render the `<h2>` when blank). Add to founder inputs: fill `dp.vault_word_left/right` for every embossed product.
+*Fix:* replace the collection-word fallback with an empty right word (don't render the `<h2>` when blank). Add to founder inputs: fill `donpiton.vault_word_left/right` for every embossed product.
 
 **RV-42 · P3 · `assets/dp-vault.js:262-272,616-625`: lifecycle details**
 - `disconnectedCallback` does not clear the films' `releaseTimer` and leaves the `<video>` with a revoked blob `src`. *Fix:* `this.films.forEach(f => f.reset())`.
@@ -205,17 +205,17 @@ Brief 8.12 requires an `AbortController` timeout. If `/cart/add.js` hangs, the R
 
 | Key | Read in | Type expected | When empty |
 |---|---|---|---|
-| `dp.model_cutout` | `dp-runway.liquid:117` (first product of a look) | file reference → image (`image_url`, `.width/.height`) | Block "Model cut-out" image is used first; if both are empty, an inline SVG silhouette (3 variants). The look still renders, count unchanged. |
-| `dp.leather_type` | `dp-runway.liquid:169`; `dp-product-card.liquid:38` (Vault grid) | single-line text | Runway: falls back to `product.type`, then `product.vendor`, shown in the material slot. Neither is a material claim. Card: line hidden. |
-| `dp.vault_word_left` / `dp.vault_word_right` | `dp-vault.liquid:79,83` | single-line text | Left: first word of the title. Right: last word of the title, else `product.type`, else first word of the collection title (see RV-41). |
-| `dp.vault_blurb` | `dp-vault.liquid:105` | multi-line text | Description, HTML stripped, 140 characters; if the description is empty too, no blurb. |
-| `dp.scrub_video_url` | `dp-vault.liquid:115` | URL (must allow CORS: fetched with `mode: 'cors'`) | Falls back to `dp.scrub_video`. |
-| `dp.scrub_video` | `dp-vault.liquid:117` | file reference → video (`.sources`, MP4 up to 1280 px preferred) | Falls back to an image sequence from up to 8 product images (1400 px). With no images either: dark stage with words only. |
-| `dp.scrub_anchors` | `dp-vault.liquid:138` | JSON `{fwdL,leftMax,fwdR,rightMax}` or `{start,end}` (seconds) | Linear mapping over the whole clip. |
-| `dp.lowest_price_30d` | `dp-price.liquid:33` (Vault stage and grid) | money (owned by the product lane) | The compare-at price and Omnibus line are hidden. |
-| `dp.edition` | `dp-product-card.liquid:39` (Vault grid) | single-line text | Badge hidden. |
+| `donpiton.model_cutout` | `dp-runway.liquid:117` (first product of a look) | file reference → image (`image_url`, `.width/.height`) | Block "Model cut-out" image is used first; if both are empty, an inline SVG silhouette (3 variants). The look still renders, count unchanged. |
+| `donpiton.leather_type` | `dp-runway.liquid:169`; `dp-product-card.liquid:38` (Vault grid) | single-line text | Runway: falls back to `product.type`, then `product.vendor`, shown in the material slot. Neither is a material claim. Card: line hidden. |
+| `donpiton.vault_word_left` / `donpiton.vault_word_right` | `dp-vault.liquid:79,83` | single-line text | Left: first word of the title. Right: last word of the title, else `product.type`, else first word of the collection title (see RV-41). |
+| `donpiton.vault_blurb` | `dp-vault.liquid:105` | multi-line text | Description, HTML stripped, 140 characters; if the description is empty too, no blurb. |
+| `donpiton.scrub_video_url` | `dp-vault.liquid:115` | URL (must allow CORS: fetched with `mode: 'cors'`) | Falls back to `donpiton.scrub_video`. |
+| `donpiton.scrub_video` | `dp-vault.liquid:117` | file reference → video (`.sources`, MP4 up to 1280 px preferred) | Falls back to an image sequence from up to 8 product images (1400 px). With no images either: dark stage with words only. |
+| `donpiton.scrub_anchors` | `dp-vault.liquid:138` | JSON `{fwdL,leftMax,fwdR,rightMax}` or `{start,end}` (seconds) | Linear mapping over the whole clip. |
+| `donpiton.lowest_price_30d` | `dp-price.liquid:33` (Vault stage and grid) | money (owned by the product lane) | The compare-at price and Omnibus line are hidden. |
+| `donpiton.edition` | `dp-product-card.liquid:39` (Vault grid) | single-line text | Badge hidden. |
 
-Neither section reads `dp.genuine_exotic`, and neither prints a genuine, origin, certificate or edition statement of its own. Material text appears only from `dp.leather_type` (Runway rows, Vault grid cards) and from founder-written titles and descriptions. Embossed pieces therefore get no genuine claim from these sections (see RV-41 for the word fallback).
+Neither section reads `donpiton.genuine_exotic`, and neither prints a genuine, origin, certificate or edition statement of its own. Material text appears only from `donpiton.leather_type` (Runway rows, Vault grid cards) and from founder-written titles and descriptions. Embossed pieces therefore get no genuine claim from these sections (see RV-41 for the word fallback).
 
 ## 4. Verified sound
 
@@ -273,7 +273,7 @@ Neither section reads `dp.genuine_exotic`, and neither prints a genuine, origin,
 - Mid-range Android performance. Only a headless CPU-throttled lab test was possible (RV-17).
 - Theme-editor events in a real editor. Unload was simulated by removing the element.
 - Sold-out products and variants: the sample data has none. Those paths were read, or simulated by flipping a variant in the page.
-- How `dp.lowest_price_30d | money` behaves for a money-type metafield (product lane).
+- How `donpiton.lowest_price_30d | money` behaves for a money-type metafield (product lane).
 
 ## 6. Proposals (need founder approval)
 

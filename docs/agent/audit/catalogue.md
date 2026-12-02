@@ -25,10 +25,10 @@ Auditor: catalogue lane, 30 Nov 2026. Read-only. Rendered checks ran against `/h
 ## 2. Findings
 
 ### CAT-01 · P1 · `snippets/dp-price.liquid:33-41, 58-68` — the reduction is shown against the compare-at price, not against the 30-day lowest price
-**What happens today.** A reduction shows when `compare_at_price > price` and `dp.lowest_price_30d` is not blank. The snippet then strikes through **the compare-at price** and prints the 30-day lowest price below it as an information line. If the metafield is empty, the card shows only the current price, with no struck price and no badge. That part is correct.
+**What happens today.** A reduction shows when `compare_at_price > price` and `donpiton.lowest_price_30d` is not blank. The snippet then strikes through **the compare-at price** and prints the 30-day lowest price below it as an information line. If the metafield is empty, the card shows only the current price, with no struck price and no badge. That part is correct.
 **The problem.** The CJEU ruling in C-330/23 *Aldi Süd* (26 Sept 2024) says an announced reduction must be calculated from the prior price, which is the lowest price in the last 30 days. Showing that lowest price only as information next to a higher struck-through price is the exact practice the Court rejected.
 **Failure scenario.** The founder sets compare-at 1.500 lei, price 1.000 lei, and a 30-day lowest of 1.200 lei. Card, search result and product page all show "~~1.500 lei~~ 1.000 lei · Cel mai mic preț din ultimele 30 de zile: 1.200 lei". The reduction a customer sees is 33 %; the lawful reference gives 17 %. Second case: the 30-day lowest is 1.000 lei, the same as today's price, so there is no real reduction. The snippet still strikes through 1.500 lei.
-**Where it applies.** Every price in this lane goes through this snippet: collection cards, search results, the 404 picks and related products. The product page and the Vault use it too. Cart, predictive search and the home page do not render a compare-at price at all (grep found `compare_at_price` only in `dp-price.liquid`), so they are already safe. There is no percentage badge and no "sale" label anywhere in the theme. The only card badge is `dp.edition` (see CAT-18 for truthfulness).
+**Where it applies.** Every price in this lane goes through this snippet: collection cards, search results, the 404 picks and related products. The product page and the Vault use it too. Cart, predictive search and the home page do not render a compare-at price at all (grep found `compare_at_price` only in `dp-price.liquid`), so they are already safe. There is no percentage badge and no "sale" label anywhere in the theme. The only card badge is `donpiton.edition` (see CAT-18 for truthfulness).
 **Verified:** read; docs: <https://curia.europa.eu/jcms/upload/docs/application/pdf/2024-09/cp240152en.pdf>. Rated P1 rather than P0 because nothing is wrong until the founder sets a compare-at price. It becomes P0 the day one is set.
 **Fix.** Show a reduction only when `dp_lowest > dp_price`. Strike through `dp_lowest`, not `dp_compare`, and keep the existing Omnibus line as the label for it. Ignore `compare_at_price` for display, or require it to equal `dp_lowest`. Keep the existing classes `dp-price__compare` and `dp-price__omnibus`. Update the comment in the snippet header. This goes beyond the brief's literal "together" wording, so the orchestrator should confirm it.
 
@@ -131,7 +131,7 @@ New key `notfound.links_label`: ro „Puncte de plecare”, en "Starting points"
 ### CAT-18 · P3 (truthfulness, founder decision) · `locales/*` `notfound.bestsellers` — the default heading claims popularity
 The 404 picks heading defaults to „Cele mai căutate piese” ("Most wanted pieces"). The products are simply the first four of a collection the founder picks; no sales or search data backs the claim (brief 3.4: no invented social proof). The heading can be overridden in the editor.
 **Suggestion, for the founder to confirm because it is existing copy:** ro „Piese de descoperit”, en "Pieces to discover".
-The card badge `dp.edition` is sound: it prints only the metafield value and hides when the value is empty.
+The card badge `donpiton.edition` is sound: it prints only the metafield value and hides when the value is empty.
 
 ### CAT-19 · P3 · `snippets/dp-product-card.liquid:68`; `sections/dp-list-collections.liquid:25` — Shopify's sample illustration is shown to customers
 A real product without images, or a collection without an image or products, renders `placeholder_svg_tag` (Shopify's generic line drawing of a product or collection). Customers see a drawing of an item that is not the product.
@@ -183,12 +183,12 @@ With motion on, the `h1` text is replaced by NBSPs and random glyphs for 1.1 s. 
   - The price range shows "de la …" through the `from_html` key.
   - No description is needed.
   - The card is one link target (stretched `::after` link with `:focus-visible` outline, no nested controls).
-  - The material line shows only `dp.leather_type` (the same source as the product page). No "genuine" claim on cards.
-  - The edition badge shows only when `dp.edition` is set.
+  - The material line shows only `donpiton.leather_type` (the same source as the product page). No "genuine" claim on cards.
+  - The edition badge shows only when `donpiton.edition` is set.
 - **Callers of `dp-product-card` / `dp-price`**: collection, search, 404, related products and Vault (card); product page and Vault (price). All pass valid parameters; unknown parameters are ignored.
   - The Vault price call passes `variant: product.selected_or_first_available_variant`, so the Vault never shows "de la …" for multi-price products. That belongs to the Vault auditor.
   - Cart, home and predictive search do not use these snippets and do not render compare-at prices.
-- **`dp.lowest_price_30d` type**: the code expects a **money** metafield. `.value` of a money metafield returns cents, so `| money` is correct (docs: <https://shopify.dev/docs/api/liquid/objects/money>). A `number_integer` holding cents would also work. A `number_decimal` in lei (for example 1299.00) would print as 12,99 lei, so the definition must be `money` (founder input / 8.16).
+- **`donpiton.lowest_price_30d` type**: the code expects a **money** metafield. `.value` of a money metafield returns cents, so `| money` is correct (docs: <https://shopify.dev/docs/api/liquid/objects/money>). A `number_integer` holding cents would also work. A `number_decimal` in lei (for example 1299.00) would print as 12,99 lei, so the definition must be `money` (founder input / 8.16).
 - **Money**: every price in the lane goes through `money` filters. `dp-collection.js` never formats money.
 - **404**:
   - Search form with a label; links to home, Runway, Vault and all collections. The links fall back to `routes.collections_url` when settings are empty.
@@ -213,7 +213,7 @@ With motion on, the `h1` text is replaced by NBSPs and random glyphs for 1.1 s. 
 ## Build phase — what was done
 
 ### Status per finding
-- **CAT-01 fixed.** A reduction now appears only when `dp.lowest_price_30d` is higher than the current price. The struck-through reference is that 30-day lowest price, labelled by the existing line „Cel mai mic preț din ultimele 30 de zile: …”. `compare_at_price` is no longer displayed. The snippet header explains why (EU Court of Justice, C-330/23). The parameters (`product`, `variant`, `class`, `hide_vat`) are unchanged.
+- **CAT-01 fixed.** A reduction now appears only when `donpiton.lowest_price_30d` is higher than the current price. The struck-through reference is that 30-day lowest price, labelled by the existing line „Cel mai mic preț din ultimele 30 de zile: …”. `compare_at_price` is no longer displayed. The snippet header explains why (EU Court of Justice, C-330/23). The parameters (`product`, `variant`, `class`, `hide_vat`) are unchanged.
 - **CAT-02 fixed.** No reduction is shown on any product whose variants have different prices, so never next to a „de la …” price.
 - **Founder direction 3 (any currency).** Every amount goes through `money` filters. A reduction is announced only when the customer sees the store's own currency (`cart.currency.iso_code == shop.currency`). The 30-day lowest price was recorded in that currency, and a converted figure would not be a price actually charged in the customer's market. In other currencies the current price shows on its own. No JavaScript in this lane formats money.
 - **CAT-03 fixed.** The sort control selects `sort_by | default: default_sort`. Applying a filter no longer adds `sort_by`; when the chosen order is the store default, it is dropped from the URL.

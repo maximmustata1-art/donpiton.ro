@@ -24,7 +24,7 @@
     <ul class="dp-gal__track" data-dp-gallery-track tabindex="0">
       {%- if scrub_url != blank -%}
         <li class="dp-gal__slide dp-gal__slide--360" data-dp-slide data-media-id="scrub" data-media-type="scrub" aria-roledescription="slide" aria-label="{{ 'products.view_360_label' | t }}">
-          <div class="dp-scrub" data-dp-scrub data-src="{{ scrub_url }}" {% if product.metafields.dp.scrub_anchors != blank %}data-anchors="{{ product.metafields.dp.scrub_anchors.value | json | escape }}"{% endif %}>
+          <div class="dp-scrub" data-dp-scrub data-src="{{ scrub_url }}" {% if product.metafields.donpiton.scrub_anchors != blank %}data-anchors="{{ product.metafields.donpiton.scrub_anchors.value | json | escape }}"{% endif %}>
             <video class="dp-scrub__video" muted playsinline preload="metadata" disablepictureinpicture {% if scrub_poster %}poster="{{ scrub_poster | image_url: width: 1400 }}"{% endif %} tabindex="-1" aria-hidden="true"></video>
             <span class="dp-scrub__hint dp-label" aria-hidden="true">{{ 'products.drag_hint' | t }}</span>
             <label class="dp-scrub__rotate">

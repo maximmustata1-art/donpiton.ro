@@ -4,8 +4,8 @@
   Custom element <runway-section> (assets/dp-runway.js + assets/dp-runway.css), class names rw__*.
   Ported from the owner's "Try the Look. — Runway" export: all third-party brand names, assets and links removed; all data comes from Shopify.
   Font note: the reference uses Helvetica; the store uses "DP Text" (Inter) for text and "DP Display" (Inter Display) for headings.
-  Model image per look: block image_picker → product metafield dp.model_cutout of the first product → inline SVG silhouette.
-  Material line per row: product metafield dp.leather_type (honesty rule), else product type, else vendor.
+  Model image per look: block image_picker → product metafield donpiton.model_cutout of the first product → inline SVG silhouette.
+  Material line per row: product metafield donpiton.leather_type (honesty rule), else product type, else vendor.
   Adding goes through DonPiton.cart.add(); after add: DonPiton.toast (stay) or DonPiton.cart.open() (open-cart).
 {%- endcomment -%}
 {{ 'dp-runway.css' | asset_url | stylesheet_tag }}
@@ -122,7 +122,7 @@
 
     assign model = block.settings.model_image
     if model == blank and has_first
-      assign cut = first_product.metafields.dp.model_cutout.value
+      assign cut = first_product.metafields.donpiton.model_cutout.value
       if cut != blank
         assign model = cut
       endif
@@ -191,7 +191,7 @@
       comment
         Only the product's own material field: no guessing from type or vendor (truthfulness).
       endcomment
-      assign material = pp.metafields.dp.leather_type.value
+      assign material = pp.metafields.donpiton.leather_type.value
       if pp.available
         assign total = total | plus: cv.price
         assign avail_count = avail_count | plus: 1
@@ -560,7 +560,7 @@
         { "type": "text", "id": "name", "label": "Look name", "default": "LZRD Nocturn" },
         {
           "type": "image_picker", "id": "model_image", "label": "Model cut-out",
-          "info": "Transparent full-body PNG/WebP, 9:16 (about 1100 × 1956), feet at the bottom. Empty = metafield dp.model_cutout of the first product, else a placeholder silhouette."
+          "info": "Transparent full-body PNG/WebP, 9:16 (about 1100 × 1956), feet at the bottom. Empty = metafield donpiton.model_cutout of the first product, else a placeholder silhouette."
         },
         { "type": "header", "content": "Piece 1" },
         { "type": "product", "id": "product_1", "label": "Product" },

@@ -9,7 +9,7 @@
     · The VAT note shows only when the store's prices include tax (Settings → Taxes), never hard-coded.
     · Price reductions follow the EU Price Indication Directive (Art. 6a) as read by the EU Court of Justice in
       case C-330/23 (Aldi Süd, 26 Sept 2024): a reduction must be measured against the prior price, which is
-      the lowest price of the last 30 days. So the struck-through reference is metafield dp.lowest_price_30d
+      the lowest price of the last 30 days. So the struck-through reference is metafield donpiton.lowest_price_30d
       (type: money), shown only when it is higher than the current price, with the line
       "Cel mai mic preț din ultimele 30 de zile: …" as its label. compare_at_price is never displayed: on its own
       it is not a lawful reference price. When the metafield is empty, only the current price is shown.
@@ -44,7 +44,7 @@
 {%- endcomment -%}
 {%- liquid
   assign dp_lowest = 0
-  assign dp_lowest_raw = product.metafields.dp.lowest_price_30d.value
+  assign dp_lowest_raw = product.metafields.donpiton.lowest_price_30d.value
   if dp_lowest_raw != blank and cart.currency.iso_code == shop.currency
     assign dp_lowest = dp_lowest_raw | append: '' | plus: 0
   endif

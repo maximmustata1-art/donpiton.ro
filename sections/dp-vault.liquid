@@ -80,16 +80,16 @@
           {%- for product in collection.products limit: scene_cap -%}
             {%- liquid
               assign title_words = product.title | split: ' '
-              assign word_left = product.metafields.dp.vault_word_left.value
+              assign word_left = product.metafields.donpiton.vault_word_left.value
               if word_left == blank
                 assign word_left = title_words.first
               endif
-              assign word_right = product.metafields.dp.vault_word_right.value
+              assign word_right = product.metafields.donpiton.vault_word_right.value
               comment
                 Without vault words the right word is taken from the title only for genuine exotic pieces:
                 on an embossed piece a title word such as "croco" in giant type would read as a material claim.
               endcomment
-              if word_right == blank and product.metafields.dp.genuine_exotic.value == true
+              if word_right == blank and product.metafields.donpiton.genuine_exotic.value == true
                 if title_words.size > 1
                   assign word_right = title_words.last
                 elsif product.type != blank
@@ -114,7 +114,7 @@
         {%- comment -%} Intro block per scene (also carries the scene data read by dp-vault.js). {%- endcomment -%}
         {%- for product in collection.products limit: scene_cap -%}
           {%- liquid
-            assign blurb = product.metafields.dp.vault_blurb.value
+            assign blurb = product.metafields.donpiton.vault_blurb.value
             if blurb == blank
               assign blurb = product.description | replace: '</p>', ' </p>' | replace: '<br>', ' ' | strip_html | strip_newlines | truncate: 140
             else
@@ -122,11 +122,11 @@
             endif
 
             comment
-              Video source order: dp.scrub_video_url -> dp.scrub_video (largest mp4 <= 1280px) -> none (JS falls back to the product images).
+              Video source order: donpiton.scrub_video_url -> donpiton.scrub_video (largest mp4 <= 1280px) -> none (JS falls back to the product images).
             endcomment
-            assign video_src = product.metafields.dp.scrub_video_url.value
+            assign video_src = product.metafields.donpiton.scrub_video_url.value
             if video_src == blank
-              assign video_file = product.metafields.dp.scrub_video.value
+              assign video_file = product.metafields.donpiton.scrub_video.value
               assign video_src = ''
               if video_file != blank
                 assign best_w = 0
@@ -147,7 +147,7 @@
               endif
             endif
 
-            assign anchors = product.metafields.dp.scrub_anchors.value
+            assign anchors = product.metafields.donpiton.scrub_anchors.value
             comment
               The quick add button appears only when the product has a single variant, so the shopper
               never adds a colour or size they did not see or choose.

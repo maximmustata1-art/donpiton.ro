@@ -1,8 +1,8 @@
 """Preview data for the static render of the Don Piton theme.
 
 Only the owner's real media (public Higgsfield URLs) is used. Prices are sample prices,
-materials are NOT confirmed: dp.leather_type = "Material de confirmat" (except the round
-bag, which the owner confirmed is embossed cowhide) and dp.genuine_exotic = false everywhere.
+materials are NOT confirmed: donpiton.leather_type = "Material de confirmat" (except the round
+bag, which the owner confirmed is embossed cowhide) and donpiton.genuine_exotic = false everywhere.
 Everything here is preview data — nothing in the theme depends on it.
 """
 

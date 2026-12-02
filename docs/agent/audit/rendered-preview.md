@@ -13,7 +13,7 @@ Written by the agent that built the preview renderer (30 Nov 2026). Paths under 
 - `snippets/dp-product-gallery.liquid:13` + `assets/dp-product.css:61` — on desktop the gallery grid is `76px | 1fr` (thumbnails | image), but thumbnails only render with 2+ media, so **a product with a single photo or video showed it squeezed into the 76 px thumbnail column** (e.g. Portofel bifold, the jacket). The gallery gets `dp-gal--single` when it has one slide → one full-width column.
 - `snippets/dp-product-filters.liquid:48` + `assets/dp-collection.css:42–44` — the sort wrapper `<span class="dp-select">` reused the base `.dp-select` (a full-width bordered select box from `dp-base.css`), so the sort pill sat inside a second bordered box. Renamed the wrapper to `dp-sortselect`.
 - `assets/dp-product.css:121–129` — the PDP quantity rules restyled the global `.dp-qty*` classes the cart drawer also uses (on product pages the drawer stepper got 48 px buttons and space-between gaps), while the drawer's pill border/40 px height leaked onto the PDP quantity row. Scoped the PDP rules to `.dp-pdp` and reset border/height there.
-- `sections/dp-vault.liquid:107, 109` — `strip_html | strip_newlines` glued paragraphs/lines together in the Vault intro ("…în patru culori.Materialul…"). Paragraph ends (description) and line breaks (`dp.vault_blurb`) now become spaces before stripping.
+- `sections/dp-vault.liquid:107, 109` — `strip_html | strip_newlines` glued paragraphs/lines together in the Vault intro ("…în patru culori.Materialul…"). Paragraph ends (description) and line breaks (`donpiton.vault_blurb`) now become spaces before stripping.
 
 ## Visual & behaviour check (Playwright, Chromium, 1440×900 and 390×844)
 
@@ -42,7 +42,7 @@ After the theme fixes listed above: **0 JS exceptions, 0 failed local requests /
 
 ## Preview-only data (not in the theme files)
 
-- 7 products, 8 collections, 5 pages, journal + 1 article, 4 policies — `tools/render/preview_data.py`. Prices are samples; `dp.leather_type` = "Material de confirmat" (round bag: "Piele bovină presată, model struț / croco"); `dp.genuine_exotic` false everywhere. The jacket title says "piele de piton" while the material is unconfirmed — owner to confirm.
+- 7 products, 8 collections, 5 pages, journal + 1 article, 4 policies — `tools/render/preview_data.py`. Prices are samples; `donpiton.leather_type` = "Material de confirmat" (round bag: "Piele bovină presată, model struț / croco"); `donpiton.genuine_exotic` false everywhere. The jacket title says "piele de piton" while the material is unconfirmed — owner to confirm.
 - Injected at render time only: 6 runway looks (products + pins), About hero = boutique film, About media block = campaign photo, 404/search links to runway/vault, 404 picks = LZRD Collection, empty-cart buttons → runway/vault, shop e-mail `contact@donpiton.ro` (sample, not confirmed).
 - Video posters: Shopify generates a frame for every uploaded video; the preview uses a plain dark frame.
 - Policy pages carry a placeholder text; the drafts in `_notes/legal` contain internal notes and are not published.

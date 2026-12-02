@@ -1,12 +1,12 @@
 {{ 'dp-product.css' | asset_url | stylesheet_tag }}
 {%- comment -%}
   dp-main-product — museum-style product page. Black (#050505), large media, quiet info column.
-  Honesty: the material shown comes ONLY from metafield dp.leather_type; "Piele exotică autentică" is shown ONLY when dp.genuine_exotic is true.
+  Honesty: the material shown comes ONLY from metafield donpiton.leather_type; "Piele exotică autentică" is shown ONLY when donpiton.genuine_exotic is true.
 {%- endcomment -%}
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign form_id = 'dp-pform-' | append: section.id
-  assign mf = product.metafields.dp
+  assign mf = product.metafields.donpiton
 
   assign leather = mf.leather_type.value
   assign genuine = mf.genuine_exotic.value

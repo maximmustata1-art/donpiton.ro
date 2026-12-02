@@ -3,7 +3,7 @@
   Param: product, current_variant, collection (optional)
 {%- endcomment -%}
 {%- liquid
-  assign leather = product.metafields.dp.leather_type.value
+  assign leather = product.metafields.donpiton.leather_type.value
   assign currency = cart.currency.iso_code
   assign site = shop.url
   comment
