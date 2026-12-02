@@ -1494,6 +1494,11 @@ class Shop:
         o.to_json = lambda o=o: {'id': o['id'], 'src': o['src'], 'width': o['width'], 'height': o['height'], 'alt': o['alt'], 'aspect_ratio': o['aspect_ratio'], 'position': o['position']}
         return o
 
+    def _files_handles(self):
+        files = getattr(self.data, 'FILES', {})
+        by = {name: self.image({'src': u, 'w': w, 'h': h, 'alt': alt}) for name, (u, w, h, alt) in files.items()}
+        return Handles('images', by, list(by.values()), self.env)
+
     def image_from_url(self, url):
         return self.image({'src': url, 'w': 1200, 'h': 1500, 'alt': ''})
 
@@ -2200,7 +2205,7 @@ class Shop:
             'articles': Handles('articles', {'%s/%s' % (self.blog['handle'], a['handle']): a for a in self.blog['articles']}, self.blog['articles'], self.env),
             'customer': None, 'powered_by_link': '<a target="_blank" rel="nofollow" href="https://www.shopify.com">Powered by Shopify</a>',
             'additional_checkout_buttons': False, 'content_for_additional_checkout_buttons': '',
-            'current_page': 1, 'current_tags': None, 'images': Handles('images', {}, [], self.env),
+            'current_page': 1, 'current_tags': None, 'images': self._files_handles(),
             'predictive_search': None, 'scripts': [], 'checkout': None, 'gift_card': None,
             'metaobjects': Handles('metaobjects', {}, [], self.env),
         }

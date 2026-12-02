@@ -279,6 +279,19 @@ LINKLISTS = {
     ]),
 }
 
+# ----------------------------------------------------------------------------- store files
+# Content → Files on the store (images['name'] in Liquid). Real photos: croc, ostrich and lizard
+# close-ups, and the python texture, skin and head made from the founder's python skin photos.
+SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1029/3841/1352/files/'
+FILES = {
+    'dp-leather-croc.png': (SHOPIFY_FILES + 'dp-leather-croc.png?v=1796177848&width=1800', 2688, 1520, 'Crocodile leather close-up'),
+    'dp-leather-ostrich.jpg': (SHOPIFY_FILES + 'dp-leather-ostrich.jpg?v=1796177844&width=1672', 1672, 941, 'Ostrich leather close-up'),
+    'dp-leather-lizard.png': (SHOPIFY_FILES + 'dp-leather-lizard.png?v=1796177849&width=1800', 2688, 1520, 'Lizard leather close-up'),
+    'dp-leather-python-2.png': (SHOPIFY_FILES + 'dp-leather-python-2.png?v=1796178122&width=1800', 2688, 1520, 'Python leather close-up'),
+    'dp-python-skin-2.png': (SHOPIFY_FILES + 'dp-python-skin-2.png?v=1796178121&width=1800', 2688, 1152, 'Python skin from above'),
+    'dp-python-head-2.png': (SHOPIFY_FILES + 'dp-python-head-2.png?v=1796178121&width=700', 2048, 2048, 'Python head from above'),
+}
+
 # ----------------------------------------------------------------------------- pages / blog
 PAGES = [
     {'handle': 'despre', 'title': 'About', 'template_suffix': 'about', 'content': ''},
