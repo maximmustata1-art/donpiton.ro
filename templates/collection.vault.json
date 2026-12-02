@@ -7,28 +7,28 @@
           "type": "category",
           "settings": {
             "label": "Bags",
-            "url": "/collections/genti"
+            "url": "/collections/bags"
           }
         },
         "cat_wallets": {
           "type": "category",
           "settings": {
-            "label": "Wallets",
-            "url": "/collections/portofele"
+            "label": "Wallets & phone cases",
+            "url": "/collections/wallets-phone-cases"
           }
         },
         "cat_belts": {
           "type": "category",
           "settings": {
-            "label": "Belts",
-            "url": "/collections/curele"
+            "label": "Belts & others",
+            "url": "/collections/belts-others"
           }
         },
         "cat_accessories": {
           "type": "category",
           "settings": {
-            "label": "Accessories",
-            "url": "/collections/accesorii"
+            "label": "Jackets",
+            "url": "/collections/jackets"
           }
         }
       },

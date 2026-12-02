@@ -283,6 +283,7 @@
 
   function start() {
     document.body.prepend(canvas);
+    if (new URLSearchParams(location.search).has('dp_snake_top')) canvas.style.zIndex = '60'; // QA only
     resize();
     window.addEventListener('scroll', () => { if (reduced()) { draw(); return; } clearTimeout(idle); kick(); }, { passive: true });
     let rt = 0;

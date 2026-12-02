@@ -11,13 +11,34 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2
   stitching kept as accents; embossed pieces on their own page; every logo = the original snake dp.
 - Built: Brand finish setting with Stone (default), Atelier and Glass; leather pages; swatch book
   and product grid on home; scrolling python; view transitions; COD and made-to-measure wording.
-- Store active: theme uploaded as "don piton — Stone (preview)" (unpublished, id 202907189592);
-  16 product metafield definitions (namespace donpiton; Shopify refuses 2-letter namespaces, so dp
-  was renamed); 7 collections and 4 pages created and published to the password-protected store;
-  menu "donpiton-main". Existing data untouched. Store language is English by default (founder).
+- Darker Stone (2 Dec, second round): every page on black, leather pages tinted; the original dp
+  logo (cut out of the founder's file) in every logo spot and as the favicon; real leather photos
+  across the leather pages and swatches (croc, ostrich, lizard; python made on Higgsfield from the
+  founder's two skin photos); the background python is the real skin laid along the body with a
+  real head photo. Home has two rows: leathers (Runway, Croc, Ostrich, LZRD, Python, Embossed) and
+  pieces (Jackets, Bags, Wallets & phone cases, Belts & others).
+- English is the theme's default language (`locales/en.default.json`, `ro.json`) and every template
+  is written in English. The Romanian template copy is in git history (commit 40104e8 and before)
+  for the Translate & Adapt pass. Section-schema defaults (what a new section starts with in the
+  theme editor) are still partly Romanian.
+- Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).
+- Store: preview theme "don piton — Stone (preview)", id 202908959064 (unpublished). Two older
+  copies are named "old copy (safe to delete)" (202907189592, 202908860760): Shopify's screenshot
+  tool renders its own working copy of a theme, so files sent by URL did not show until a fresh
+  copy was taken. Edit this theme through theme_bash from now on.
+- Collections: croc, ostrich, lzrd, python, embossed, runway, vault, jackets, bags,
+  wallets-phone-cases, belts-others. Pages retitled in English (About, Guide, FAQ, Right of
+  withdrawal; handles unchanged). Menus: donpiton-main (header), donpiton-shop and donpiton-info
+  (footer). Existing Shopify default menus untouched. 16 product metafield definitions (donpiton).
+- QA switches in dp-stone.js: `?dp_snake_y=<px>` pins the snake, `?dp_snake_top=1` lifts it above
+  the page (screenshots only; the screenshot window is 600 px tall).
 - Upload lessons: a `}` inside a string in `{{ }}` ends the tag in Shopify's parser; setting labels
-  must be 70 characters or fewer. Both fixed.
-- Waiting on the founder: the original logo file; publishing the theme (his yes); products.
+  must be 70 characters or fewer; a relative `url()` inside a CSS variable resolves against the
+  page, so asset URLs for variables are printed from Liquid; theme JSON on Shopify carries a
+  comment header (`jq --jsonc`). Renaming the default locale needs steps (delete the old default,
+  then upload the new one), since a theme cannot hold two defaults or two files for one language.
+- Waiting on the founder: products (with leather metafields) in the collections; publishing the
+  theme (his yes); cash on delivery switched on in Settings → Payments; deleting the two old copies.
 - PR #1 open, not merged.
 
 ## Verification (final run, after the review fixes)

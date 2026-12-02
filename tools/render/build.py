@@ -29,8 +29,8 @@ import liquid  # noqa: E402
 import preview_data as D  # noqa: E402
 import shopify  # noqa: E402
 
-BANNER_TEXT = 'Previzualizare de design — magazinul nu este încă deschis · prețurile și materialele sunt orientative'
-TOAST_TEXT = 'Previzualizare — nimic nu se trimite'
+BANNER_TEXT = 'Design preview: the store is not open yet. Prices and materials are indicative.'
+TOAST_TEXT = 'Preview: nothing is sent'
 
 
 def parse_args():
@@ -65,13 +65,13 @@ def page_specs(shop):
         img = c['products'][0]['featured_image'] if c['products'] else None
         add('collections/%s/index.html' % h, 'collection', 'collection', '/collections/' + h, suffix=c['template_suffix'],
             objects={'collection': c}, title=c['title'], description=strip(None, c['description']) or None, image=img, handle=h)
-    add('collections/index.html', 'list-collections', 'list-collections', '/collections', title='Colecții')
+    add('collections/index.html', 'list-collections', 'list-collections', '/collections', title='Collections')
     for h, p in s.products.items():
         add('products/%s/index.html' % h, 'product', 'product', '/products/' + h, objects={'product': p},
             title=p['title'], description=strip(None, p['description']), image=p['featured_image'], handle=h)
-    add('cart/index.html', 'cart', 'cart', '/cart', title='Coșul tău')
+    add('cart/index.html', 'cart', 'cart', '/cart', title='Your cart')
     add('search/index.html', 'search', 'search', '/search', objects={'search': s.search_drop(D.SEARCH_TERMS)},
-        title='Căutare: „%s”' % D.SEARCH_TERMS)
+        title='Search: “%s”' % D.SEARCH_TERMS)
     for h, pg in s.pages.items():
         add('pages/%s/index.html' % h, 'page', 'page', '/pages/' + h, suffix=pg['template_suffix'], objects={'page': pg},
             title=pg['title'], handle=h)
@@ -85,7 +85,7 @@ def page_specs(shop):
                 '<div class="shopify-policy__body"><div class="rte">%s</div></div></div>') % (htmllib.escape(pol['title']), pol['body'])
         add('policies/%s/index.html' % pol['handle'], 'policy', 'policy', '/policies/' + pol['handle'], content=body, title=pol['title'])
     add('password/index.html', 'password', 'password', '/password', title=s.data.SHOP['name'])
-    add('404.html', '404', '404', '/404', title='Pagina nu a fost găsită')
+    add('404.html', '404', '404', '/404', title='Page not found')
     return specs
 
 
@@ -164,9 +164,9 @@ BANNER_HTML = ('<div class="dp-pv" role="note" data-dp-pv><p>%s</p>'
                '<button type="button" class="dp-pv__x" data-dp-pv-close aria-label="Ascunde mesajul de previzualizare">×</button></div>') % BANNER_TEXT
 
 
-def content_for_header(base, page):
+def content_for_header(base, page, locale='en'):
     cfg = {'base': base, 'data': base + 'preview/data.json', 'toast': TOAST_TEXT, 'page': page}
-    shopify_js = {'shop': 'donpiton.myshopify.com', 'locale': 'ro', 'currency': {'active': 'RON', 'rate': '1.0'}, 'country': 'RO',
+    shopify_js = {'shop': 'donpiton.myshopify.com', 'locale': locale, 'currency': {'active': 'RON', 'rate': '1.0'}, 'country': 'RO',
                   'routes': {'root': base}, 'designMode': False, 'theme': {'name': 'Don Piton (preview)', 'role': 'unpublished'}}
     return (
         '<meta name="robots" content="noindex,nofollow">\n'
@@ -256,7 +256,7 @@ def main():
             page['collection'] = sp['handle']
         if sp['page_type'] == 'search':
             page['terms'] = D.SEARCH_TERMS
-        sp['content_for_header'] = content_for_header(a.base, page)
+        sp['content_for_header'] = content_for_header(a.base, page, a.locale)
         html = shop.render_page(sp)
         html = re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1) + '\n' + BANNER_HTML, html, count=1)
         html = rw.html(html)

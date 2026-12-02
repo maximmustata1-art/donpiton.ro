@@ -35,7 +35,7 @@ def film(key, alt):
     return {'type': 'video', 'src': src, 'alt': alt, 'w': w, 'h': h}
 
 
-UNCONFIRMED = 'Material de confirmat'
+UNCONFIRMED = 'Material to be confirmed'
 
 # ----------------------------------------------------------------------------- products
 # variant: (option values, sku, media index or None)
@@ -43,152 +43,152 @@ UNCONFIRMED = 'Material de confirmat'
 PRODUCTS = [
     {
         'handle': 'port-card-lzrd',
-        'title': 'Port-card LZRD',
-        'type': 'Port-card',
+        'title': 'LZRD card holder',
+        'type': 'Card holder',
         'price': 79000,
         'created_at': '2026-11-27T10:00:00+02:00',
         'tags': ['LZRD Collection', 'accesorii'],
-        'description': '<p>Port-card din LZRD Collection, prima capsulă don piton. Disponibil în șase culori.</p>'
-                       '<p>Materialul, dimensiunile și detaliile de finisaj sunt în curs de confirmare.</p>',
-        'options': ['Culoare'],
+        'description': '<p>Card holder from the LZRD Collection, the first don piton capsule. Available in six colours.</p>'
+                       '<p>Material, dimensions and finishing details are still being confirmed.</p>',
+        'options': ['Colour'],
         'media': [
-            img('dfe56057-9170-4f83-9374-42f79fb611e8.png', 'Port-card LZRD — toate culorile'),
-            img('69754578-0f21-4449-8bc6-43c087429caa.png', 'Port-card LZRD albastru'),
-            img('3b503931-c86a-4a20-8451-eebb06cb8c2f.png', 'Port-card LZRD mov'),
-            img('de8af681-7d0d-486d-a3a4-592e1ec3ebc0.png', 'Port-card LZRD verde'),
-            img('6fc0bc9e-2353-4956-b63b-45eb380a5616.png', 'Port-card LZRD burgund'),
-            img('d464bf91-8960-4b1a-a047-78abfe07280f.png', 'Port-card LZRD roșu'),
-            img('b43878fc-1641-4ac2-a18c-71e6195e463d.png', 'Port-card LZRD roșu, detaliu'),
-            img('3f4aa9d1-793a-4084-a67e-788a504d4e70.jpg', 'Port-card LZRD negru'),
-            img('4f26947f-9fb3-46ff-82ca-12c58201eed6.jpg', 'Port-card LZRD roșu și negru'),
-            film('cardholder_hands', 'Port-card LZRD roșu, în mână (film generat cu AI)'),
-            film('cardholder_red', 'Port-card LZRD roșu (film generat cu AI)'),
+            img('dfe56057-9170-4f83-9374-42f79fb611e8.png', 'LZRD card holder, — toate culorile'),
+            img('69754578-0f21-4449-8bc6-43c087429caa.png', 'LZRD card holder, albastru'),
+            img('3b503931-c86a-4a20-8451-eebb06cb8c2f.png', 'LZRD card holder, mov'),
+            img('de8af681-7d0d-486d-a3a4-592e1ec3ebc0.png', 'LZRD card holder, verde'),
+            img('6fc0bc9e-2353-4956-b63b-45eb380a5616.png', 'LZRD card holder, burgund'),
+            img('d464bf91-8960-4b1a-a047-78abfe07280f.png', 'LZRD card holder, red'),
+            img('b43878fc-1641-4ac2-a18c-71e6195e463d.png', 'LZRD card holder, red, detail'),
+            img('3f4aa9d1-793a-4084-a67e-788a504d4e70.jpg', 'LZRD card holder, negru'),
+            img('4f26947f-9fb3-46ff-82ca-12c58201eed6.jpg', 'LZRD card holder, red and black'),
+            film('cardholder_hands', 'LZRD card holder, red, in hand (AI-generated film)'),
+            film('cardholder_red', 'LZRD card holder, red (AI-generated film)'),
         ],
         'variants': [
-            (['Albastru'], 'DP-PC-LZRD-ALB', 1),
-            (['Mov'], 'DP-PC-LZRD-MOV', 2),
-            (['Verde'], 'DP-PC-LZRD-VER', 3),
-            (['Burgund'], 'DP-PC-LZRD-BUR', 4),
-            (['Roșu'], 'DP-PC-LZRD-ROS', 5),
-            (['Negru'], 'DP-PC-LZRD-NEG', 7),
+            (['Blue'], 'DP-PC-LZRD-ALB', 1),
+            (['Purple'], 'DP-PC-LZRD-MOV', 2),
+            (['Green'], 'DP-PC-LZRD-VER', 3),
+            (['Burgundy'], 'DP-PC-LZRD-BUR', 4),
+            (['Red'], 'DP-PC-LZRD-ROS', 5),
+            (['Black'], 'DP-PC-LZRD-NEG', 7),
         ],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
     {
         'handle': 'portofel-bifold',
-        'title': 'Portofel bifold',
-        'type': 'Portofel',
+        'title': 'Bifold wallet',
+        'type': 'Wallet',
         'price': 129000,
         'created_at': '2026-11-26T10:00:00+02:00',
         'tags': ['accesorii'],
-        'description': '<p>Portofel bifold, maro.</p><p>Materialul, dimensiunile și detaliile de finisaj sunt în curs de confirmare.</p>',
+        'description': '<p>Bifold wallet, brown.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
         'options': [],
-        'media': [img('80c1dade-2aa9-424d-8f84-2771e1211d7b.png', 'Portofel bifold maro')],
+        'media': [img('80c1dade-2aa9-424d-8f84-2771e1211d7b.png', 'Bifold wallet, brown')],
         'variants': [([], 'DP-PF-BIF', 0)],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
     {
         'handle': 'geanta-bowling',
-        'title': 'Geantă bowling',
-        'type': 'Geantă',
+        'title': 'Bowling bag',
+        'type': 'Bag',
         'price': 490000,
         'created_at': '2026-11-25T10:00:00+02:00',
-        'tags': ['genți'],
-        'description': '<p>Geantă bowling, în patru culori.</p><p>Materialul, dimensiunile și detaliile de finisaj sunt în curs de confirmare.</p>',
-        'options': ['Culoare'],
+        'tags': ['bags'],
+        'description': '<p>Bowling bag, in four colours.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
+        'options': ['Colour'],
         'media': [
-            img('58d53bc9-d264-491e-8359-d0cc35689ead.jpg', 'Geantă bowling — patru culori'),
-            img('411197ef-3424-4ef6-aa8b-4c48b9d11813.jpg', 'Geantă bowling'),
-            img('2bf95227-a75a-4502-8aeb-4b4529a2936d.png', 'Geantă bowling gri'),
-            img('fd73de3a-3da3-450e-8d7e-30b32aa77b8f.png', 'Geantă bowling neagră, din profil'),
-            img('416cafc9-20cf-49d1-b670-b28bba36af55.png', 'Geantă bowling neagră cu mânere gri'),
+            img('58d53bc9-d264-491e-8359-d0cc35689ead.jpg', 'Bowling bag, four colours'),
+            img('411197ef-3424-4ef6-aa8b-4c48b9d11813.jpg', 'Bowling bag'),
+            img('2bf95227-a75a-4502-8aeb-4b4529a2936d.png', 'Bowling bag, grey'),
+            img('fd73de3a-3da3-450e-8d7e-30b32aa77b8f.png', 'Bowling bag, black, side view'),
+            img('416cafc9-20cf-49d1-b670-b28bba36af55.png', 'Bowling bag, black with grey handles'),
         ],
         'variants': [
-            (['Gri'], 'DP-GB-GRI', 2),
-            (['Verde'], 'DP-GB-VER', 0),
-            (['Burgund'], 'DP-GB-BUR', 0),
-            (['Negru'], 'DP-GB-NEG', 3),
+            (['Grey'], 'DP-GB-GRI', 2),
+            (['Green'], 'DP-GB-VER', 0),
+            (['Burgundy'], 'DP-GB-BUR', 0),
+            (['Black'], 'DP-GB-NEG', 3),
         ],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
     {
         'handle': 'geanta-tote',
-        'title': 'Geantă tote',
-        'type': 'Geantă',
+        'title': 'Tote bag',
+        'type': 'Bag',
         'price': 390000,
         'created_at': '2026-11-24T10:00:00+02:00',
-        'tags': ['genți'],
-        'description': '<p>Geantă tote, în patru culori.</p><p>Materialul, dimensiunile și detaliile de finisaj sunt în curs de confirmare.</p>',
-        'options': ['Culoare'],
+        'tags': ['bags'],
+        'description': '<p>Tote bag, in four colours.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
+        'options': ['Colour'],
         'media': [
-            img('8609d15c-1c50-400d-a7b0-4e58ebfd0c5e.jpg', 'Geantă tote — patru culori'),
-            img('78b490b3-358c-4e85-b08c-f955be8814c0.jpg', 'Geantă tote'),
-            img('a0a7359d-b4f3-4ee9-9097-d3a213b2327b.png', 'Geantă tote albastră'),
-            img('4b26f16d-6478-4bb3-9e37-52f2af8045db.png', 'Geantă tote mov'),
-            img('de1522af-8210-425a-a27d-07481387bc1a.png', 'Geantă tote galbenă'),
-            img('a56053b9-86fa-46fd-a6ea-65c4bed45111.png', 'Geantă tote portocalie'),
+            img('8609d15c-1c50-400d-a7b0-4e58ebfd0c5e.jpg', 'Tote bag, four colours'),
+            img('78b490b3-358c-4e85-b08c-f955be8814c0.jpg', 'Tote bag'),
+            img('a0a7359d-b4f3-4ee9-9097-d3a213b2327b.png', 'Tote bag, blue'),
+            img('4b26f16d-6478-4bb3-9e37-52f2af8045db.png', 'Tote bag, purple'),
+            img('de1522af-8210-425a-a27d-07481387bc1a.png', 'Tote bag, yellow'),
+            img('a56053b9-86fa-46fd-a6ea-65c4bed45111.png', 'Tote bag, orange'),
         ],
         'variants': [
-            (['Albastru'], 'DP-GT-ALB', 2),
-            (['Mov'], 'DP-GT-MOV', 3),
-            (['Galben'], 'DP-GT-GAL', 4),
-            (['Portocaliu'], 'DP-GT-POR', 5),
+            (['Blue'], 'DP-GT-ALB', 2),
+            (['Purple'], 'DP-GT-MOV', 3),
+            (['Yellow'], 'DP-GT-GAL', 4),
+            (['Orange'], 'DP-GT-POR', 5),
         ],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
     {
         'handle': 'geanta-rotunda',
-        'title': 'Geantă rotundă',
-        'type': 'Geantă',
+        'title': 'Round bag',
+        'type': 'Bag',
         'price': 290000,
         'created_at': '2026-11-23T10:00:00+02:00',
-        'tags': ['genți'],
-        'description': '<p>Geantă rotundă, în trei culori. Piele bovină presată, cu model de struț sau de crocodil.</p>'
-                       '<p>Dimensiunile și detaliile de finisaj sunt în curs de confirmare.</p>',
-        'options': ['Culoare'],
+        'tags': ['bags'],
+        'description': '<p>Round bag, in three colours. Pressed cowhide with an ostrich or crocodile pattern.</p>'
+                       '<p>Dimensions and finishing details are still being confirmed.</p>',
+        'options': ['Colour'],
         'media': [
-            img('8a14b697-8200-4e2f-97b1-ef65ce0d49e5.jpg', 'Geantă rotundă'),
-            img('9e0d541f-cf8c-49bf-8734-7de6236a5bd9.jpg', 'Geantă rotundă'),
-            img('98b01500-352f-4c0f-b396-491f20ef7485.jpg', 'Geantă rotundă'),
+            img('8a14b697-8200-4e2f-97b1-ef65ce0d49e5.jpg', 'Round bag'),
+            img('9e0d541f-cf8c-49bf-8734-7de6236a5bd9.jpg', 'Round bag'),
+            img('98b01500-352f-4c0f-b396-491f20ef7485.jpg', 'Round bag'),
         ],
         # which photo shows which colour is not known -> variants are not tied to an image
-        'variants': [(['Maro'], 'DP-GR-MAR', None), (['Albastru'], 'DP-GR-ALB', None), (['Roz'], 'DP-GR-ROZ', None)],
-        'metafields': {'leather_type': 'Piele bovină presată, model struț / croco', 'genuine_exotic': False},
+        'variants': [(['Brown'], 'DP-GR-MAR', None), (['Blue'], 'DP-GR-ALB', None), (['Pink'], 'DP-GR-ROZ', None)],
+        'metafields': {'leather_type': 'Pressed cowhide, ostrich / croc pattern', 'genuine_exotic': False},
     },
     {
         'handle': 'curea-de-ceas',
-        'title': 'Curea de ceas',
-        'type': 'Curea de ceas',
+        'title': 'Watch strap',
+        'type': 'Watch strap',
         'price': 59000,
         'created_at': '2026-11-22T10:00:00+02:00',
         'tags': ['accesorii', 'curele'],
-        'description': '<p>Curea de ceas, în șase culori.</p><p>Materialul, lățimea și tipul de prindere sunt în curs de confirmare.</p>',
-        'options': ['Culoare'],
+        'description': '<p>Watch strap, in six colours.</p><p>Material, width and fastening are still being confirmed.</p>',
+        'options': ['Colour'],
         'media': [
-            img('2625a18c-ff9e-4dbd-bf09-f9f8ae0335e5.png', 'Curea de ceas verde'),
-            img('5f44c218-2078-4499-980f-9a786f5ca6b2.png', 'Curea de ceas neagră'),
-            img('66c51025-00a9-4a05-9813-66669756afb4.png', 'Curea de ceas gri'),
-            img('df930dbd-4fcc-42ef-a026-93d9ebf34d36.png', 'Curea de ceas maro'),
-            img('e17a19a1-cd2f-4f9a-9b3e-69092d5a21e7.png', 'Curea de ceas verde petrol'),
-            img('33384c78-e293-467e-9853-ab881f336818.png', 'Curea de ceas mov'),
+            img('2625a18c-ff9e-4dbd-bf09-f9f8ae0335e5.png', 'Watch strap, green'),
+            img('5f44c218-2078-4499-980f-9a786f5ca6b2.png', 'Watch strap, black'),
+            img('66c51025-00a9-4a05-9813-66669756afb4.png', 'Watch strap, grey'),
+            img('df930dbd-4fcc-42ef-a026-93d9ebf34d36.png', 'Watch strap, brown'),
+            img('e17a19a1-cd2f-4f9a-9b3e-69092d5a21e7.png', 'Watch strap, teal'),
+            img('33384c78-e293-467e-9853-ab881f336818.png', 'Watch strap, purple'),
         ],
         'variants': [
-            (['Verde'], 'DP-CC-VER', 0), (['Negru'], 'DP-CC-NEG', 1), (['Gri'], 'DP-CC-GRI', 2),
-            (['Maro'], 'DP-CC-MAR', 3), (['Verde petrol'], 'DP-CC-PET', 4), (['Mov'], 'DP-CC-MOV', 5),
+            (['Green'], 'DP-CC-VER', 0), (['Black'], 'DP-CC-NEG', 1), (['Grey'], 'DP-CC-GRI', 2),
+            (['Brown'], 'DP-CC-MAR', 3), (['Teal'], 'DP-CC-PET', 4), (['Purple'], 'DP-CC-MOV', 5),
         ],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
     {
         'handle': 'jacheta-piele-piton',
-        'title': 'Jachetă din piele de piton',
-        'type': 'Jachetă',
+        'title': 'Teal jacket',
+        'type': 'Jacket',
         'price': 690000,
         'created_at': '2026-11-21T10:00:00+02:00',
         'tags': ['runway'],
-        'description': '<p>Jachetă verde petrol.</p><p>Materialul, mărimile și croiul sunt în curs de confirmare. Fotografiile vor fi adăugate.</p>',
-        'options': ['Culoare'],
-        'media': [film('spare_jacket', 'Jachetă verde petrol (film generat cu AI)')],
-        'variants': [(['Verde petrol'], 'DP-JK-PIT-PET', None)],
+        'description': '<p>Teal jacket.</p><p>Material, sizes and cut are still being confirmed. Photos will be added.</p>',
+        'options': ['Colour'],
+        'media': [film('spare_jacket', 'Teal jacket (AI-generated film)')],
+        'variants': [(['Teal'], 'DP-JK-PIT-PET', None)],
         'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
     },
 ]
@@ -199,35 +199,39 @@ ACCESSORIES = ['port-card-lzrd', 'portofel-bifold', 'curea-de-ceas']
 
 COLLECTIONS = [
     {'handle': 'runway', 'title': 'Runway', 'template_suffix': 'runway',
-     'description': '<p>Look-uri complete, de la cap la picioare.</p>',
+     'description': '<p>Complete looks, head to toe.</p>',
      'products': ['jacheta-piele-piton', 'curea-de-ceas', 'port-card-lzrd']},
     {'handle': 'vault', 'title': 'The Vault', 'template_suffix': 'vault',
-     'description': '<p>Genți și accesorii, cu materialul real scris pe fiecare piesă.</p>',
+     'description': '<p>Every piece in 360°, with its real material written on it.</p>',
      'products': BAGS + ACCESSORIES},
     {'handle': 'lzrd-collection', 'title': 'LZRD Collection',
-     'description': '<p>Prima capsulă don piton. #LZRDCollection</p>',
+     'description': '<p>The first don piton capsule. #LZRDCollection</p>',
      'products': ['port-card-lzrd', 'portofel-bifold']},
     # leather pages (sample assignment for the preview only; the real store holds genuine skins
     # on croc / ostrich / lzrd / python and embossed cowhide on its own page)
     {'handle': 'croc', 'title': 'Croc', 'template_suffix': 'croc',
-     'description': '<p>Solzi mari, pătrați, așezați în rânduri. Piese de colecție.</p>', 'products': ['geanta-bowling', 'geanta-tote']},
-    {'handle': 'ostrich', 'title': 'Struț', 'template_suffix': 'ostrich',
-     'description': '<p>Recunoscută după punctele în relief lăsate de pene.</p>', 'products': ['geanta-rotunda']},
+     'description': '<p>Large, square scales laid in rows. Collector pieces.</p>', 'products': ['geanta-bowling', 'geanta-tote']},
+    {'handle': 'ostrich', 'title': 'Ostrich', 'template_suffix': 'ostrich',
+     'description': '<p>Known by the raised dots left by the feathers.</p>', 'products': ['geanta-rotunda']},
     {'handle': 'lzrd', 'title': 'LZRD', 'template_suffix': 'lzrd',
-     'description': '<p>Solzi mici, fini, ca niște mărgele. Capsula LZRD.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
-    {'handle': 'python', 'title': 'Piton', 'template_suffix': 'python',
-     'description': '<p>Pielea care a dat numele casei.</p>', 'products': ['jacheta-piele-piton', 'portofel-bifold']},
-    {'handle': 'embossed', 'title': 'Presat', 'template_suffix': 'embossed',
+     'description': '<p>Small, fine scales, like beads. The LZRD capsule.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
+    {'handle': 'python', 'title': 'Python', 'template_suffix': 'python',
+     'description': '<p>The skin that gave the house its name.</p>', 'products': ['jacheta-piele-piton', 'portofel-bifold']},
+    {'handle': 'embossed', 'title': 'Embossed', 'template_suffix': 'embossed',
      'description': '', 'products': ['geanta-rotunda']},
-    {'handle': 'genti', 'title': 'Genți', 'description': '', 'products': BAGS},
-    {'handle': 'portofele', 'title': 'Portofele', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
-    {'handle': 'curele', 'title': 'Curele', 'description': '', 'products': ['curea-de-ceas']},
-    {'handle': 'accesorii', 'title': 'Accesorii', 'description': '', 'products': ACCESSORIES},
-    {'handle': 'all', 'title': 'Toate piesele', 'description': '', 'products': ALL},
+    {'handle': 'jackets', 'title': 'Jackets', 'description': '', 'products': ['jacheta-piele-piton']},
+    {'handle': 'bags', 'title': 'Bags', 'description': '', 'products': BAGS},
+    {'handle': 'wallets-phone-cases', 'title': 'Wallets & phone cases', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
+    {'handle': 'belts-others', 'title': 'Belts & others', 'description': '', 'products': ['curea-de-ceas']},
+    {'handle': 'genti', 'title': 'Bags', 'description': '', 'products': BAGS},
+    {'handle': 'portofele', 'title': 'Wallets', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
+    {'handle': 'curele', 'title': 'Belts', 'description': '', 'products': ['curea-de-ceas']},
+    {'handle': 'accesorii', 'title': 'Accessories', 'description': '', 'products': ACCESSORIES},
+    {'handle': 'all', 'title': 'All pieces', 'description': '', 'products': ALL},
 ]
 
 # list-collections page shows these (Shopify lists every published collection; 'all' is virtual)
-LISTED_COLLECTIONS = ['croc', 'ostrich', 'lzrd', 'python', 'embossed', 'runway', 'vault', 'lzrd-collection', 'genti', 'portofele', 'curele', 'accesorii']
+LISTED_COLLECTIONS = ['croc', 'ostrich', 'lzrd', 'python', 'embossed', 'runway', 'vault', 'lzrd-collection', 'jackets', 'bags', 'wallets-phone-cases', 'belts-others']
 
 # ----------------------------------------------------------------------------- menus
 LINKLISTS = {
@@ -239,9 +243,26 @@ LINKLISTS = {
         ('Embossed', '/collections/embossed'),
         ('Runway', '/collections/runway'),
         ('The Vault', '/collections/vault'),
-        ('Despre', '/pages/despre'),
+        ('About', '/pages/despre'),
     ]),
-    'main-menu': ('Meniu principal', [
+    'donpiton-shop': ('don piton shop', [
+        ('Croc', '/collections/croc'),
+        ('Ostrich', '/collections/ostrich'),
+        ('LZRD', '/collections/lzrd'),
+        ('Python', '/collections/python'),
+        ('Embossed', '/collections/embossed'),
+        ('Jackets', '/collections/jackets'),
+        ('Bags', '/collections/bags'),
+        ('Wallets & phone cases', '/collections/wallets-phone-cases'),
+        ('Belts & others', '/collections/belts-others'),
+    ]),
+    'donpiton-info': ('don piton information', [
+        ('About', '/pages/despre'),
+        ('Guide', '/pages/ghid'),
+        ('FAQ', '/pages/intrebari-frecvente'),
+        ('Contact', '/pages/contact'),
+    ]),
+    'main-menu': ('Main menu', [
         ('Runway', '/collections/runway'),
         ('The Vault', '/collections/vault'),
         ('LZRD Collection', '/collections/lzrd-collection'),
@@ -249,48 +270,48 @@ LINKLISTS = {
         ('Jurnal', '/blogs/jurnal'),
         ('Contact', '/pages/contact'),
     ]),
-    'footer': ('Informații', [
-        ('Despre', '/pages/despre'),
-        ('Ghidul pieselor', '/pages/ghid'),
-        ('Întrebări frecvente', '/pages/intrebari-frecvente'),
+    'footer': ('Information', [
+        ('About', '/pages/despre'),
+        ('Guide', '/pages/ghid'),
+        ('FAQ', '/pages/intrebari-frecvente'),
         ('Contact', '/pages/contact'),
-        ('Jurnal', '/blogs/jurnal'),
+        ('Journal', '/blogs/jurnal'),
     ]),
 }
 
 # ----------------------------------------------------------------------------- pages / blog
 PAGES = [
-    {'handle': 'despre', 'title': 'Despre', 'template_suffix': 'about', 'content': ''},
+    {'handle': 'despre', 'title': 'About', 'template_suffix': 'about', 'content': ''},
     {'handle': 'contact', 'title': 'Contact', 'template_suffix': 'contact', 'content': ''},
-    {'handle': 'intrebari-frecvente', 'title': 'Întrebări frecvente', 'template_suffix': 'faq', 'content': ''},
-    {'handle': 'ghid', 'title': 'Ghid', 'template_suffix': 'guide', 'content': ''},
-    {'handle': 'retragere', 'title': 'Retragere din contract', 'template_suffix': 'withdrawal', 'content': ''},
+    {'handle': 'intrebari-frecvente', 'title': 'FAQ', 'template_suffix': 'faq', 'content': ''},
+    {'handle': 'ghid', 'title': 'Guide', 'template_suffix': 'guide', 'content': ''},
+    {'handle': 'retragere', 'title': 'Right of withdrawal', 'template_suffix': 'withdrawal', 'content': ''},
 ]
 
 BLOG = {
-    'handle': 'jurnal', 'title': 'Jurnal',
+    'handle': 'jurnal', 'title': 'Journal',
     'articles': [{
         'handle': 'lzrd-collection-prima-capsula',
-        'title': 'LZRD Collection, prima capsulă don piton',
+        'title': 'LZRD Collection, the first don piton capsule',
         'author': 'don piton',
         'published_at': '2026-11-27T12:00:00+02:00',
         'tags': ['LZRD Collection'],
         'image': {'src': IMG + 'aaf36aa2-7b20-4a13-b5f9-fb0c5e93b3ea.png', 'alt': 'LZRD Collection', 'w': IMG_W, 'h': IMG_H},
         'excerpt': '',
-        'content': '<p>Pe 27.11.2026 am lansat LZRD Collection, prima capsulă don piton. #LZRDCollection</p>'
-                   '<p>Capsula pornește de la pielea de șopârlă. Primele piese sunt port-cardurile LZRD, în șase culori: '
-                   'albastru, mov, verde, burgund, roșu și negru.</p>',
+        'content': '<p>On 27.11.2026 we launched the LZRD Collection, the first don piton capsule. #LZRDCollection</p>'
+                   '<p>The capsule starts from lizard leather. The first pieces are the LZRD card holders, in six colours: '
+                   'blue, purple, green, burgundy, red and black.</p>',
     }],
 }
 
 POLICIES = [
-    ('privacy_policy', 'privacy-policy', 'Politica de confidențialitate'),
-    ('refund_policy', 'refund-policy', 'Politica de rambursare'),
-    ('terms_of_service', 'terms-of-service', 'Termenii serviciului'),
-    ('shipping_policy', 'shipping-policy', 'Politica de livrare'),
+    ('privacy_policy', 'privacy-policy', 'Privacy policy'),
+    ('refund_policy', 'refund-policy', 'Refund policy'),
+    ('terms_of_service', 'terms-of-service', 'Terms of service'),
+    ('shipping_policy', 'shipping-policy', 'Shipping policy'),
 ]
-POLICY_BODY = ('<p>Textul acestei politici este în pregătire și va fi publicat la deschiderea magazinului.</p>'
-               '<p><em>Previzualizare de design — conținut provizoriu.</em></p>')
+POLICY_BODY = ('<p>The text of this policy is being prepared and will be published when the store opens.</p>'
+               '<p><em>Design preview, placeholder content.</em></p>')
 
 SHOP = {
     'name': 'don piton',
@@ -299,7 +320,7 @@ SHOP = {
     'currency': 'RON',
     'money_format': '{{amount_no_decimals_with_comma_separator}} lei',
     'money_with_currency_format': '{{amount_no_decimals_with_comma_separator}} RON',
-    'locale': 'ro',
+    'locale': 'en',
     'enabled_payment_types': ['visa', 'master', 'apple_pay', 'google_pay'],
     'domain': 'donpiton.ro',
     'password_message': '',
@@ -352,12 +373,12 @@ SETTINGS_OVERRIDES = {
 PREVIEW_MEDIA = {
     'boutique': film('boutique', 'Boutique don piton (film generat cu AI)'),
     'monogram': film('monogram', 'Monograma dp (film generat cu AI)'),
-    'bags_pedestal': film('bags_pedestal', 'Genți pe piedestal (film generat cu AI)'),
+    'bags_pedestal': film('bags_pedestal', 'Bags on a plinth (AI-generated film)'),
     'campaign_1': img('aaf36aa2-7b20-4a13-b5f9-fb0c5e93b3ea.png', 'LZRD Collection'),
-    'campaign_2': img('9e10ce0d-c6c4-4c3a-b6a7-1cd83e7d8836.jpg', 'LZRD Collection, prima capsulă'),
+    'campaign_2': img('9e10ce0d-c6c4-4c3a-b6a7-1cd83e7d8836.jpg', 'LZRD Collection, the first capsule'),
 }
 
-SEARCH_TERMS = 'piele'
+SEARCH_TERMS = 'leather'
 
 # Shopify's rich-text editor stores block elements on separate lines
 for _p in PRODUCTS:

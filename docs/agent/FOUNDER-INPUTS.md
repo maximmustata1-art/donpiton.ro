@@ -4,9 +4,11 @@ Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 
 ## A. Blockers (the store cannot open, or breaks the law, without these)
 
-1. **Done 2 Dec: the store is active.** The new theme is on the store as **"don piton — Stone (preview)"** (Online Store → Themes → Preview). It is not published; the live store keeps its current theme until you say yes. Already set up for you: the product fields (namespace `donpiton`), the collections Croc, Ostrich, LZRD Collection, Python, Embossed, Runway and The Vault, the pages Retragere din contract, Întrebări frecvente, Ghid and Despre, and a new menu "don piton main". Your existing menus and pages were not changed.
-   - **Default language:** the store's primary language is English, so the site shows English first. Settings → Languages: make Romanian the default and publish English.
-   - **The original logo:** send the file (copper dp with the coiled snake) so it can replace the drawn mark everywhere, including the browser-tab icon.
+1. **Done 2 Dec: the store is active.** The new theme is on the store as **"don piton — Stone (preview)"** (Online Store → Themes → Preview). It is not published; the live store keeps its current theme until you say yes. Already set up for you: the product fields (namespace `donpiton`); the collections Croc, Ostrich, LZRD, Python, Embossed, Runway, The Vault, Jackets, Bags, Wallets & phone cases and Belts & others; the pages About, Guide, FAQ and Right of withdrawal; the menus "don piton main" (header), "don piton shop" and "don piton information" (footer). Your existing menus and pages were not changed.
+   - **Delete the two old copies** of the theme, named "old copy (safe to delete)" (Online Store → Themes → … → Remove). They were intermediate uploads.
+   - **Language:** English is the primary language and the theme's default; all page text is English. To add Romanian: Settings → Languages → add Romanian, then translate with Shopify's Translate & Adapt app. The earlier Romanian wording of every page is kept in the project history and can be pasted in.
+   - **Logo: done.** Your original dp logo with the coiled snake is now every logo on the site and the browser-tab icon.
+   - **The Vault** is the archive of every piece: it lists every product, each one turnable in 360°, so the product cards elsewhere don't need it.
 2. **Company identification.** Theme editor → Theme settings → Trader identity (legal): legal company name, CUI, Nr. Reg. Com., registered address, contact email, contact phone. They show in the footer on every page and on the contact page; each line is hidden while empty. Put the same details in Settings → Policies → Contact information.
 3. **Withdrawal acknowledgement email.** The law requires you to email the customer an acknowledgement (content, date and time) without undue delay. Shopify's contact form only emails the store. Choose one of these:
    - an automatic reply on the mailbox that receives contact-form mail;
@@ -17,11 +19,11 @@ Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 6. **Harmonised legal-guarantee notice** (required since 27 Sept 2026). Download the official Romanian notice (Regulation (EU) 2025/1960, Annex I) and upload it in Theme settings → Legal guarantee notice.
 7. **Policies.** Review the drafts in your private "Legal drafts" document (ideally with a Romanian lawyer), then publish them in Settings → Policies: refund, privacy, terms of service, shipping and contact information. The footer links only to published policies.
 8. **Legal review** of the withdrawal page text, the model withdrawal form and the legal-guarantee wording. They are drafts wired into the theme, not final legal text. A lawyer should confirm the exact button wording „Confirmați retragerea".
-9. **Products.** Add products, variants, prices, inventory and photos, and fill the `dp` fields: material, genuine-exotic yes/no, origin, care, dimensions, GPSR. Notes:
+9. **Products.** Add products, variants, prices, inventory and photos, and fill the `donpiton` fields: material, genuine-exotic yes/no, origin, care, dimensions, GPSR. Notes:
    - `donpiton.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
    - A product whose variants have different prices never shows a reduction.
    - Set every product's **vendor** to "don piton". It appears on the product page and in search-engine data.
-   - **Put each piece in its leather collection:** Croc, Ostrich, LZRD Collection and Python hold only genuine skins; embossed pieces (e.g. the croc-look and ostrich-look vanity cases) go only in Embossed, whose page always says it is not exotic leather.
+   - **Put each piece in its leather collection and its piece collection** (Jackets, Bags, Wallets & phone cases, Belts & others): Croc, Ostrich, LZRD and Python hold only genuine skins; embossed pieces (e.g. the croc-look and ostrich-look vanity cases) go only in Embossed, whose page always says it is not exotic leather.
    - **Fill `donpiton.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
    - Tick `donpiton.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
 10. **Payments, shipping, taxes, markets** (Settings). Then:
@@ -42,7 +44,7 @@ Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 19. **Size guide.** Fill the measurements in Theme editor → Guide → Size tables (centimetres; watch straps in millimetres). The size-guide link under size options appears once Theme editor → Product → "Size guide page" is set.
 20. **Cookie banner** (Settings → Customer privacy): turn it on for the EU. The footer's cookie-preferences link appears only when it is on.
 21. **Marketing consent**: turn on double opt-in for email marketing.
-22. **Languages.** Publish Romanian (default) and English. Translate the theme editor texts with Shopify's Translate & Adapt app; the withdrawal page, FAQ and story texts are section settings, so English visitors see Romanian until they are translated. Check that checkout, customer accounts and notification emails have Romanian text.
+22. **Languages.** English is primary and all page text is in English. When you add Romanian, translate the page texts with Translate & Adapt (the withdrawal page, FAQ and story texts are section settings), and check that checkout, customer accounts and notification emails have Romanian text.
 23. **Customer account pages branding** (Settings → Checkout → Customize): logo, background `#050505`, white text, Inter.
 24. **Collections.** Put products into `runway`, `vault` and the capsule collections. In Theme settings → Shopping, choose the two collections the empty cart links to.
 25. **Runway bundle discount.** Leave the "Bundle discount shown" setting at 0, unless an automatic discount with the same percentage exists in Discounts.

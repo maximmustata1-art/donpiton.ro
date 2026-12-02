@@ -1636,9 +1636,14 @@ class Shop:
         return col
 
     def _sort_options(self):
-        opts = [('manual', 'Recomandate'), ('best-selling', 'Cele mai vândute'), ('title-ascending', 'Alfabetic, A–Z'),
-                ('title-descending', 'Alfabetic, Z–A'), ('price-ascending', 'Preț, crescător'), ('price-descending', 'Preț, descrescător'),
-                ('created-ascending', 'Dată, de la vechi la nou'), ('created-descending', 'Dată, de la nou la vechi')]
+        if self.locale == 'ro':
+            opts = [('manual', 'Recomandate'), ('best-selling', 'Cele mai vândute'), ('title-ascending', 'Alfabetic, A–Z'),
+                    ('title-descending', 'Alfabetic, Z–A'), ('price-ascending', 'Preț, crescător'), ('price-descending', 'Preț, descrescător'),
+                    ('created-ascending', 'Dată, de la vechi la nou'), ('created-descending', 'Dată, de la nou la vechi')]
+        else:
+            opts = [('manual', 'Featured'), ('best-selling', 'Best selling'), ('title-ascending', 'Alphabetically, A–Z'),
+                    ('title-descending', 'Alphabetically, Z–A'), ('price-ascending', 'Price, low to high'), ('price-descending', 'Price, high to low'),
+                    ('created-ascending', 'Date, old to new'), ('created-descending', 'Date, new to old')]
         return [Obj('sort_option', {'value': v, 'name': n}, text=n) for v, n in opts]
 
     def _filters(self, url, products):
@@ -1649,12 +1654,13 @@ class Shop:
                                         'url_to_add': url + '?' + q, 'url_to_remove': url, 'url_to_toggle': url + '?' + q,
                                         'display': None, 'image': None, 'swatch': None}, text=label)
         avail = sum(1 for p in products if p['available'])
-        f_av = Obj('filter', {'label': 'Disponibilitate', 'type': 'list', 'param_name': 'filter.v.availability', 'presentation': 'text',
-                              'values': [fv('În stoc', '1', avail, 'filter.v.availability'), fv('Stoc epuizat', '0', len(products) - avail, 'filter.v.availability')],
+        ro = self.locale == 'ro'
+        f_av = Obj('filter', {'label': 'Disponibilitate' if ro else 'Availability', 'type': 'list', 'param_name': 'filter.v.availability', 'presentation': 'text',
+                              'values': [fv('În stoc' if ro else 'In stock', '1', avail, 'filter.v.availability'), fv('Stoc epuizat' if ro else 'Out of stock', '0', len(products) - avail, 'filter.v.availability')],
                               'active_values': [], 'inactive_values': [], 'url_to_remove': url, 'operator': 'OR'})
         f_av.data['inactive_values'] = f_av.data['values']
         pmax = max([p['price_max'] for p in products] or [0])
-        f_pr = Obj('filter', {'label': 'Preț', 'type': 'price_range', 'param_name': 'filter.v.price', 'presentation': None,
+        f_pr = Obj('filter', {'label': 'Preț' if ro else 'Price', 'type': 'price_range', 'param_name': 'filter.v.price', 'presentation': None,
                               'min_value': Obj('filter_value', {'param_name': 'filter.v.price.gte', 'value': None}, text=''),
                               'max_value': Obj('filter_value', {'param_name': 'filter.v.price.lte', 'value': None}, text=''),
                               'range_max': pmax, 'values': [], 'active_values': [], 'inactive_values': [], 'url_to_remove': url})
@@ -2160,16 +2166,19 @@ class Shop:
             'taxes_included': True, 'phone': '', 'address': None, 'brand': None, 'metafields': MetafieldsDrop({}),
             'accepts_gift_cards?': False, 'metaobjects': None,
         }, text=D.SHOP['name'])
-        lang_ro = Obj('language', {'iso_code': 'ro', 'name': 'Romanian', 'endonym_name': 'română', 'primary?': True, 'root_url': self.root_url}, text='ro')
-        lang_en = Obj('language', {'iso_code': 'en', 'name': 'English', 'endonym_name': 'English', 'primary?': False, 'root_url': self.base + 'en'}, text='en')
+        # English is the primary language; Romanian is the second one (Translate & Adapt)
+        lang_en = Obj('language', {'iso_code': 'en', 'name': 'English', 'endonym_name': 'English', 'primary?': True, 'root_url': self.root_url}, text='en')
+        lang_ro = Obj('language', {'iso_code': 'ro', 'name': 'Romanian', 'endonym_name': 'română', 'primary?': False, 'root_url': self.base + 'ro'}, text='ro')
+        cur_lang = lang_ro if self.locale == 'ro' else lang_en
         currency = Obj('currency', {'iso_code': 'RON', 'name': 'Leu românesc', 'symbol': 'lei'}, text='RON')
         self.currency = currency
-        country = Obj('country', {'iso_code': 'RO', 'name': 'România', 'currency': currency, 'available_languages': [lang_ro, lang_en],
+        country = Obj('country', {'iso_code': 'RO', 'name': 'România', 'currency': currency, 'available_languages': [lang_en, lang_ro],
                                   'unit_system': 'metric', 'continent': 'Europe', 'popular?': True, 'market': None}, text='România')
-        self.localization = Obj('localization', {'available_languages': [lang_ro, lang_en], 'language': lang_ro,
+        self.localization = Obj('localization', {'available_languages': [lang_en, lang_ro], 'language': cur_lang,
                                                  'available_countries': [country], 'country': country,
                                                  'market': Obj('market', {'id': 1, 'handle': 'ro', 'metafields': MetafieldsDrop({})})})
-        self.locale_drop = Obj('locale', {'iso_code': 'ro', 'name': 'Romanian', 'endonym_name': 'română', 'primary': True, 'root_url': self.root_url}, text='ro')
+        self.locale_drop = Obj('locale', {'iso_code': self.locale, 'name': 'Romanian' if self.locale == 'ro' else 'English',
+                                          'endonym_name': 'română' if self.locale == 'ro' else 'English', 'primary': self.locale != 'ro', 'root_url': self.root_url}, text=self.locale)
         self.routes = Obj('routes', {
             'root_url': self.root_url, 'account_url': b('/account'), 'account_login_url': b('/account/login'),
             'account_logout_url': b('/account/logout'), 'account_register_url': b('/account/register'),
