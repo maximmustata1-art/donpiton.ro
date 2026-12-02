@@ -231,6 +231,16 @@ LISTED_COLLECTIONS = ['croc', 'ostrich', 'lzrd', 'python', 'embossed', 'runway',
 
 # ----------------------------------------------------------------------------- menus
 LINKLISTS = {
+    'donpiton-main': ('don piton main', [
+        ('Croc', '/collections/croc'),
+        ('Ostrich', '/collections/ostrich'),
+        ('LZRD', '/collections/lzrd'),
+        ('Python', '/collections/python'),
+        ('Embossed', '/collections/embossed'),
+        ('Runway', '/collections/runway'),
+        ('The Vault', '/collections/vault'),
+        ('Despre', '/pages/despre'),
+    ]),
     'main-menu': ('Meniu principal', [
         ('Runway', '/collections/runway'),
         ('The Vault', '/collections/vault'),

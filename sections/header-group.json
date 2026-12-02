@@ -14,7 +14,7 @@
     "header": {
       "type": "dp-header",
       "settings": {
-        "menu": "main-menu",
+        "menu": "donpiton-main",
         "inline_links": 4,
         "show_children": true,
         "menu_lowercase": true,
