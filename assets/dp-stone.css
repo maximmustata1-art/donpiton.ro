@@ -542,11 +542,12 @@ html.dp-stone .dp-swatch__name { font-size: clamp(22px, 2.1vw, 30px); }
 html.dp-stone .dp-footer__wordmark { font-size: clamp(48px, calc((min(100vw, 1280px) - 2 * var(--dp-gutter)) / 4.6), 280px); }
 
 /* ---------- 3 Dec, late: the garden, black surfaces at 80%, wider gaps, the real python ----------
-   The page is a dark garden at night (the founder's photo, Content → Files → dp-garden-desktop.jpg,
-   and dp-garden-mobile.jpg cut tall for phones), fixed behind everything under a veil so the type
-   keeps its contrast. It sits under the leather pages' own texture and under the python. */
-html.dp-stone body[data-dp-scheme="dark"]::after {
-  content: "";
+   The page is a garden: the founder's photo at night (Content → Files → dp-garden-desktop.jpg, and
+   dp-garden-mobile.jpg cut tall for phones) or in daylight (dp-garden-day-*.jpg), fixed behind
+   everything under a veil so the type keeps its contrast. dp-garden.js lets it drift slower than
+   the page and lays leaves in front of the page. It sits under the leather pages' own texture and
+   under the python. */
+.dp-garden {
   position: fixed;
   top: 0;
   left: 0;
@@ -554,7 +555,16 @@ html.dp-stone body[data-dp-scheme="dark"]::after {
   height: 100vh;
   height: 100lvh; /* the tallest the screen gets: no jump when a phone's address bar slides away */
   z-index: -3;
+  overflow: hidden;
   pointer-events: none;
+  background-color: var(--dp-bg);
+}
+.dp-garden__img {
+  position: absolute;
+  top: 0;
+  left: -1.5%;
+  right: -1.5%;
+  height: 116%; /* the room it drifts through */
   background-color: var(--dp-bg);
   background-image:
     linear-gradient(to bottom, rgb(7 6 5 / .5), rgb(7 6 5 / .22) 28%, rgb(7 6 5 / .26) 72%, rgb(7 6 5 / .6)),
@@ -565,9 +575,10 @@ html.dp-stone body[data-dp-scheme="dark"]::after {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  will-change: transform;
 }
 @media (max-width: 749px), (orientation: portrait) and (max-width: 1100px) {
-  html.dp-stone body[data-dp-scheme="dark"]::after {
+  .dp-garden__img {
     background-image:
       linear-gradient(to bottom, rgb(7 6 5 / .5), rgb(7 6 5 / .22) 28%, rgb(7 6 5 / .26) 72%, rgb(7 6 5 / .6)),
       var(--dp-garden-m, var(--dp-garden-d, none));
@@ -576,8 +587,65 @@ html.dp-stone body[data-dp-scheme="dark"]::after {
       var(--dp-garden-m, var(--dp-garden-d, none));
   }
 }
-@media print { html.dp-stone body::after { display: none; } }
-@media (forced-colors: active) { html.dp-stone body::after { display: none; } }
+/* the garden in daylight, under a pale stone veil so the dark type reads */
+html.dp-stone[data-dp-mode="day"] .dp-garden__img {
+  background-image:
+    linear-gradient(to bottom, rgb(232 228 221 / .64), rgb(232 228 221 / .44) 28%, rgb(232 228 221 / .48) 72%, rgb(232 228 221 / .68)),
+    var(--dp-garden-day-d, none);
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 64%, transparent), color-mix(in srgb, var(--dp-bg) 44%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 48%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 68%, transparent)),
+    var(--dp-garden-day-d, none);
+}
+@media (max-width: 749px), (orientation: portrait) and (max-width: 1100px) {
+  html.dp-stone[data-dp-mode="day"] .dp-garden__img {
+    background-image:
+      linear-gradient(to bottom, rgb(232 228 221 / .64), rgb(232 228 221 / .44) 28%, rgb(232 228 221 / .48) 72%, rgb(232 228 221 / .68)),
+      var(--dp-garden-day-m, var(--dp-garden-day-d, none));
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 64%, transparent), color-mix(in srgb, var(--dp-bg) 44%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 48%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 68%, transparent)),
+      var(--dp-garden-day-m, var(--dp-garden-day-d, none));
+  }
+}
+/* pages that are always light (the Runway) keep their own plain ground */
+html[data-dp-mode-fixed] :is(.dp-garden, .dp-leaves) { display: none; }
+@media print { :is(.dp-garden, .dp-leaves) { display: none; } }
+@media (forced-colors: active) { :is(.dp-garden, .dp-leaves) { display: none; } }
+
+/* leaves in front of the page: above the content, under the header, menu, drawers and toasts */
+.dp-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dp-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+  filter: drop-shadow(14px 22px 16px rgb(0 0 0 / .5));
+}
+html.dp-stone[data-dp-mode="day"] .dp-leaf { filter: drop-shadow(12px 20px 16px rgb(40 34 20 / .32)); }
+@media (max-width: 749px) {
+  .dp-leaf { filter: drop-shadow(8px 12px 9px rgb(0 0 0 / .5)); }
+  html.dp-stone[data-dp-mode="day"] .dp-leaf { filter: drop-shadow(7px 11px 9px rgb(40 34 20 / .32)); }
+}
+.dp-leaf__turn { width: 100%; height: 100%; }
+.dp-leaf__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dp-leaf__img { animation: dp-leaf-sway 7s ease-in-out infinite alternate; }
+  @keyframes dp-leaf-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+}
+
 /* the vault's page around its stage shows the garden too */
 html.dp-stone .dpv { background: transparent; }
 
@@ -607,4 +675,133 @@ html.dp-stone body[data-dp-scheme="dark"] .dp-python {
 }
 @media (max-width: 749px) {
   html.dp-stone body[data-dp-scheme="dark"] .dp-python { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .55)); }
+}
+
+/* ---------- Day mode (3 Dec, night): the Stone light pages over the garden in daylight ----------
+   dp-garden.js and the script at the top of <body> switch html[data-dp-mode] and the body's scheme;
+   these rules undo the parts of the dark design that are not tied to the dark scheme. */
+html.dp-stone[data-dp-mode="day"] .dp-header--light .dp-header__bar {
+  background: rgb(232 228 221 / .88);
+  background: color-mix(in srgb, var(--dp-bg) 88%, transparent);
+  color: #141210;
+}
+/* the leather pages in daylight: their pale colours and textures */
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather="croc"] { --dp-bg: #dde3dc; --dp-leather-tex: var(--dp-tex-croc-light); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather="lzrd"] { --dp-bg: #d8e2e2; --dp-leather-tex: var(--dp-tex-lizard-light); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather="ostrich"] { --dp-bg: #e4d6c1; --dp-leather-tex: var(--dp-tex-ostrich-light); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather="python"] { --dp-bg: #ddd4c4; --dp-leather-tex: var(--dp-tex-python-light); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather="embossed"] { --dp-bg: #e6e2dc; --dp-leather-tex: var(--dp-tex-pebble-light); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-leather] :is(.dp-col, .dp-rel) { --c-media: rgb(220 215 207 / .8); --c-panel: rgba(242, 239, 234, .98); }
+/* pale surfaces at 80% too, so the garden shows through */
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-glass, .dpg-glass) { background-color: rgb(242 239 234 / .8); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-placeholder, .dp-gal__placeholder, .dp-pcard__media, .dp-gal__slide, .dp-gal__rail, .dp-gal__thumb, .dpv-stage) { background-color: rgb(220 215 207 / .8); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-media: rgb(220 215 207 / .8); }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] .dp-tile__media { background: rgb(17 17 17 / .8); }
+/* quieter type is a shade darker by day, so it holds against the leaves */
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] { --dp-fg-muted: #3d3832; --dp-fg-faint: #57514a; }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-mute: #3d3832; }
+html.dp-stone[data-dp-mode="day"] .dp-pdp { --p-mute: rgb(var(--dp-ink-rgb) / .84); }
+/* dark type crossing the garden keeps its contrast with a pale halo; text on dark films, bands and tiles keeps its own */
+html.dp-stone[data-dp-mode="day"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, span, a, label, small):not(:where(.dp-hero, .dp-leather, .dp-swatch, .dp-tile__media, .dpv, .dp-btn, .dpg-btn, .dp-atc) *):not(:is(.dp-btn, .dpg-btn, .dp-atc)) {
+  text-shadow: 0 0 2px rgb(242 239 234 / .95), 0 0 10px rgb(242 239 234 / .95), 0 0 22px rgb(242 239 234 / .8);
+}
+/* the product's details sit on a pale panel by day, over the busiest part of the garden */
+html.dp-stone[data-dp-mode="day"] .dp-pdp__info-inner {
+  padding: 24px;
+  border-radius: 4px;
+  background: rgb(242 239 234 / .8);
+  box-shadow: 0 10px 30px -24px rgb(40 30 20 / .45);
+}
+@media (max-width: 749px) { html.dp-stone[data-dp-mode="day"] .dp-pdp__info-inner { padding: 18px 16px; } }
+/* the python in daylight: solid, a warmer, lighter shadow */
+html.dp-stone[data-dp-mode="day"] .dp-python {
+  opacity: .96;
+  filter: drop-shadow(0 10px 10px rgb(40 34 20 / .38));
+}
+@media (max-width: 749px) {
+  html.dp-stone[data-dp-mode="day"] .dp-python { filter: drop-shadow(0 6px 6px rgb(40 34 20 / .38)); }
+}
+
+/* switching night and day cross-fades the whole page, without the page-to-page slide */
+html.dp-mode-switch .dp-python { view-transition-name: none; } /* it stays under the page while the light changes */
+html.dp-mode-switch::view-transition-old(root) { animation: dp-mode-out .7s ease both; }
+html.dp-mode-switch::view-transition-new(root) { animation: dp-mode-in .7s ease both; }
+@keyframes dp-mode-out { to { opacity: 0; } }
+@keyframes dp-mode-in { from { opacity: 0; } }
+
+/* ---------- The menu: the garden behind it, half blurred, under a dark veil for the white type ---------- */
+html.dp-stone .dp-menu::before {
+  inset: -32px;
+  opacity: 1;
+  background-image: linear-gradient(rgb(5 5 5 / .42), rgb(5 5 5 / .62)), var(--dp-garden-d, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(9px);
+}
+html.dp-stone[data-dp-mode="day"] .dp-menu::before { background-image: linear-gradient(rgb(5 5 5 / .5), rgb(5 5 5 / .64)), var(--dp-garden-day-d, none); }
+@media (max-width: 749px), (orientation: portrait) and (max-width: 1100px) {
+  html.dp-stone .dp-menu::before { background-image: linear-gradient(rgb(5 5 5 / .42), rgb(5 5 5 / .62)), var(--dp-garden-m, var(--dp-garden-d, none)); }
+  html.dp-stone[data-dp-mode="day"] .dp-menu::before { background-image: linear-gradient(rgb(5 5 5 / .5), rgb(5 5 5 / .64)), var(--dp-garden-day-m, var(--dp-garden-day-d, none)); }
+}
+html.dp-stone .dp-menu__top { background: linear-gradient(to bottom, rgb(5 5 5 / .6) 55%, rgb(5 5 5 / 0)); }
+
+/* ---------- The night / day switch: an icon in the header bar, "Night / Day" in the menu ---------- */
+.dp-mode[hidden] { display: none !important; }
+.dp-mode { display: inline-flex; align-items: center; }
+.dp-mode__icon {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.dp-mode__icon svg { width: 18px; height: 18px; }
+.dp-mode__icon:hover { color: var(--dp-accent); }
+.dp-mode__icon:focus-visible, .dp-mode__opt:focus-visible { outline: 2px solid var(--dp-accent); outline-offset: 2px; }
+/* it shows where it takes you: the sun at night, the moon by day */
+html[data-dp-mode="night"] .dp-mode__moon, html[data-dp-mode="day"] .dp-mode__sun { display: none; }
+.dp-mode__pair { display: inline-flex; align-items: center; gap: 10px; }
+.dp-mode--bar .dp-mode__pair { display: none; }
+.dp-mode--menu .dp-mode__icon { display: none; }
+.dp-mode__opt {
+  appearance: none;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  opacity: .6;
+  cursor: pointer;
+}
+.dp-mode__opt[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-decoration-color: var(--dp-accent); text-underline-offset: 5px; }
+.dp-mode__sep { opacity: .4; }
+/* in the menu it stands in the top bar, next to Close, at every width */
+.dp-mode--menu { margin-left: auto; margin-right: clamp(20px, 3vw, 36px); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #fff; }
+/* the menu stays dark by day: its logo plate too */
+html.dp-stone[data-dp-mode="day"] .dp-menu { --dp-logo-color: #fff; }
+html.dp-stone[data-dp-mode="day"] .dp-menu .dp-logo-pill {
+  background-color: var(--dp-saddle);
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  border-color: var(--dp-edge);
+  box-shadow: inset 0 0 0 3px var(--dp-saddle), inset 0 0 0 4px var(--dp-edge);
+  color: #fff;
+}
+
+/* ---------- "Shop by piece": one size for every name, from the width of its tile ----------
+   Sized so the longest name ("wallets & phone cases") sits on one line inside the stitching on
+   screens with four or three tiles a row; on phones the long names break in two and still clear
+   the stitching. A longer name (another language) wraps instead of running over. */
+.dp-swatches--types .dp-swatch { container-type: inline-size; }
+html.dp-stone .dp-swatches--types .dp-swatch__name { font-size: min(30px, calc(9.2cqi - 3px)); overflow-wrap: normal; hyphens: none; }
+@media (max-width: 749px) {
+  html.dp-stone .dp-swatches--types .dp-swatch__name { font-size: min(26px, calc(15.8cqi - 5px)); }
 }

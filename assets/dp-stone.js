@@ -1,11 +1,12 @@
 /* ==========================================================================
    don piton — Stone finish behaviour
-   1. The python. It lies on the page itself, head down, on a winding path that runs down the
-      page: the curve real snakes trace, with bends of changing depth. When the visitor scrolls,
-      the page carries it like a floor; it then crawls forward along its own path, at a python's
-      pace, to its resting place on screen. Every part of the body passes through the same points
-      of the path, so it never slides sideways or backwards. Once out of sight it is laid again
-      just above the top of the screen and crawls back in, head first.
+   1. The python. It lies on the page itself and crawls the way real snakes do: the head steers
+      along the curve snakes trace (bends of changing depth) and the body follows the trail the head
+      leaves, so no part of it ever slides sideways. When the visitor scrolls down, the page carries
+      it like a floor and it crawls after, at a python's pace, head down, to rest low on the screen.
+      Scrolled back up, it turns round in a tight loop and slithers up to rest high on the screen.
+      Left out of sight by a long, fast scroll, it is laid again just beyond the edge it comes in
+      from and crawls back into view head first.
       The body is a cylinder wrapped in the real skin (a photo from the store's Files, only its
       upper half showing, lit from above): a narrow neck, a long heavy middle, a short fine tail.
       The head is a photo whose own neck fades into the body. At rest it flicks its tongue now
@@ -61,22 +62,31 @@
   const HEAD_AXIS = 0.518; // the photo's centre line, down from its top edge
   const STEP = 3;          // length of one slice of the body, px
   const OVERLAP = 2.5;     // each slice runs this far into the next, so bends leave no gaps
-  const DS = 2;            // spacing of the path's points, px
+  const DS = 2;            // spacing of the points of the trail the head leaves, px
 
   let W = 0; let H = 0; let dpr = 1;
   let CW = 0;              // canvas width in CSS px: a column in the middle of the screen
   let G = 0; let GM = 0;   // the thickest girth, and the baked strip's height
   let L = 0;               // body length, neck to tail tip
   let HS = 0; let NECK = 0; // the head photo's size, and the girth where it joins
-  let LAMBDA = 0; let XMAX = 0; let VMAX = 0; let restY = 0;
+  let LAMBDA = 0; let XMAX = 0; let VMAX = 0; let RMIN = 0;
+  let restDown = 0; let restUp = 0; let FLIP = 0;
   let baked = false; let headOK = false;
 
-  // the path, in page coordinates: a point every DS px along it, extended down the page as needed
-  let PX = new Float32Array(4096); let PY = new Float32Array(4096); let pn = 0;
-  let gx = 0; let gy = 0; let gph = 0; let gs = 0;
+  // the trail: the head leaves a point every DS px of its way, in page coordinates; the body lies
+  // along the newest of them, so every part of it passes through the same points as the head did
+  let TN = 0; let TX = new Float32Array(0); let TY = new Float32Array(0);
+  let tHead = 0;           // index of the newest point
+  let acc = 0;             // how far the head has gone since the newest point
 
-  // the snake: how far along the path its head is, and how fast it is crawling (px per ms)
-  let sHead = 0; let vel = 0;
+  // the head: where it is (page coordinates), where it points, and where it is going
+  let hx = 0; let hy = 0; let ang = Math.PI / 2;
+  let dir = 1;             // 1: down the page, -1: up the page
+  let turning = 0;         // while it turns round: the side it turns to (1 or -1)
+  let travelled = 0; let phase = 0;
+  let vel = 0;             // speed along the trail, px per ms
+  let seen = true;         // whether any of it was on screen at the last frame
+  let relayedAt = -1e9;
   let raf = 0; let lastT = 0; let lastSy = NaN;
   let tongueAt = -1; let tongueN = 0; let tongueTimer = 0; let moving = false;
 
@@ -97,11 +107,20 @@
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const smooth = (t) => t * t * (3 - 2 * t);
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const css = (name, fallback) => getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
   const still = () => qaAt === qaAt || reduced();
   const scrollPos = () => (qaAt === qaAt ? qaAt : (reduced() ? 0 : window.scrollY));
   // slow, smooth variation from three sines with unrelated periods: no two bends are alike
   const wobble = (x, a, b, c) => Math.sin(x * a + 1.3) * 0.5 + Math.sin(x * b + 4.1) * 0.3 + Math.sin(x * c + 2.2) * 0.2;
+
+  function rests() {
+    const small = W < 750;
+    // heading down it rests low on the screen, body trailing up; heading up it rests high
+    restDown = qaY === qaY ? qaY : H * (small ? 0.76 : 0.78);
+    restUp = H * (small ? 0.32 : 0.3);
+    FLIP = H * 0.1; // how far the visitor must scroll back before it turns round
+  }
 
   function geometry() {
     W = window.innerWidth; H = window.innerHeight;
@@ -115,52 +134,73 @@
     NECK = HS * 0.3;
     LAMBDA = G * (small ? 11 : 10);
     XMAX = G * (small ? 1.25 : 1.4);
+    RMIN = G * 1.25;               // its tightest bend: a turn round takes about four girths
     VMAX = (LAMBDA * 1.25) / 1000; // at most about one and a quarter bends a second: a python's pace
-    restY = qaY === qaY ? qaY : H * (small ? 0.76 : 0.78);
-    CW = Math.ceil(2 * (XMAX * 1.3 + HS * 0.85) + 16);
+    rests();
+    CW = Math.ceil(2 * (Math.max(XMAX * 1.3, RMIN * 2 + G * 0.2) + HS * 0.85) + 16);
     canvas.style.width = CW + 'px';
     canvas.style.height = H + 'px';
     canvas.style.marginLeft = -(CW / 2) + 'px';
     canvas.width = Math.round(CW * dpr);
     canvas.height = Math.round(H * dpr);
-    // a new path, starting well above the page so the tail always has somewhere to lie
-    pn = 0; gx = CW / 2; gy = -(L + H) * 1.2; gph = 0; gs = 0;
-    PX[0] = gx; PY[0] = gy; pn = 1;
+    TN = Math.ceil((L + STEP * 2) / DS) + 8;
+    TX = new Float32Array(TN); TY = new Float32Array(TN);
   }
 
-  // the path a snake makes: its heading swings either side of straight down (a serpenoid, the
-  // curve real snakes trace), with bends of changing depth and length, and drifts back to the
-  // middle of the screen so it never wanders out of its column
-  function stepPath() {
-    if (pn === PX.length) {
-      const nx = new Float32Array(PX.length * 2); nx.set(PX); PX = nx;
-      const ny = new Float32Array(PY.length * 2); ny.set(PY); PY = ny;
+  // the head steers like a crawling snake: its heading swings either side of the way it is going
+  // (the serpenoid curve real snakes trace), with bends of changing depth and length, drifting back
+  // to the middle of the screen so it never leaves its column. Asked to go the other way, it turns
+  // round in a tight loop toward the middle and the body follows the loop.
+  function steer(ds) {
+    phase += (Math.PI * 2 * ds) / (LAMBDA * (1 + 0.22 * wobble(travelled / LAMBDA, 0.31, 0.53, 0.97)));
+    const amp = 0.66 + 0.3 * wobble(travelled / LAMBDA, 0.19, 0.37, 0.71);
+    const base = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const want = base + clamp(-amp * Math.sin(phase) + (0.55 * dir * (hx - CW / 2)) / XMAX, -1.15, 1.15);
+    const off = wrap(want - ang);
+    const most = ds / RMIN;
+    if (turning) {
+      if (Math.abs(off) < 0.4) turning = 0;
+      else { ang = wrap(ang + turning * most); return; }
     }
-    const k = gs / LAMBDA;
-    const lam = LAMBDA * (1 + 0.22 * wobble(k, 0.31, 0.53, 0.97));
-    const amp = 0.66 + 0.3 * wobble(k, 0.19, 0.37, 0.71); // radians either side
-    gph += (Math.PI * 2 * DS) / lam;
-    const th = clamp(amp * Math.sin(gph) - (0.55 * (gx - CW / 2)) / XMAX, -1.15, 1.15);
-    gx += Math.sin(th) * DS; gy += Math.cos(th) * DS; gs += DS;
-    PX[pn] = gx; PY[pn] = gy; pn++;
+    ang = wrap(ang + clamp(off, -most, most));
   }
-  function extendTo(y) { while (PY[pn - 1] < y) stepPath(); }
+  function record() {
+    tHead = (tHead + 1) % TN;
+    TX[tHead] = hx; TY[tHead] = hy;
+    acc = 0;
+  }
+  function advance(dist) {
+    while (dist > 1e-6) {
+      const ds = Math.min(dist, DS - acc, DS / 2);
+      steer(ds);
+      hx += Math.cos(ang) * ds; hy += Math.sin(ang) * ds;
+      travelled += ds; acc += ds; dist -= ds;
+      if (acc >= DS - 1e-6) record();
+    }
+  }
+  // lays the whole snake down at once, head at page height y, going the way d
+  function lay(y, d) {
+    dir = d; turning = 0;
+    hx = CW / 2; hy = 0; ang = d > 0 ? Math.PI / 2 : -Math.PI / 2;
+    acc = 0; tHead = 0; TX[0] = hx; TY[0] = hy;
+    advance(L + STEP * 2 + DS * 4);
+    const dy = y - hy;
+    for (let i = 0; i < TN; i++) TY[i] += dy;
+    hy = y;
+  }
   let ax = 0; let ay = 0;
-  function at(s) { // the point at distance s along the path, into ax / ay
-    const f = s / DS;
-    while (f > pn - 2) stepPath();
-    let i = Math.floor(f);
-    if (i < 0) i = 0; else if (i > pn - 2) i = pn - 2;
-    const t = f - i;
-    ax = PX[i] + (PX[i + 1] - PX[i]) * t;
-    ay = PY[i] + (PY[i + 1] - PY[i]) * t;
-  }
-  function sOfY(y) { // the distance along the path at which it reaches page height y
-    extendTo(y + 4);
-    let lo = 0; let hi = pn - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (PY[m] < y) lo = m; else hi = m; }
-    const t = clamp((y - PY[lo]) / ((PY[hi] - PY[lo]) || 1), 0, 1);
-    return (lo + t) * DS;
+  function bodyAt(u) { // the point of the body u px behind the head, into ax / ay
+    if (u <= acc) {
+      const t = acc > 0 ? u / acc : 0;
+      ax = hx + (TX[tHead] - hx) * t; ay = hy + (TY[tHead] - hy) * t;
+      return;
+    }
+    const k = (u - acc) / DS;
+    let i = Math.floor(k);
+    if (i > TN - 2) i = TN - 2;
+    const t = Math.min(1, k - i);
+    const a = (tHead - i + TN) % TN; const b = (a - 1 + TN) % TN;
+    ax = TX[a] + (TX[b] - TX[a]) * t; ay = TY[a] + (TY[b] - TY[a]) * t;
   }
 
   // girth along the body, d from the neck (0) to the tail tip (L): a narrow neck that swells over
@@ -330,20 +370,22 @@
     ctx.stroke();
   }
 
+
   function draw(sy) {
     if (sy === undefined) sy = scrollPos();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!baked) return;
-    // the body, from the neck back to the tail tip, one short slice of the baked strip at a time;
-    // every slice lies on the path, so the body only ever moves along it
-    at(sHead);
+    let any = false;
+    // the body, from the neck back to the tail tip, one short slice of the baked strip at a time,
+    // each laid along the trail
+    bodyAt(0);
     let x0 = ax; let y0 = ay - sy;
     for (let u = 0; u < L; u += STEP) {
-      at(sHead - u - STEP);
+      bodyAt(u + STEP);
       const x1 = ax; const y1 = ay - sy;
-      if (y0 < -GM * 2 && y1 < -GM * 2) break; // the rest of the tail is above the screen
-      if (Math.min(y0, y1) < H + GM) {
+      if (Math.max(y0, y1) > -GM && Math.min(y0, y1) < H + GM) {
+        any = true;
         const dx = x1 - x0; const dy = y1 - y0;
         const len = Math.hypot(dx, dy) || 1;
         const c = dx / len; const s = dy / len;
@@ -353,19 +395,18 @@
       }
       x0 = x1; y0 = y1;
     }
-    // the head: it looks a little ahead, into the next bend, before the body follows
-    at(sHead);
-    const hx = ax; const hy = ay - sy;
-    if (hy < -HS || hy > H + HS) return;
-    at(sHead + HS * 0.35); const fx = ax; const fy = ay;
-    at(sHead - HS * 0.12);
-    const ang = Math.atan2(fy - ay, fx - ax);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.translate(hx, hy);
-    ctx.rotate(ang);
-    if (tongueAt >= 0) drawTongue(performance.now() - tongueAt);
-    if (headOK) ctx.drawImage(headCv, -HS * HEAD_JOIN, -HS * HEAD_AXIS, HS, HS);
-    else drawFallbackHead();
+    // the head, pointing where it is going
+    const y = hy - sy;
+    if (y > -HS && y < H + HS) {
+      any = true;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.translate(hx, y);
+      ctx.rotate(ang);
+      if (tongueAt >= 0) drawTongue(performance.now() - tongueAt);
+      if (headOK) ctx.drawImage(headCv, -HS * HEAD_JOIN, -HS * HEAD_AXIS, HS, HS);
+      else drawFallbackHead();
+    }
+    seen = any;
   }
 
   // at rest it tastes the air now and then: a flick every few seconds, sometimes two
@@ -373,9 +414,8 @@
     clearTimeout(tongueTimer);
     if (still() || document.hidden) return;
     tongueTimer = setTimeout(() => {
-      at(sHead);
-      const y = ay - scrollPos();
-      if (vel > 0 || y < H * 0.1 || y > H - HS * 0.5) { planTongue(); return; }
+      const y = hy - scrollPos();
+      if (vel > 0 || turning || y < H * 0.24 || y > H - HS * 0.5) { planTongue(); return; }
       tongueAt = performance.now(); tongueN = Math.random() < 0.35 ? 2 : 1;
       kick();
     }, 2600 + Math.random() * 4800);
@@ -386,22 +426,30 @@
     const dt = Math.min(50, lastT ? t - lastT : 16); lastT = t;
     const sy = scrollPos();
     if (!still()) {
-      // it crawls toward its resting place on screen, at its own pace, never backwards
-      const gap = sOfY(sy + restY) - sHead;
-      const want = gap > 0.5 ? Math.min(VMAX, gap / 320) : 0;
+      // where on the page its head wants to be; scrolled back far enough, it turns round
+      let ahead = (sy + (dir > 0 ? restDown : restUp) - hy) * dir;
+      if (ahead < -FLIP) {
+        dir = -dir;
+        turning = (hx - CW / 2) * Math.sin(ang) >= 0 ? 1 : -1; // round toward the middle
+        ahead = (sy + (dir > 0 ? restDown : restUp) - hy) * dir;
+      }
+      // it crawls at its own pace and slows as it arrives; a turn, once begun, is finished
+      let want = ahead > 0.5 ? Math.min(VMAX, ahead / 320) : 0;
+      if (turning) want = Math.max(want, VMAX * 0.35);
       vel += (want - vel) * (1 - Math.exp(-dt / 200));
       if (want === 0 && vel < 0.004) vel = 0;
-      sHead += vel * dt;
-      // out of sight, left behind above the screen or carried off below it, it is laid again just
-      // above the top of the screen and crawls back in, head first
-      at(sHead);
-      let gone = ay - sy < -HS * 1.4;
-      if (!gone) { at(sHead - L); gone = ay - sy > H + GM; }
-      if (gone) { sHead = sOfY(sy - HS * 1.15); vel = Math.min(VMAX, vel); }
+      if (vel > 0) advance(vel * dt);
+      // left out of sight (a long, fast scroll), it is laid again just beyond the edge it comes in
+      // from, and crawls back into view head first
+      if (!seen && ahead > 0 && t - relayedAt > 1500) {
+        lay(dir > 0 ? sy - HS * 0.9 : sy + H + HS * 0.9, dir);
+        vel = Math.min(VMAX, Math.max(vel, VMAX * 0.5));
+        relayedAt = t;
+      }
       if (vel > 0) { tongueAt = -1; moving = true; } else if (moving) { moving = false; planTongue(); }
     }
     draw(sy);
-    let more = vel > 0 || sy !== lastSy;
+    let more = vel > 0 || turning !== 0 || sy !== lastSy;
     lastSy = sy;
     if (tongueAt >= 0) {
       if (t - tongueAt < TONGUE_MS) more = true;
@@ -418,7 +466,7 @@
     // while the skin photo is on its way, wait for it rather than paint a stand-in first
     if (!skin.strip || ready(skin.strip) || skin.strip.failed) bake(); else baked = false;
     bakeHead();
-    sHead = sOfY(scrollPos() + restY);
+    lay(scrollPos() + restDown, 1);
     vel = 0; lastSy = NaN;
     draw();
     planTongue();
@@ -435,13 +483,13 @@
       clearTimeout(rt);
       rt = setTimeout(() => {
         // phones resize the viewport when the address bar slides; only the height changes, so
-        // keep the body and the path and follow the new height
+        // keep the body where it lies and follow the new height
         if (window.innerWidth === lastW && Math.abs(window.innerHeight - H) < 140) {
           H = window.innerHeight;
-          restY = qaY === qaY ? qaY : H * (W < 750 ? 0.76 : 0.78);
+          rests();
           canvas.style.height = H + 'px';
           canvas.height = Math.round(H * dpr);
-          if (still()) sHead = sOfY(scrollPos() + restY);
+          if (still()) lay(scrollPos() + restDown, 1);
           draw();
           kick();
           return;
