@@ -3,6 +3,9 @@
    Port of the 1Brain mechanics: LiquidVideoCanvas (scroll-scrubbed film),
    ProgressiveBlur, ScrambleIn, ScrambleText (hover decode), desktop-only Lenis.
    ONE init guard, ONE requestAnimationFrame loop (Lenis raf + scrub + hero fx).
+   Stone finish: the film is not scrubbed. It plays once when the page opens and holds its
+   last frame, and plays again when the hero comes back into view; no seeking and no blur
+   while scrolling, which kept the page from scrolling smoothly.
    ========================================================================== */
 (() => {
   'use strict';
@@ -130,6 +133,8 @@
       // scrub state
       this.smoothed = 0; this.isSeeking = false; this.nextSeekTime = null; this.errors = 0; this.aborted = false;
       this.listeners = [];
+      // play once instead of scrubbing (Stone finish, or data-dp-film-mode="play")
+      this.playMode = root.dataset.dpFilmMode === 'play' || document.documentElement.classList.contains('dp-stone');
 
       this.lines = [...root.querySelectorAll('[data-dp-scramble]')]
         .map((el) => new ScrambleIn(el, parseFloat(el.dataset.delay || '0'), () => this.progress));
@@ -160,7 +165,30 @@
       // The film is attached here, not in the HTML: never for data-saver visitors (they keep the still).
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (v && ((conn && conn.saveData) || !v.dataset.src)) { v.remove(); this.video = null; v = null; }
-      if (v) {
+      if (v && this.playMode) {
+        v.muted = true;
+        v.loop = false;
+        v.preload = 'auto';
+        v.src = v.dataset.src;
+        v.hidden = false;
+        this.on(v, 'error', () => { this.aborted = true; v.hidden = true; this.film.classList.remove('has-video'); if (!this.started) this.startEntrance(); });
+        // the still steps aside once the first frame is ready
+        this.on(v, 'loadeddata', () => this.film.classList.add('has-video'));
+        const ready = () => { if (v.readyState >= 3) this.startEntrance(); };
+        ['loadeddata', 'canplay', 'canplaythrough'].forEach((e) => this.on(v, e, ready));
+        this.safety = window.setTimeout(() => this.startEntrance(), SAFETY_TIMEOUT);
+        ready();
+        // play again when the hero comes back after it has been scrolled out of view
+        if ('IntersectionObserver' in window) {
+          let away = false;
+          this.io = new IntersectionObserver((entries) => {
+            const e = entries[entries.length - 1];
+            if (!e.isIntersecting) { away = true; return; }
+            if (away && this.started && !this.aborted) { away = false; this.playFilm(true); }
+          }, { threshold: 0 });
+          this.io.observe(this.root);
+        }
+      } else if (v) {
         v.preload = 'auto';
         v.src = v.dataset.src;
         v.hidden = false;
@@ -181,11 +209,20 @@
       }
     }
 
+    playFilm(fromStart) {
+      const v = this.video;
+      if (!v || this.aborted) return;
+      try { if (fromStart) v.currentTime = 0; } catch (e) { /* not seekable yet: play from where it is */ }
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { /* autoplay refused (power saving): the first frame stays */ });
+    }
+
     startEntrance() {
       if (this.started) return; // fires once
       this.started = true;
       window.clearTimeout(this.safety);
       this.film.classList.add('is-started');
+      if (this.playMode) this.playFilm(false);
       let done = false;
       const finish = () => { if (done) return; done = true; this.entered(); };
       this.on(this.film, 'transitionend', (e) => { if (e.target === this.film && e.propertyName === 'opacity') finish(); });
@@ -238,7 +275,7 @@
       // Nothing to do while the page is still and the film has caught up with the scroll position.
       const y = window.scrollY, vh = window.innerHeight;
       const v0 = this.video;
-      const settled = !v0 || this.aborted || !isFinite(v0.duration) || !v0.duration ||
+      const settled = this.playMode || !v0 || this.aborted || !isFinite(v0.duration) || !v0.duration ||
         Math.abs(this.getScrubProgress() * v0.duration - this.smoothed) < 0.004;
       if (y === this.lastY && vh === this.lastVh && settled && !this.isSeeking && this.nextSeekTime === null && this.framed) return;
       this.lastY = y; this.lastVh = vh; this.framed = true;
@@ -247,15 +284,16 @@
       this.progress = hp;
 
       // --- film: blur + scale written straight to the element style (never React-style state) ---
-      const sp = this.getScrubProgress();
+      // (play mode: the film is left alone while scrolling)
+      const sp = this.playMode ? 0 : this.getScrubProgress();
       const blur = sp < 0.5 ? sp * 10 : 5 + (sp - 0.5) * 100; // 0→5px, then 5→55px
       const scale = 1.03 + sp * 0.08;                          // 1.03 → 1.11
-      const fx = (this.video && !this.aborted) ? this.video : this.still;
+      const fx = this.playMode ? null : (this.video && !this.aborted) ? this.video : this.still;
       if (fx) {
         this.write(fx, 'f', 'filter', 'blur(' + blur.toFixed(2) + 'px)');
         this.write(fx, 't', 'transform', 'scale(' + scale.toFixed(4) + ')');
       }
-      const v = this.video;
+      const v = this.playMode ? null : this.video;
       if (v && !this.aborted) {
         const duration = v.duration;
         if (duration && isFinite(duration)) {
@@ -285,6 +323,7 @@
     destroy() {
       this.listeners.forEach(([t, ty, fn, o]) => t.removeEventListener(ty, fn, o));
       this.listeners = [];
+      if (this.io) { this.io.disconnect(); this.io = null; }
       window.clearTimeout(this.safety);
       window.clearTimeout(this.fallbackTimer);
       this.lines.forEach((l) => l.destroy());
