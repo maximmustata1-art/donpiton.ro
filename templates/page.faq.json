@@ -166,7 +166,7 @@
           "type": "item",
           "settings": {
             "question": "Which materials do you use?",
-            "answer": "<p>Python, crocodile, ostrich and lizard, and for some pieces cowhide with a pressed pattern. Every product names its material on its page, and pressed cowhide is always called what it is.</p>"
+            "answer": "<p>Python, crocodile, ostrich and lizard, and for a few pieces cowhide pressed with an exotic grain. Every piece is presented under the full name of its skin, so you choose with a connoisseur's certainty.</p>"
           }
         },
         "b24": {
@@ -221,7 +221,7 @@
           "type": "item",
           "settings": {
             "question": "How do I know which material I will receive?",
-            "answer": "<p>Every product names its material on its page, and pressed cowhide is always called what it is.</p>"
+            "answer": "<p>On every product page the skin is named with the precision it deserves: genuine python, crocodile, ostrich or lizard, or cowhide pressed with an exotic grain.</p>"
           }
         },
         "b32": {
@@ -241,7 +241,7 @@
           "type": "item",
           "settings": {
             "question": "What does bespoke mean?",
-            "answer": "<p>Pieces made to order, to your measurements and wishes: material, colour, size, details. They are ordered separately, through a custom order, not through the store's cart.</p>"
+            "answer": "<p>Pieces made to order, to your measurements and wishes: the skin, the colour, the size, the details. They are commissioned separately, through a bespoke request rather than the store's cart. See the bespoke page for how it works.</p>"
           }
         },
         "b35": {

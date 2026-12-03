@@ -104,6 +104,17 @@
                       {%- if sub_clean != blank -%}<option value="{{ sub_clean | escape }}">{{ sub_clean | escape }}</option>{%- endif -%}
                     {%- endfor -%}
                   </select>
+                  {%- comment -%} /pages/contact?subject=Bespoke arrives with that subject chosen {%- endcomment -%}
+                  <script>
+                    (function () {
+                      var want = new URLSearchParams(location.search).get('subject');
+                      var sel = document.getElementById('dp-c-subject');
+                      if (!want || !sel) return;
+                      for (var i = 0; i < sel.options.length; i++) {
+                        if (sel.options[i].value.toLowerCase() === want.toLowerCase()) { sel.selectedIndex = i; break; }
+                      }
+                    })();
+                  </script>
                 </div>
               {%- endif -%}
             </div>

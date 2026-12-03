@@ -1,13 +1,16 @@
 # Founder inputs — what only you can supply or do
 
-Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Online Store → Themes → Customize.
+Updated 3 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Online Store → Themes → Customize.
 
 ## A. Blockers (the store cannot open, or breaks the law, without these)
 
-1. **Done 2 Dec: the store is active.** The new theme is on the store as **"don piton — Stone (preview)"** (Online Store → Themes → Preview). It is not published; the live store keeps its current theme until you say yes. Already set up for you: the product fields (namespace `donpiton`); the collections Croc, Ostrich, LZRD, Python, Embossed, Runway, The Vault, Jackets, Bags, Wallets & phone cases and Belts & others; the pages About, Guide, FAQ and Right of withdrawal; the menus "don piton main" (header), "don piton shop" and "don piton information" (footer). Your existing menus and pages were not changed.
+1. **Done 2 Dec: the store is active.** The new theme is on the store as **"don piton — Stone (preview)"** (Online Store → Themes → Preview). It is not published; the live store keeps its current theme until you say yes. Already set up for you: the product fields (namespace `donpiton`); the collections Croc, Ostrich, Lizard, Python, Embossed, Runway, The Vault, Jackets, Bags, Wallets & phone cases and Belts & others; the pages About, Guide, FAQ and Right of withdrawal; the menus "don piton main" (header), "don piton shop" and "don piton information" (footer). Your existing menus and pages were not changed.
    - **Delete the two old copies** of the theme, named "old copy (safe to delete)" (Online Store → Themes → … → Remove). They were intermediate uploads.
    - **Language:** English is the primary language and the theme's default; all page text is English. To add Romanian: Settings → Languages → add Romanian, then translate with Shopify's Translate & Adapt app. The earlier Romanian wording of every page is kept in the project history and can be pasted in.
    - **Logo: done.** Your original dp logo with the coiled snake is now every logo on the site and the browser-tab icon.
+   - **3 Dec:** new collections Bespoke, Men, Women and Kids (Men, Women and Kids are empty, as asked); "LZRD" the leather is now **Lizard** (the old address forwards to the new one); the capsule keeps the name LZRD Collection.
+   - **Ostrich gallery check:** the vanity cases and bowling bags in the new Ostrich gallery were generated as genuine ostrich. If any of them will be sold as embossed cowhide, tell me and they move to the Embossed page.
+   - **Display typeface:** Theme settings → Brand finish → Display typeface. It is set to Cormorant; any face from Shopify's library can be picked there.
    - **The Vault** is the archive of every piece: it lists every product, each one turnable in 360°, so the product cards elsewhere don't need it.
 2. **Company identification.** Theme editor → Theme settings → Trader identity (legal): legal company name, CUI, Nr. Reg. Com., registered address, contact email, contact phone. They show in the footer on every page and on the contact page; each line is hidden while empty. Put the same details in Settings → Policies → Contact information.
 3. **Withdrawal acknowledgement email.** The law requires you to email the customer an acknowledgement (content, date and time) without undue delay. Shopify's contact form only emails the store. Choose one of these:
@@ -23,7 +26,7 @@ Updated 2 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
    - `donpiton.lowest_price_30d` must be a **money** metafield. A reduction is shown only when it is higher than today's price.
    - A product whose variants have different prices never shows a reduction.
    - Set every product's **vendor** to "don piton". It appears on the product page and in search-engine data.
-   - **Put each piece in its leather collection and its piece collection** (Jackets, Bags, Wallets & phone cases, Belts & others): Croc, Ostrich, LZRD and Python hold only genuine skins; embossed pieces (e.g. the croc-look and ostrich-look vanity cases) go only in Embossed, whose page always says it is not exotic leather.
+   - **Put each piece in its leather collection and its piece collection** (Jackets, Bags, Wallets & phone cases, Belts & others): Croc, Ostrich, Lizard and Python hold only genuine skins; embossed pieces (e.g. the croc-look and ostrich-look vanity cases) go only in Embossed, whose page always says it is not exotic leather.
    - **Fill `donpiton.leather_type` (material) on every product.** It is the only source of the material shown on the product page and on Runway looks; the theme no longer guesses it from the product type, so a product without it shows no material at all.
    - Tick `donpiton.genuine_exotic` only for genuine python, crocodile, ostrich or lizard. The embossed vanity cases (brown and cream ostrich-look, pale pink croc-look) stay unticked.
 10. **Payments, shipping, taxes, markets** (Settings). Then:

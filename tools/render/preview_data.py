@@ -213,12 +213,17 @@ COLLECTIONS = [
      'description': '<p>Large, square scales laid in rows. Collector pieces.</p>', 'products': ['geanta-bowling', 'geanta-tote']},
     {'handle': 'ostrich', 'title': 'Ostrich', 'template_suffix': 'ostrich',
      'description': '<p>Known by the raised dots left by the feathers.</p>', 'products': ['geanta-rotunda']},
-    {'handle': 'lzrd', 'title': 'LZRD', 'template_suffix': 'lzrd',
-     'description': '<p>Small, fine scales, like beads. The LZRD capsule.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
+    {'handle': 'lizard', 'title': 'Lizard', 'template_suffix': 'lzrd',
+     'description': '<p>Lizard is exotic leather at its most refined: tiny, even scales set like a mosaic, with a quiet sheen that turns with the light.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
     {'handle': 'python', 'title': 'Python', 'template_suffix': 'python',
      'description': '<p>The skin that gave the house its name.</p>', 'products': ['jacheta-piele-piton', 'portofel-bifold']},
     {'handle': 'embossed', 'title': 'Embossed', 'template_suffix': 'embossed',
-     'description': '', 'products': ['geanta-rotunda']},
+     'description': '<p>Supple cowhide pressed with the grain of an exotic skin: the allure of crocodile or ostrich in a leather made for every day.</p>', 'products': ['geanta-rotunda']},
+    {'handle': 'bespoke', 'title': 'Bespoke', 'template_suffix': 'bespoke',
+     'description': '<p>A bespoke piece is made for one person. You choose the skin and its colour, the size and proportions, the lining, the hardware and the initials; we guide each choice and craft the piece to order, from the first sketch to the final stitch.</p>', 'products': []},
+    {'handle': 'men', 'title': 'Men', 'description': '', 'products': []},
+    {'handle': 'women', 'title': 'Women', 'description': '', 'products': []},
+    {'handle': 'kids', 'title': 'Kids', 'description': '', 'products': []},
     {'handle': 'jackets', 'title': 'Jackets', 'description': '', 'products': ['jacheta-piele-piton']},
     {'handle': 'bags', 'title': 'Bags', 'description': '', 'products': BAGS},
     {'handle': 'wallets-phone-cases', 'title': 'Wallets & phone cases', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
@@ -231,16 +236,26 @@ COLLECTIONS = [
 ]
 
 # list-collections page shows these (Shopify lists every published collection; 'all' is virtual)
-LISTED_COLLECTIONS = ['croc', 'ostrich', 'lzrd', 'python', 'embossed', 'runway', 'vault', 'lzrd-collection', 'jackets', 'bags', 'wallets-phone-cases', 'belts-others']
+LISTED_COLLECTIONS = ['croc', 'ostrich', 'lizard', 'python', 'embossed', 'runway', 'vault', 'lzrd-collection', 'bespoke', 'men', 'women', 'kids', 'jackets', 'bags', 'wallets-phone-cases', 'belts-others']
 
 # ----------------------------------------------------------------------------- menus
 LINKLISTS = {
     'donpiton-main': ('don piton main', [
         ('Croc', '/collections/croc'),
         ('Ostrich', '/collections/ostrich'),
-        ('LZRD', '/collections/lzrd'),
+        ('Lizard', '/collections/lizard'),
         ('Python', '/collections/python'),
         ('Embossed', '/collections/embossed'),
+        ('Pieces', '/collections/all', [
+            ('Men', '/collections/men'),
+            ('Women', '/collections/women'),
+            ('Kids', '/collections/kids'),
+            ('Jackets', '/collections/jackets'),
+            ('Bags', '/collections/bags'),
+            ('Wallets & phone cases', '/collections/wallets-phone-cases'),
+            ('Belts & others', '/collections/belts-others'),
+        ]),
+        ('Bespoke', '/collections/bespoke'),
         ('Runway', '/collections/runway'),
         ('The Vault', '/collections/vault'),
         ('About', '/pages/despre'),
@@ -248,13 +263,17 @@ LINKLISTS = {
     'donpiton-shop': ('don piton shop', [
         ('Croc', '/collections/croc'),
         ('Ostrich', '/collections/ostrich'),
-        ('LZRD', '/collections/lzrd'),
+        ('Lizard', '/collections/lizard'),
         ('Python', '/collections/python'),
         ('Embossed', '/collections/embossed'),
+        ('Men', '/collections/men'),
+        ('Women', '/collections/women'),
+        ('Kids', '/collections/kids'),
         ('Jackets', '/collections/jackets'),
         ('Bags', '/collections/bags'),
         ('Wallets & phone cases', '/collections/wallets-phone-cases'),
         ('Belts & others', '/collections/belts-others'),
+        ('Bespoke', '/collections/bespoke'),
     ]),
     'donpiton-info': ('don piton information', [
         ('About', '/pages/despre'),
@@ -290,6 +309,32 @@ FILES = {
     'dp-leather-python-2.png': (SHOPIFY_FILES + 'dp-leather-python-2.png?v=1796178122&width=1800', 2688, 1520, 'Python leather close-up'),
     'dp-python-skin-2.png': (SHOPIFY_FILES + 'dp-python-skin-2.png?v=1796178121&width=1800', 2688, 1152, 'Python skin from above'),
     'dp-python-head-2.png': (SHOPIFY_FILES + 'dp-python-head-2.png?v=1796178121&width=700', 2048, 2048, 'Python head from above'),
+    # 3 Dec: the leather galleries (AI-generated images) and the cowhide render
+    'dp-gal-croc-01.png': (SHOPIFY_FILES + 'dp-gal-croc-01.png?v=1796318551&width=1400', 1792, 2240, 'A woman in black lace holding the white crocodile dome bag in the desert'),
+    'dp-gal-croc-02.png': (SHOPIFY_FILES + 'dp-gal-croc-02.png?v=1796318551&width=1400', 1792, 2240, 'White crocodile dome bag on a travertine plinth'),
+    'dp-gal-croc-03.png': (SHOPIFY_FILES + 'dp-gal-croc-03.png?v=1796318551&width=1400', 1792, 2240, 'Black glazed crocodile tote on a travertine plinth'),
+    'dp-gal-croc-04.png': (SHOPIFY_FILES + 'dp-gal-croc-04.png?v=1796318551&width=1400', 1792, 2240, 'A man in black carrying the black hornback crocodile backpack'),
+    'dp-gal-croc-05.png': (SHOPIFY_FILES + 'dp-gal-croc-05.png?v=1796318551&width=1400', 1792, 2240, 'Black hornback crocodile backpack on a travertine plinth'),
+    'dp-gal-croc-06.png': (SHOPIFY_FILES + 'dp-gal-croc-06.png?v=1796318551&width=1400', 1792, 2240, 'A seated man holding a brown hornback crocodile wallet'),
+    'dp-gal-croc-07.png': (SHOPIFY_FILES + 'dp-gal-croc-07.png?v=1796318551&width=1400', 1792, 2240, 'White crocodile tote on a travertine plinth'),
+    'dp-gal-croc-08.png': (SHOPIFY_FILES + 'dp-gal-croc-08.png?v=1796318551&width=1400', 1792, 2240, 'Brown hornback crocodile bifold wallet'),
+    'dp-gal-croc-09.png': (SHOPIFY_FILES + 'dp-gal-croc-09.png?v=1796318551&width=1400', 1792, 2240, 'A man holding a brown crocodile wallet at his chest'),
+    'dp-gal-croc-10.png': (SHOPIFY_FILES + 'dp-gal-croc-10.png?v=1796318551&width=1400', 1792, 2240, 'Brown hornback crocodile wallet, full hornback cut'),
+    'dp-gal-croc-11.png': (SHOPIFY_FILES + 'dp-gal-croc-11.png?v=1796318551&width=1400', 1792, 2240, 'Brown crocodile wallet cut from the head of the skin'),
+    'dp-gal-croc-12.png': (SHOPIFY_FILES + 'dp-gal-croc-12.png?v=1796318551&width=1400', 1792, 2240, 'Brown crocodile belly wallet'),
+    'dp-gal-ostrich-01.png': (SHOPIFY_FILES + 'dp-gal-ostrich-01.png?v=1796318551&width=1400', 1792, 2240, 'A woman in black lace holding the white ostrich bowling bag'),
+    'dp-gal-ostrich-02.png': (SHOPIFY_FILES + 'dp-gal-ostrich-02.png?v=1796318551&width=1400', 1792, 2240, 'Grey ostrich bowling bag on a travertine plinth'),
+    'dp-gal-ostrich-03.png': (SHOPIFY_FILES + 'dp-gal-ostrich-03.png?v=1796318551&width=1400', 1792, 2240, 'White ostrich bowling bag on a travertine plinth'),
+    'dp-gal-ostrich-04.png': (SHOPIFY_FILES + 'dp-gal-ostrich-04.png?v=1796318551&width=1400', 1792, 2240, 'A seated woman with the pink ostrich bowling bag'),
+    'dp-gal-ostrich-05.png': (SHOPIFY_FILES + 'dp-gal-ostrich-05.png?v=1796318551&width=1400', 1792, 2240, 'Pink ostrich bowling bag on a travertine plinth'),
+    'dp-gal-ostrich-06.png': (SHOPIFY_FILES + 'dp-gal-ostrich-06.png?v=1796318551&width=1400', 1792, 2240, 'Pink ostrich vanity case on a travertine plinth'),
+    'dp-gal-ostrich-07.png': (SHOPIFY_FILES + 'dp-gal-ostrich-07.png?v=1796318551&width=1400', 1792, 2240, 'A seated woman holding the green ostrich vanity case on her lap'),
+    'dp-gal-ostrich-08.png': (SHOPIFY_FILES + 'dp-gal-ostrich-08.png?v=1796318551&width=1400', 1792, 2240, 'Green ostrich vanity case on a travertine plinth'),
+    'dp-gal-ostrich-09.png': (SHOPIFY_FILES + 'dp-gal-ostrich-09.png?v=1796318551&width=1400', 1792, 2240, 'Light blue ostrich vanity case on a travertine plinth'),
+    'dp-gal-ostrich-10.png': (SHOPIFY_FILES + 'dp-gal-ostrich-10.png?v=1796318551&width=1400', 1792, 2240, 'Green ostrich bowling bag on a travertine plinth'),
+    'dp-gal-ostrich-11.png': (SHOPIFY_FILES + 'dp-gal-ostrich-11.png?v=1796318551&width=1400', 1792, 2240, 'A man holding a black ostrich wallet'),
+    'dp-gal-ostrich-12.png': (SHOPIFY_FILES + 'dp-gal-ostrich-12.png?v=1796318551&width=1400', 1792, 2240, 'Black ostrich bifold wallet'),
+    'dp-leather-cowhide.png': (SHOPIFY_FILES + 'dp-leather-cowhide.png?v=1796318551&width=1800', 2048, 1360, 'Cognac pebbled cowhide, close up'),
 }
 
 # ----------------------------------------------------------------------------- pages / blog

@@ -304,6 +304,13 @@
         "default": "#b9826b"
       },
       {
+        "type": "font_picker",
+        "id": "type_display_stone",
+        "label": "Display typeface",
+        "info": "Stone finish only: headings and the large lowercase words. The regular, medium and semibold cuts are loaded.",
+        "default": "cormorant_n4"
+      },
+      {
         "type": "checkbox",
         "id": "python_scroll",
         "label": "Python moving down the page background while scrolling",

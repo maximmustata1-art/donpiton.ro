@@ -1,6 +1,6 @@
 # Status — don piton store completion
 
-Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2026.
+Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2026.
 
 ## Where things stand (2 Dec 2026)
 
@@ -29,13 +29,38 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2
   Tiles (home) and leather bands take an optional photo (theme editor) for the founder's photos.
   Edits to the preview theme go through theme_bash line patches (/tmp/mkpatch.py style), checked
   against checksumMd5.
+- 3 Dec (evening round), all on the preview theme and checked against checksumMd5:
+  - Bespoke: new collection `bespoke` (template `collection.bespoke`, section dp-bespoke): band, four
+    steps of a commission, the five skins, "Begin your piece" to /pages/contact?subject=Bespoke (the
+    contact form now preselects a subject from `?subject=`), withdrawal note mirroring FAQ b20. No
+    price or delivery promise anywhere.
+  - Lizard: collection `lzrd` renamed "Lizard", handle `lizard` (redirect from /collections/lzrd).
+    The template suffix and the internal key stay `lzrd`; the capsule stays "LZRD Collection".
+  - Men, Women, Kids: empty collections, published. Main menu: Croc, Ostrich, Lizard, Python,
+    Embossed, Pieces (Men, Women, Kids, Jackets, Bags, Wallets & phone cases, Belts & others),
+    Bespoke, Runway, The Vault, About. Shop menu (footer) has the same categories, flat.
+  - Display face: font_picker `type_display_stone` (default Cormorant, Shopify font library) loads
+    400/500/600 in dp-finish and sets --dp-font-display for Stone; tracking eased for a serif;
+    lining figures. The GitHub preview loads the same face from Google Fonts.
+  - Leather galleries (section dp-leather-gallery) on Croc and Ostrich: 12 images each from the
+    3 Dec Higgsfield generations, in Files as dp-gal-croc-01..12 and dp-gal-ostrich-01..12, with
+    "AI-generated images". No new python or lizard images were generated, so those pages are as before.
+  - Cowhide render (2 credits) in Files as dp-leather-cowhide.png: Embossed swatch, band and page.
+  - Home film (section dp-home-film, assets/dp-film.js): the 30 s 16:9 film 0dcf5a53 (1920x1080),
+    parts 0-3.95 s (python) and 8.85-27.3 s (python on the woman, clutch, hornback macro, vanity
+    case, both bags), skipping the jacket close-up at 4-8.8 s. Two video elements take turns;
+    offline test with a coloured stand-in film showed no frame from a skipped stretch.
+  - Copy: hero, Why don piton, About, FAQ, Guide, collection descriptions rewritten; no line of the
+    "every piece says plainly what it is made of" kind is left.
+- Higgsfield credits used this round: 2 (the cowhide render). The 44 product images were made
+  earlier in the day.
 - Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).
 - Store: preview theme "don piton — Stone (preview)", id 202908959064 (unpublished). Two older
   copies are named "old copy (safe to delete)" (202907189592, 202908860760): Shopify's screenshot
   tool renders its own working copy of a theme, so files sent by URL did not show until a fresh
   copy was taken. Edit this theme through theme_bash from now on.
-- Collections: croc, ostrich, lzrd, python, embossed, runway, vault, jackets, bags,
-  wallets-phone-cases, belts-others. Pages retitled in English (About, Guide, FAQ, Right of
+- Collections: croc, ostrich, lizard (template lzrd), python, embossed, runway, vault, bespoke,
+  men, women, kids, jackets, bags, wallets-phone-cases, belts-others. Pages retitled in English (About, Guide, FAQ, Right of
   withdrawal; handles unchanged). Menus: donpiton-main (header), donpiton-shop and donpiton-info
   (footer). Existing Shopify default menus untouched. 16 product metafield definitions (donpiton).
 - QA switches in dp-stone.js: `?dp_snake_y=<px>` pins the snake, `?dp_snake_top=1` lifts it above
@@ -43,7 +68,7 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2
 - Upload lessons: a `}` inside a string in `{{ }}` ends the tag in Shopify's parser; setting labels
   must be 70 characters or fewer; a relative `url()` inside a CSS variable resolves against the
   page, so asset URLs for variables are printed from Liquid; theme JSON on Shopify carries a
-  comment header (`jq --jsonc`). Renaming the default locale needs steps (delete the old default,
+  9-line comment header on some files (`jq --jsonc`; strip it before line patches, then check sizes). Renaming the default locale needs steps (delete the old default,
   then upload the new one), since a theme cannot hold two defaults or two files for one language.
 - Waiting on the founder: products (with leather metafields) in the collections; publishing the
   theme (his yes); cash on delivery switched on in Settings → Payments; deleting the two old copies.

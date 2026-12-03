@@ -1202,10 +1202,15 @@ class Filters:
         return []
 
     # ---- fonts
+    # Shopify-library faces that Google Fonts also serves: the static preview loads them from there
+    GOOGLE_FONTS = {'Cormorant': 'Cormorant:wght@400;500;600'}
+
     def f_font_face(self, ctx, font, font_display=None):
         if not isinstance(font, Drop):
             return ''
         fam = font.liquid_get('family')
+        if fam in self.GOOGLE_FONTS:
+            return '@import url("https://fonts.googleapis.com/css2?family=%s&display=swap");' % self.GOOGLE_FONTS[fam]
         return '@font-face {\n  font-family: %s;\n  font-weight: %s;\n  font-style: %s;\n  %ssrc: local("%s");\n}' % (
             fam, font.liquid_get('weight'), font.liquid_get('style'), ('font-display: %s;\n  ' % font_display) if font_display else '', fam)
 
@@ -1714,16 +1719,23 @@ class Shop:
         return Obj('policy', {'id': self.new_id(70000000), 'title': title, 'body': self.data.POLICY_BODY,
                               'url': self.url('/policies/' + handle), 'handle': handle, 'key': key}, text=title)
 
-    def _linklist(self, handle, title, links):
+    def _links(self, links):
         ll = []
-        for t, u in links:
+        for item in links:
+            t, u = item[0], item[1]
+            kids = self._links(item[2]) if len(item) > 2 else []
             target = u.split('?')[0]
             typ = 'collection_link' if '/collections/' in u else 'page_link' if '/pages/' in u else 'blog_link' if '/blogs/' in u else 'http_link'
-            link = Obj('link', {'title': t, 'url': self.url(u), 'type': typ, 'handle': handleize(t), 'links': [], 'levels': 0,
+            link = Obj('link', {'title': t, 'url': self.url(u), 'type': typ, 'handle': handleize(t), 'links': kids, 'levels': 1 if kids else 0,
                                 'object': None, 'active': False, 'current': False, 'child_active': False, 'child_current': False}, text=t)
             link.target = self.url(target)
             ll.append(link)
-        return Obj('linklist', {'handle': handle, 'title': title, 'links': ll, 'levels': 1}, text=title)
+        return ll
+
+    def _linklist(self, handle, title, links):
+        ll = self._links(links)
+        levels = 2 if any(l['links'] for l in ll) else 1
+        return Obj('linklist', {'handle': handle, 'title': title, 'links': ll, 'levels': levels}, text=title)
 
     # ---------------------------------------------------------------- settings
     def convert_setting(self, stype, val, where):
@@ -1751,6 +1763,10 @@ class Shop:
                 return self.preview_media.get(v[10:])
             if v.startswith('http'):
                 return self.image_from_url(v)
+            if v.startswith('shopify://shop_images/'):
+                f = getattr(self.data, 'FILES', {}).get(v[len('shopify://shop_images/'):])
+                if f:
+                    return self.image({'src': f[0], 'w': f[1], 'h': f[2], 'alt': f[3]})
             self.env.record('notice', where, 0, 'image_picker value %s has no preview image (rendered as empty)' % v)
             return None
         if stype == 'video':
@@ -1801,7 +1817,8 @@ class Shop:
             return ColorDrop(val) if val else None
         if stype == 'font_picker':
             fam = to_s(val).rsplit('_', 1)[0].replace('_', ' ').title()
-            return Obj('font', {'family': fam, 'weight': 400, 'style': 'normal', 'fallback_families': 'sans-serif',
+            return Obj('font', {'family': fam, 'weight': int(to_s(val).rsplit('_n', 1)[-1] or 4) * 100 if '_n' in to_s(val) else 400, 'style': 'normal',
+                                'fallback_families': 'serif' if fam in ('Cormorant',) else 'sans-serif',
                                 'system?': False, 'baseline_ratio': 0.1, 'variants': []}, text=fam)
         return val
 

@@ -202,6 +202,12 @@
     "products": {
       "title": "Piese noi",
       "all": "Toate piesele"
+    },
+    "film": {
+      "play": "Redă",
+      "pause": "Pauză",
+      "sound": "Sunet",
+      "empty_editor": "Adaugă adresa MP4 a filmului în setările acestei secțiuni."
     }
   },
   "runway": {
@@ -541,7 +547,7 @@
     },
     "lzrd": {
       "material": "Piele de șopârlă",
-      "name": "lzrd"
+      "name": "șopârlă"
     },
     "python": {
       "material": "Piele de piton",
@@ -549,7 +555,7 @@
     },
     "embossed": {
       "material": "Piele bovină presată",
-      "note": "Piele bovină naturală, presată cu un model de solzi. Nu este piele exotică.",
+      "note": "Piele bovină naturală, presată cu textura unei piei exotice: un omagiu adus pielii exotice, nu piele exotică.",
       "name": "presat"
     },
     "runway": {

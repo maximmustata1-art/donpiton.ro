@@ -513,3 +513,29 @@ html.dp-stone .dp-python {
   opacity: 1;
 }
 @media (hover: hover) { .dp-swatch.dp-swatch--photo:hover::before { transform: scale(1.04); } }
+
+/* ---------- Display typeface (3 Dec): a serif for the headings and the large lowercase words ----------
+   The face comes from Theme settings → Brand finish → Display typeface (snippets/dp-finish.liquid sets
+   --dp-font-display). A serif needs far less negative tracking than the old grotesque. */
+html.dp-stone :is(h1, h2, h3, .dp-display, .dp-home-h2, .dp-hero__h, .dp-tile__title, .dp-swatches__title, .dp-gallery__title,
+  .dp-bespoke__h, .dp-steps__t, .dp-pdp__title, .dp-col__title, .dp-rel__title, .dp-lc__name, .dp-404__title, .dp-empty__title,
+  .dp-drawer__title, .dp-cart-empty__title, .dp-cart-page__title, .dp-footer__lead, .dp-password__title,
+  .dpg-h1, .dpg-h2, .dpg-h3, .dpg-mat__name, .dpg-step__t, .dpg-card__t, .dpg-quote blockquote, .dpg-faq-group__t, .dpg-details__v) {
+  letter-spacing: -.005em;
+}
+html.dp-stone :is(.dp-leather__title, .dp-menu__text, .dpg-giant__w, .dp-footer__wordmark, .dpg-one__num) { letter-spacing: -.02em; }
+html.dp-stone .dp-swatch__name { letter-spacing: -.005em; line-height: .95; text-wrap: balance; }
+/* a long name such as "wallets & phone cases" breaks evenly and stays inside the stitching */
+html.dp-stone .dp-swatch--none .dp-swatch__name { font-size: clamp(24px, 2.6vw, 36px); overflow-wrap: break-word; }
+
+/* ---------- Cowhide (3 Dec): the embossed pieces are cowhide, so their page and swatch show it ---------- */
+html.dp-stone body[data-dp-leather="embossed"] { --dp-leather-photo: var(--dp-photo-cowhide, none); }
+.dp-swatch--embossed { --dp-swatch-photo: var(--dp-photo-cowhide, none); }
+/* the serif's figures stand on the line ("1 of 1", "360°"); small serif titles a touch larger to match the text beside them */
+html.dp-stone { font-variant-numeric: lining-nums; }
+html.dp-stone .dp-card__title { font-size: 26px; line-height: 1.15; }
+html.dp-stone .dp-footer__tagline { font-size: 19px; }
+/* the AI note stays readable over a pale photo */
+html.dp-stone .dp-tile__ai { padding: 4px 8px; border-radius: 2px; background: rgba(8, 6, 5, .55); color: rgba(255, 255, 255, .82); }
+/* the serif's p reaches lower than the grotesque's: room under the footer word */
+html.dp-stone .dp-footer__wordmark { padding-bottom: .3em; }

@@ -13,9 +13,9 @@
         "sizes_howto": "<p><strong>How to measure.</strong> Chest: around the widest part of the chest. Waist: around the narrowest part of the waist. Hips: around the widest part of the hips. Use a soft tape measure and do not pull it tight.</p>",
         "care_intro": "<p>Exotic leather is a natural material and wears beautifully for years when it is treated with care. Here are the basic rules, by material.</p>",
         "care_disclaimer": "General advice. For stains, water marks or special pieces, go to an exotic leather specialist and test any product on a hidden area first.",
-        "compare_intro": "<p>On the market there is real exotic leather (python, crocodile, ostrich, lizard) and cowhide with a pressed pattern that imitates the look. Both can be beautiful, but they are different materials and must be named correctly.</p>",
+        "compare_intro": "<p>There is genuine exotic leather (python, crocodile, ostrich, lizard) and there is cowhide pressed with a pattern that imitates its look. Both can be beautiful, but they are different materials, and each deserves its true name.</p>",
         "compare_video_caption": "",
-        "compare_footer": "<p><strong>No visual check is 100% certain.</strong> The best guarantee is a clear statement of the material. At don piton, every product names its material on its page, and pressed cowhide is always called what it is.</p>"
+        "compare_footer": "<p><strong>No visual check is 100% certain.</strong> The surest guarantee is the word of the house. At don piton, every page names its skin with the precision it deserves, genuine exotic and pressed cowhide alike.</p>"
       },
       "blocks": {
         "b1": {
@@ -155,7 +155,7 @@
           "type": "howto",
           "settings": {
             "title": "4. Ask for the material statement",
-            "text": "<p>An honest seller says clearly what a product is made of. If the answer is vague, take it as a warning sign.</p>"
+            "text": "<p>A true house names its skins with pride. Where the answer turns vague, let that be your answer.</p>"
           }
         }
       },

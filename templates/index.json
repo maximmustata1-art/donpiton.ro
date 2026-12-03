@@ -8,7 +8,7 @@
         "left_2": "by nature.",
         "right_1": "Scarce",
         "right_2": "by design.",
-        "description": "Clothing, bags and accessories in exotic leather, made to order or in very small runs. Few pieces, made to last, and every piece says plainly what it is made of.",
+        "description": "Clothing, bags and accessories in the rarest leathers, cut in small runs or to your measure. Few pieces, made to be kept, each one true to its skin down to the last scale.",
         "cta_label": "Discover the collections",
         "show_dots": true,
         "ai_disclosure": "AI-generated film"
@@ -20,22 +20,22 @@
         "card_1": {
           "type": "card",
           "settings": {
-            "title": "Exotic leather, named as such",
-            "text": "Pieces in the exotic line are genuine python, crocodile, ostrich or lizard. Every product page states the exact material, so nothing is left to guesswork."
+            "title": "Genuine skins, signed by name",
+            "text": "Python, crocodile, ostrich and lizard: genuine skins, each with a pattern no other piece will ever repeat. Every piece bears the name of its skin, worn like a signature rather than a label."
           }
         },
         "card_2": {
           "type": "card",
           "settings": {
-            "title": "1 of 1, limited editions",
-            "text": "Some pieces exist only once, others in a very small run. The exact number appears on the product, only when it is true."
+            "title": "1 of 1, and few of a kind",
+            "text": "Some pieces are made only once: one skin, one cut, never repeated. Others come in very small runs. The edition appears on the piece, and only when it is true."
           }
         },
         "card_3": {
           "type": "card",
           "settings": {
-            "title": "Made to measure",
-            "text": "Another size, colour or cut? Made-to-measure pieces are ordered separately: write to us and we will tell you what is possible."
+            "title": "Bespoke, made for you",
+            "text": "Your size, your colour, your cut. Bespoke pieces are made to order, one at a time: tell us what you have in mind and we will shape it with you."
           }
         }
       },
@@ -46,7 +46,7 @@
       ],
       "settings": {
         "eyebrow": "Why don piton",
-        "heading": "Few pieces. Made to last."
+        "heading": "Few pieces. Made to be kept."
       }
     },
     "collections": {
@@ -71,7 +71,7 @@
             "layout": "half",
             "label": "Catalog 02",
             "title": "The Vault: every piece in 360°",
-            "text": "The archive of every piece: turn each one and see it from every angle, with its real material written on it.",
+            "text": "The archive of every piece: turn each one as if in your hand and see it from every angle, down to the grain of its skin.",
             "cta": "Open the Vault →",
             "link": "/collections/vault",
             "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261121_152342_9c9acb46-6816-49f8-8174-c42b20b4f622.mp4",
@@ -81,21 +81,36 @@
         "tile_lzrd": {
           "type": "tile",
           "settings": {
-            "layout": "wide",
+            "layout": "half",
             "label": "Capsule",
             "title": "LZRD Collection",
             "text": "The first don piton capsule, built around lizard leather. #LZRDCollection",
             "cta": "Discover the collection →",
-            "link": "/collections/lzrd",
+            "link": "/collections/lizard",
             "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261127_062300_abf136c0-88fc-4909-abe8-386c96293b8c.mp4",
             "ai_disclosure": "AI-generated film"
+          }
+        },
+        "tile_bespoke": {
+          "type": "tile",
+          "settings": {
+            "layout": "half",
+            "label": "Made for one",
+            "title": "Bespoke",
+            "text": "Your skin, your colour, your measure: a piece conceived with you and made for no one else.",
+            "cta": "Begin your piece →",
+            "link": "/collections/bespoke",
+            "image": "shopify://shop_images/dp-gal-croc-02.png",
+            "video_url": "",
+            "ai_disclosure": "AI-generated image"
           }
         }
       },
       "block_order": [
         "tile_runway",
         "tile_vault",
-        "tile_lzrd"
+        "tile_lzrd",
+        "tile_bespoke"
       ],
       "settings": {
         "eyebrow": "Collections",
@@ -148,7 +163,7 @@
           "type": "swatch",
           "settings": {
             "leather": "lzrd",
-            "collection": "",
+            "collection": "lizard",
             "label": ""
           }
         },
@@ -237,6 +252,17 @@
         "intro": "",
         "style": "types"
       }
+    },
+    "film": {
+      "type": "dp-home-film",
+      "settings": {
+        "eyebrow": "The film",
+        "heading": "Skin, light, silence.",
+        "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261117_225017_0dcf5a53-e0d7-44c8-805f-cab8ca504691.mp4",
+        "parts": "0-3.95, 8.85-27.3",
+        "description": "A python's scales in a blade of light; the python gliding over a woman in a python jacket; a crocodile clutch hanging on its chain and its hornback ridge up close; a white crocodile vanity case; both bags with the python passing in front.",
+        "ai_disclosure": "AI-generated film"
+      }
     }
   },
   "order": [
@@ -245,6 +271,7 @@
     "types",
     "products",
     "collections",
+    "film",
     "highlights",
     "contact"
   ]

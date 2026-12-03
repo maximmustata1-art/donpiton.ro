@@ -20,10 +20,119 @@
         "scroll_to_grid": false,
         "show_image": true
       }
+    },
+    "gallery": {
+      "type": "dp-leather-gallery",
+      "blocks": {
+        "photo_01": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-01.png",
+            "caption": ""
+          }
+        },
+        "photo_02": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-02.png",
+            "caption": ""
+          }
+        },
+        "photo_03": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-03.png",
+            "caption": ""
+          }
+        },
+        "photo_04": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-04.png",
+            "caption": ""
+          }
+        },
+        "photo_05": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-05.png",
+            "caption": ""
+          }
+        },
+        "photo_06": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-06.png",
+            "caption": ""
+          }
+        },
+        "photo_07": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-07.png",
+            "caption": ""
+          }
+        },
+        "photo_08": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-08.png",
+            "caption": ""
+          }
+        },
+        "photo_09": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-09.png",
+            "caption": ""
+          }
+        },
+        "photo_10": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-10.png",
+            "caption": ""
+          }
+        },
+        "photo_11": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-11.png",
+            "caption": ""
+          }
+        },
+        "photo_12": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-croc-12.png",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "photo_01",
+        "photo_02",
+        "photo_03",
+        "photo_04",
+        "photo_05",
+        "photo_06",
+        "photo_07",
+        "photo_08",
+        "photo_09",
+        "photo_10",
+        "photo_11",
+        "photo_12"
+      ],
+      "settings": {
+        "title": "Crocodile, held close.",
+        "text": "Domes, totes, a backpack and wallets: the architecture of the skin, from the hornback ridge to the polished belly.",
+        "ai_disclosure": "AI-generated images"
+      }
     }
   },
   "order": [
     "leather",
+    "gallery",
     "main"
   ]
 }

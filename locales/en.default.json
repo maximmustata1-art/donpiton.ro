@@ -200,6 +200,12 @@
     "products": {
       "title": "New pieces",
       "all": "All pieces"
+    },
+    "film": {
+      "play": "Play",
+      "pause": "Pause",
+      "sound": "Sound",
+      "empty_editor": "Add the film's MP4 address in this section's settings."
     }
   },
   "runway": {
@@ -533,7 +539,7 @@
     },
     "lzrd": {
       "material": "Lizard leather",
-      "name": "lzrd"
+      "name": "lizard"
     },
     "python": {
       "material": "Python leather",
@@ -541,7 +547,7 @@
     },
     "embossed": {
       "material": "Embossed cowhide",
-      "note": "Natural cowhide pressed with a scale pattern. It is not exotic leather.",
+      "note": "Natural cowhide, pressed with the grain of an exotic skin: a tribute to exotic leather, not exotic leather itself.",
       "name": "embossed"
     },
     "runway": {

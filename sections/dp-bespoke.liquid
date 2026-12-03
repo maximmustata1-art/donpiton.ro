@@ -1,0 +1,120 @@
+{%- comment -%}
+  dp-bespoke — the Bespoke page (collection template "bespoke"): the band, how a commission
+  unfolds, the skins to choose from and the way to begin. Nothing here promises a price or a
+  delivery time: those come in the proposal. The band reuses the leather band styles
+  (dp-stone.css .dp-leather); the rest is in dp-showcase.css. The skins link to the leather pages
+  that exist (by handle), so a swatch never leads to an empty address.
+{%- endcomment -%}
+{{ 'dp-showcase.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign dp_title = s.title | default: collection.title | default: 'Bespoke'
+  assign dp_desc = s.text | default: collection.description
+  assign dp_cta_url = s.cta_link | default: '/pages/contact?subject=Bespoke'
+-%}
+<section class="dp-leather dp-leather--bespoke dp-bespoke__band" aria-labelledby="DpBespokeTitle-{{ section.id }}"
+  style="--dp-leather-photo: {% if s.image != blank %}url('{{ s.image | image_url: width: 2400 }}'){% else %}var(--dp-photo-python, none){% endif %}; --dp-leather-tex: var(--dp-tex-python-dark); --dp-leather-size: 33px 19.5px; --dp-leather-band: #15110d;">
+  <div class="dp-leather__tex" aria-hidden="true"></div>
+  {%- if s.kicker != blank -%}<p class="dp-leather__kicker">{{ s.kicker | escape }}</p>{%- endif -%}
+  <h1 class="dp-leather__title" id="DpBespokeTitle-{{ section.id }}">{{ dp_title | escape }}</h1>
+  <div class="dp-leather__meta">
+    {%- if dp_desc != blank -%}<div class="dp-leather__desc">{{ dp_desc }}</div>{%- endif -%}
+    <a class="dp-btn dp-bespoke__cta-top" href="{{ dp_cta_url }}">{{ s.cta_label | escape }}</a>
+  </div>
+</section>
+
+<div class="dp-bespoke">
+  <div class="dp-container">
+    {%- if section.blocks.size > 0 -%}
+      <section class="dp-bespoke__part" aria-labelledby="DpBespokeSteps-{{ section.id }}">
+        <h2 class="dp-bespoke__h" id="DpBespokeSteps-{{ section.id }}">{{ s.steps_title | escape }}</h2>
+        <ol class="dp-steps" role="list">
+          {%- for block in section.blocks -%}
+            <li class="dp-steps__item" {{ block.shopify_attributes }}>
+              <span class="dp-steps__n" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+              <h3 class="dp-steps__t">{{ block.settings.title | escape }}</h3>
+              {%- if block.settings.text != blank -%}<div class="dp-steps__p">{{ block.settings.text }}</div>{%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      </section>
+    {%- endif -%}
+
+    {%- if s.show_skins -%}
+      <section class="dp-bespoke__part" aria-labelledby="DpBespokeSkins-{{ section.id }}">
+        <div class="dp-bespoke__head">
+          <h2 class="dp-bespoke__h" id="DpBespokeSkins-{{ section.id }}">{{ s.skins_title | escape }}</h2>
+          {%- if s.skins_text != blank -%}<p class="dp-bespoke__lead">{{ s.skins_text | escape }}</p>{%- endif -%}
+        </div>
+        <ul class="dp-swatches__list dp-bespoke__skins" role="list" style="--dp-swatch-cols: 5;">
+          {%- assign dp_skins = 'croc:croc,ostrich:ostrich,lzrd:lizard,python:python,embossed:embossed' | split: ',' -%}
+          {%- for pair in dp_skins -%}
+            {%- liquid
+              assign kv = pair | split: ':'
+              assign dp_l = kv[0]
+              assign dp_col = collections[kv[1]]
+              assign dp_name_key = 'leather.' | append: dp_l | append: '.name'
+              assign dp_mat_key = 'leather.' | append: dp_l | append: '.material'
+              assign dp_name = dp_col.title | default: ''
+              if dp_name == blank
+                assign dp_name = dp_name_key | t
+              endif
+            -%}
+            {%- if dp_col != blank -%}
+              <li>
+                <a class="dp-swatch dp-swatch--{{ dp_l }}" href="{{ dp_col.url }}">
+                  <span class="dp-swatch__hole" aria-hidden="true"></span>
+                  <span>
+                    <span class="dp-swatch__name">{{ dp_name }}</span>
+                    <span class="dp-swatch__sub"><span>{{ dp_mat_key | t }}</span></span>
+                  </span>
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </section>
+    {%- endif -%}
+
+    <section class="dp-bespoke__part dp-bespoke__begin" aria-labelledby="DpBespokeBegin-{{ section.id }}">
+      <h2 class="dp-bespoke__h dp-bespoke__h--big" id="DpBespokeBegin-{{ section.id }}">{{ s.begin_title | escape }}</h2>
+      {%- if s.begin_text != blank -%}<div class="dp-bespoke__lead">{{ s.begin_text }}</div>{%- endif -%}
+      <a class="dp-btn" href="{{ dp_cta_url }}">{{ s.cta_label | escape }}</a>
+      {%- if s.legal_note != blank -%}<div class="dp-bespoke__note">{{ s.legal_note }}</div>{%- endif -%}
+    </section>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bespoke",
+  "tag": "div",
+  "class": "dp-bespoke-section",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Small line above the title", "default": "Made for one" },
+    { "type": "text", "id": "title", "label": "Title", "info": "Empty: the collection's title." },
+    { "type": "richtext", "id": "text", "label": "Text", "info": "Empty: the collection's description." },
+    { "type": "image_picker", "id": "image", "label": "Band photo", "info": "Empty: the python photo." },
+    { "type": "text", "id": "cta_label", "label": "Button text", "default": "Begin your piece" },
+    { "type": "url", "id": "cta_link", "label": "Button link", "info": "Empty: the contact page with the subject Bespoke chosen." },
+    { "type": "text", "id": "steps_title", "label": "Steps heading", "default": "How a commission unfolds." },
+    { "type": "checkbox", "id": "show_skins", "label": "Show the skins", "default": true },
+    { "type": "text", "id": "skins_title", "label": "Skins heading", "default": "Choose your skin." },
+    { "type": "textarea", "id": "skins_text", "label": "Skins text" },
+    { "type": "text", "id": "begin_title", "label": "Closing heading", "default": "Tell us what you have in mind." },
+    { "type": "richtext", "id": "begin_text", "label": "Closing text" },
+    { "type": "richtext", "id": "legal_note", "label": "Small print", "info": "Bespoke pieces are excluded from the right of withdrawal; keep this note true to the law and your terms." }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

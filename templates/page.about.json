@@ -5,7 +5,7 @@
       "settings": {
         "eyebrow": "about",
         "heading": "rare by nature. scarce by design.",
-        "intro": "<p>don piton is a Romanian house of exotic leather. We make clothing and accessories in python, crocodile, ostrich and lizard, in small runs and without haste, for people who would rather own one remarkable piece than many forgettable ones.</p>",
+        "intro": "<p>don piton is a Romanian house devoted to exotic leather in its finest form. Python, crocodile, ostrich and lizard become clothing and accessories made in small runs and without haste, for those who would rather own one remarkable piece than many forgettable ones.</p>",
         "heading_is_english": true
       },
       "blocks": {
@@ -16,7 +16,7 @@
             "label": "origin",
             "left_word": "fashion",
             "right_word": "reptiles",
-            "text": "<p>The house began with two passions that rarely meet: fashion, and a lifelong fascination with reptiles. Between them lay a simple conviction: the most remarkable skins in nature deserve to be worn, not kept behind glass. Every don piton piece starts from that respect for the skin, its pattern and the hands that shape it.</p>"
+            "text": "<p>The house was born where two lifelong passions meet: fashion, and an enduring fascination with reptiles. From them came a single conviction: the most extraordinary skins in nature deserve to be worn and lived in, not kept behind glass. Every don piton piece begins with that respect for the skin, for a pattern no other animal shares, and for the hands that shape it.</p>"
           }
         },
         "b2": {
@@ -32,7 +32,7 @@
           "settings": {
             "number": "02",
             "heading": "the ambition",
-            "body": "<p>Our ambition is to build the first established Romanian house of exotic leather: a name that earns its place beside the great European ateliers through its work alone. We are building it the only way such a house can be built: piece by piece, collection by collection, without shortcuts.</p><p>Every collection is unisex. Each piece belongs to whoever wears it.</p>",
+            "body": "<p>Our ambition is to build the first established Romanian house of exotic leather: a name that earns its place beside the great European ateliers through its work alone. Such a house is built only one way: piece by piece, collection by collection, with patience and without shortcuts.</p><p>Every collection is unisex. Each piece belongs to whoever wears it.</p>",
             "align": "left"
           }
         },
@@ -41,7 +41,7 @@
           "settings": {
             "number": "03",
             "heading": "where the pieces come from",
-            "body": "<p>We are open about where every piece comes from. Our own pieces carry the “Made in Romania” label only when it is true, and you will find it on the product page.</p>",
+            "body": "<p>We are open about where every piece comes from. Our own pieces carry the “Made in Romania” label only when it is true, and you will always find it on the product page.</p>",
             "align": "right"
           }
         },
@@ -52,7 +52,7 @@
             "label": "materials",
             "left_word": "rare",
             "right_word": "leather",
-            "text": "<p>We work with python, crocodile, ostrich and lizard, each chosen for a character no other skin has. Some pieces are cowhide pressed with an exotic pattern, and they are always named as such: every product states its real material, plainly, on its page.</p>"
+            "text": "<p>Python, crocodile, ostrich and lizard: four skins, four characters, each with a depth no other material can imitate. Beside them stand a few pieces in cowhide pressed with an exotic grain: an homage to the rare skins, never a pretence of them.</p>"
           }
         },
         "b6": {
@@ -60,7 +60,7 @@
           "settings": {
             "name": "python",
             "tag": "Jackets and statement pieces",
-            "text": "Fine scales and an unbroken pattern that moves with the body."
+            "text": "Fine, overlapping scales and an unbroken pattern that moves with the body like a second skin."
           }
         },
         "b7": {
@@ -68,7 +68,7 @@
           "settings": {
             "name": "crocodile",
             "tag": "Structured bags",
-            "text": "Broad scales and deep relief: a sculptural, architectural presence."
+            "text": "Broad, sculpted scales and the deep relief of the hornback: architecture you can carry."
           }
         },
         "b8": {
@@ -76,7 +76,7 @@
           "settings": {
             "name": "ostrich",
             "tag": "Bags and accessories",
-            "text": "The raised quill marks left by the feathers, on a soft, supple hide."
+            "text": "Raised quill marks where the feathers once grew, on one of the softest, most supple hides there is."
           }
         },
         "b9": {
@@ -84,21 +84,21 @@
           "settings": {
             "name": "lizard",
             "tag": "LZRD Collection",
-            "text": "Small, precise scales, made for wallets, card holders and the pieces you carry every day."
+            "text": "Small, jewel-like scales, precise as a mosaic, made for wallets, card holders and the pieces you carry every day."
           }
         },
         "b10": {
           "type": "material",
           "settings": {
             "name": "pressed cowhide",
-            "tag": "Named as such",
-            "text": "Cowhide pressed with the look of an exotic skin. Always called by its name."
+            "tag": "The exotic look, in cowhide",
+            "text": "Supple cowhide pressed with the grain of an exotic skin: all the allure of the rare, in a leather made for every day."
           }
         },
         "b11": {
           "type": "quote",
           "settings": {
-            "quote": "Every piece tells you exactly what it is made of.",
+            "quote": "A rare skin needs no disguise.",
             "cite": "don piton"
           }
         },
@@ -124,8 +124,8 @@
             "step_2_text": "We come back with a considered proposal: the skins available, the price and the timing.",
             "step_3_title": "the making",
             "step_3_text": "Your piece is made to your measure and delivered to you.",
-            "button_label": "Request a bespoke piece",
-            "button_link": "/pages/contact"
+            "button_label": "Discover bespoke",
+            "button_link": "/collections/bespoke"
           }
         },
         "b14": {
