@@ -1,7 +1,8 @@
 {%- comment -%}
   dp-home-leathers — the swatch book: one leather swatch per leather page, each in that leather's
   colour and texture (dp-stone.css .dp-swatch--*). A swatch shows only when its collection exists
-  (picked, or found by the leather's handle), so it never leads to an empty page.
+  (picked, or found by the leather's handle), so it never leads to an empty page. A photo picked
+  for a tile replaces its texture (dp-stone.css .dp-swatch--photo).
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -36,7 +37,8 @@
         {%- if dp_col != blank or request.design_mode -%}
           {%- assign dp_shown = dp_shown | plus: 1 -%}
           <li {{ block.shopify_attributes }}>
-            <a class="dp-swatch dp-swatch--{{ dp_l }}" href="{{ dp_col.url | default: routes.collections_url }}">
+            <a class="dp-swatch dp-swatch--{{ dp_l }}{% if b.image != blank %} dp-swatch--photo{% endif %}" href="{{ dp_col.url | default: routes.collections_url }}"
+              {%- if b.image != blank %} style="--dp-swatch-photo: url('{{ b.image | image_url: width: 900 }}'); --dp-swatch-pos: {{ b.image.presentation.focal_point | default: 'center' }};"{% endif %}>
               <span class="dp-swatch__hole" aria-hidden="true"></span>
               <span>
                 <span class="dp-swatch__name">{{ dp_name }}</span>
@@ -83,7 +85,8 @@
           "default": "python"
         },
         { "type": "collection", "id": "collection", "label": "Collection", "info": "Empty: the collection whose handle is the leather's name (croc, ostrich, lzrd, python, embossed). Hidden when neither exists." },
-        { "type": "text", "id": "label", "label": "Name", "info": "Empty: the collection's title." }
+        { "type": "text", "id": "label", "label": "Name", "info": "Empty: the collection's title." },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Your photo for this tile. Empty: the leather texture." }
       ]
     }
   ],

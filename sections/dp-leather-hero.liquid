@@ -17,7 +17,8 @@
     endif
   endif
 -%}
-<section class="dp-leather dp-leather--{{ dp_l }}" aria-labelledby="DpLeatherTitle-{{ section.id }}">
+<section class="dp-leather dp-leather--{{ dp_l }}" aria-labelledby="DpLeatherTitle-{{ section.id }}"
+  {%- if s.image != blank %} style="--dp-leather-photo: url('{{ s.image | image_url: width: 2400 }}');"{% endif %}>
   <div class="dp-leather__tex" aria-hidden="true"></div>
   <p class="dp-leather__kicker">{{ dp_key_material | t }}</p>
   <h1 class="dp-leather__title" id="DpLeatherTitle-{{ section.id }}">{{ dp_title }}</h1>
@@ -55,6 +56,7 @@
     },
     { "type": "text", "id": "title", "label": "Title", "info": "Empty: the collection's title." },
     { "type": "richtext", "id": "text", "label": "Text", "info": "Empty: the collection's description." },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Your photo for the band. Empty: the leather's own photo." },
     { "type": "checkbox", "id": "show_count", "label": "Show the number of pieces", "default": true }
   ],
   "enabled_on": { "templates": ["collection"] }

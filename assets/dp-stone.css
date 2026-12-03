@@ -85,10 +85,12 @@ html.dp-stone body[data-dp-scheme="light"] :is(.dp-placeholder, .dp-gal__placeho
 }
 
 /* ---------- The python layer (drawn by dp-stone.js) ---------- */
+/* a narrow column in the middle of the screen; dp-stone.js sets its width, height and margin */
 .dp-python {
   position: fixed;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 50%;
+  width: 0;
   height: 100%;
   z-index: -1;
   pointer-events: none;
@@ -461,4 +463,53 @@ html.dp-stone .dp-leather :is(.dp-leather__kicker, .dp-leather__desc, .dp-leathe
 @media (min-width: 1100px) { .dp-swatches--types .dp-swatches__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* the real python on the dark page: present, not loud */
-html.dp-stone body[data-dp-scheme="dark"] .dp-python { opacity: .55; }
+html.dp-stone body[data-dp-scheme="dark"] .dp-python { opacity: .62; }
+
+/* ---------- Home hero film (3 Dec): a vertical film in the middle of the frame ----------
+   The film stands between the two headlines at its own 9:16 shape; its black set fades into
+   the frame's black at the sides. The still steps aside once the film has its first frame.
+   dp-home.js plays it once and holds the last frame (no scrubbing, no blur while scrolling). */
+html.dp-stone body .dp-hero__video {
+  inset: 0 auto 0 50%;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
+  object-fit: cover;
+  will-change: auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+@media (max-width: 749px) {
+  html.dp-stone body .dp-hero__video {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+}
+html.dp-stone body .dp-hero__still { transition: opacity .8s ease; will-change: auto; }
+html.dp-stone body .dp-hero__film.has-video .dp-hero__still { opacity: 0; }
+/* no embossed texture over the film: it would print a pattern on the product */
+html.dp-stone body .dp-hero__dots { display: none; }
+/* the headlines can cross the film on narrower screens: a soft shadow keeps them readable */
+html.dp-stone body :is(.dp-hero__h, .dp-hero__desc) { text-shadow: 0 2px 24px rgba(0, 0, 0, .55); }
+/* text crossing the snake keeps its contrast: a dark halo, invisible on the black page */
+html.dp-stone body[data-dp-scheme="dark"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3) {
+  text-shadow: 0 0 12px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .7);
+}
+/* the snake rises out of the dark under the header instead of being cut by it */
+html.dp-stone .dp-python {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 56px, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 56px, #000 22%);
+}
+
+/* a photo picked for a tile in the theme editor replaces the texture: whole, not magnified */
+.dp-swatch.dp-swatch--photo::before {
+  background-image: var(--dp-swatch-photo);
+  background-size: cover;
+  background-position: var(--dp-swatch-pos, center);
+  background-repeat: no-repeat;
+  transform: none;
+  opacity: 1;
+}
+@media (hover: hover) { .dp-swatch.dp-swatch--photo:hover::before { transform: scale(1.04); } }
