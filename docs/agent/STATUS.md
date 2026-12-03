@@ -21,6 +21,14 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 2 Dec 2
   is written in English. The Romanian template copy is in git history (commit 40104e8 and before)
   for the Translate & Adapt pass. Section-schema defaults (what a new section starts with in the
   theme editor) are still partly Romanian.
+- 3 Dec: the hero plays the newest Higgsfield film (turquoise python biker jacket, 9:16,
+  Seedance 2.5, job 3a2b1ff4) once and holds its last frame, standing in the middle of the frame;
+  Stone no longer scrubs the film on scroll (seeking plus a 55px blur caused the stutter). The
+  python is a vertical, longer, wider snake on a narrow canvas in the middle, baked once and bent
+  per frame. Headless test: slowest 5% of frames 67 ms before, 17 ms after. About page rewritten.
+  Tiles (home) and leather bands take an optional photo (theme editor) for the founder's photos.
+  Edits to the preview theme go through theme_bash line patches (/tmp/mkpatch.py style), checked
+  against checksumMd5.
 - Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).
 - Store: preview theme "don piton — Stone (preview)", id 202908959064 (unpublished). Two older
   copies are named "old copy (safe to delete)" (202907189592, 202908860760): Shopify's screenshot
