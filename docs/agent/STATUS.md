@@ -36,20 +36,25 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2
     price or delivery promise anywhere.
   - Lizard: collection `lzrd` renamed "Lizard", handle `lizard` (redirect from /collections/lzrd).
     The template suffix and the internal key stay `lzrd`; the capsule stays "LZRD Collection".
-  - Men, Women, Kids: empty collections, published. Main menu: Croc, Ostrich, Lizard, Python,
-    Embossed, Pieces (Men, Women, Kids, Jackets, Bags, Wallets & phone cases, Belts & others),
-    Bespoke, Runway, The Vault, About. Shop menu (footer) has the same categories, flat.
-  - Display face: font_picker `type_display_stone` (default Cormorant, Shopify font library) loads
-    400/500/600 in dp-finish and sets --dp-font-display for Stone; tracking eased for a serif;
-    lining figures. The GitHub preview loads the same face from Google Fonts.
+  - Men, Women, Kids: empty collections, published. Main menu, grouped: Leathers (Croc, Ostrich,
+    Lizard, Python, Embossed), Pieces (Jackets, Bags, Wallets & phone cases, Belts & others), Men,
+    women & kids (Men, Women, Kids), then Bespoke, Runway, The Vault, About. The fullscreen menu shows
+    the three groups as side-by-side columns and the rest on one line below; the header bar takes the
+    first group's links. Shop menu (footer) has the same categories, flat.
+  - Typeface (founder's choice the same evening, after Cormorant was rejected): Tenor Sans for all
+    text, self-hosted in Files (dp-tenor-sans-latin-400.woff2, dp-tenor-sans-latin-ext-400.woff2),
+    @font-face in dp-finish, `font-synthesis: style` (one weight, no fake bold). Large words a size
+    smaller (Tenor is wider). The font picker setting was removed.
   - Leather galleries (section dp-leather-gallery) on Croc and Ostrich: 12 images each from the
     3 Dec Higgsfield generations, in Files as dp-gal-croc-01..12 and dp-gal-ostrich-01..12, with
     "AI-generated images". No new python or lizard images were generated, so those pages are as before.
   - Cowhide render (2 credits) in Files as dp-leather-cowhide.png: Embossed swatch, band and page.
-  - Home film (section dp-home-film, assets/dp-film.js): the 30 s 16:9 film 0dcf5a53 (1920x1080),
-    parts 0-3.95 s (python) and 8.85-27.3 s (python on the woman, clutch, hornback macro, vanity
-    case, both bags), skipping the jacket close-up at 4-8.8 s. Two video elements take turns;
-    offline test with a coloured stand-in film showed no frame from a skipped stretch.
+  - Film: the 30 s 16:9 film 0dcf5a53 (1920x1080), parts 0-3.95 s (python) and 8.85-27.3 s (python
+    on the woman, clutch, hornback macro, vanity case, both bags), skipping the jacket close-up at
+    4-8.8 s. It now follows the hero's 5 s jacket shot in the same frame (hero settings reel_url,
+    reel_parts; assets/dp-film.js in sequence mode; dp-home.js fades between them and loops:
+    jacket, film, jacket...). The separate film section was taken off the home page (the section
+    file stays). Offline test with coloured stand-ins: no frame from a skipped stretch, clean loop.
   - Copy: hero, Why don piton, About, FAQ, Guide, collection descriptions rewritten; no line of the
     "every piece says plainly what it is made of" kind is left.
 - Higgsfield credits used this round: 2 (the cowhide render). The 44 product images were made

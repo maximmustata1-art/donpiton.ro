@@ -856,6 +856,10 @@ class Filters:
         return self.shop.asset_url(to_s(v))
 
     def f_file_url(self, ctx, v):
+        # files that really live in the store's Content → Files are served from Shopify's CDN
+        real = getattr(self.shop.data, 'STORE_FILES', {}).get(to_s(v))
+        if real:
+            return real
         return self.shop.base + 'files/' + to_s(v)
 
     def f_file_img_url(self, ctx, v, size=None):
@@ -1202,15 +1206,10 @@ class Filters:
         return []
 
     # ---- fonts
-    # Shopify-library faces that Google Fonts also serves: the static preview loads them from there
-    GOOGLE_FONTS = {'Cormorant': 'Cormorant:wght@400;500;600'}
-
     def f_font_face(self, ctx, font, font_display=None):
         if not isinstance(font, Drop):
             return ''
         fam = font.liquid_get('family')
-        if fam in self.GOOGLE_FONTS:
-            return '@import url("https://fonts.googleapis.com/css2?family=%s&display=swap");' % self.GOOGLE_FONTS[fam]
         return '@font-face {\n  font-family: %s;\n  font-weight: %s;\n  font-style: %s;\n  %ssrc: local("%s");\n}' % (
             fam, font.liquid_get('weight'), font.liquid_get('style'), ('font-display: %s;\n  ' % font_display) if font_display else '', fam)
 

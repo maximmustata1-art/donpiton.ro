@@ -2,7 +2,10 @@
    Two <video> elements share the file: while one plays a part, the other waits, already sought to
    the start of the next part, so each change is a clean cut on a decoded frame. The file loads
    only near the screen; playback runs only while the film is in view and the tab is visible.
-   Visitors who prefer reduced motion get a still frame and a play button. */
+   Visitors who prefer reduced motion get a still frame and a play button.
+   data-mode="sequence" (the home hero): nothing plays on its own. The owner calls prepare() to load,
+   start() to play the parts once, and reset() to go back to the beginning; after the last part the
+   element stops and fires "dp-film:done". */
 (() => {
   if (customElements.get('dp-film')) return;
 
@@ -20,6 +23,9 @@
       if (!this.dataset.src || this.v.length < 2) return;
       if (!this.parts.length) this.parts = [[0, Infinity]];
       this.ready = true;
+      this.sequence = this.dataset.mode === 'sequence';
+      this.active = !this.sequence; // a sequence plays only between start() and its last part
+      this.done = false;
       this.on = 0;          // the video on screen
       this.cur = 0;         // the part it plays
       this.inView = false;
@@ -45,7 +51,7 @@
 
       this.io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
-          if (e.isIntersecting) this.load();
+          if (e.isIntersecting && !this.sequence) this.load();
           this.inView = e.isIntersecting && e.intersectionRatio >= 0.3;
         });
         this.sync();
@@ -58,6 +64,36 @@
       this.io && this.io.disconnect();
       this.onVis && document.removeEventListener('visibilitychange', this.onVis);
       this.stopWatch();
+    }
+
+    prepare() { this.load(); }
+
+    start() {
+      this.load();
+      this.active = true;
+      if (this.done) {
+        // the other video already waits at the first part
+        this.done = false;
+        const nxt = this.v[1 - this.on];
+        if (nxt.dpReady) this.cut(); else this.waiting = nxt;
+      } else {
+        this.sync();
+      }
+    }
+
+    reset() {
+      if (!this.loaded) return;
+      this.active = !this.sequence;
+      this.done = false;
+      this.waiting = null;
+      this.stopWatch();
+      this.v.forEach((x) => x.pause());
+      this.on = 0;
+      this.cur = 0;
+      this.v[0].classList.add('is-on');
+      this.v[1].classList.remove('is-on');
+      this.cue(this.v[0], this.parts[0][0]);
+      this.cue(this.v[1], this.parts[1 % this.parts.length][0]);
     }
 
     load() {
@@ -91,7 +127,7 @@
     }
 
     sync() {
-      const run = this.loaded && this.inView && !this.userPaused && !document.hidden;
+      const run = this.loaded && this.active && this.inView && !this.userPaused && !document.hidden;
       const v = this.v[this.on];
       if (run) {
         if (this.waiting) return;
@@ -139,6 +175,13 @@
       this.stopWatch();
       const out = this.v[this.on];
       out.pause();
+      if (this.sequence && this.cur === this.parts.length - 1) {
+        // one pass done: hold the last frame and hand back to the owner
+        this.active = false;
+        this.done = true;
+        this.dispatchEvent(new CustomEvent('dp-film:done', { bubbles: true }));
+        return;
+      }
       const nxt = this.v[1 - this.on];
       if (nxt.dpReady) this.cut(); else this.waiting = nxt; // cut once its frame is ready
     }

@@ -241,19 +241,23 @@ LISTED_COLLECTIONS = ['croc', 'ostrich', 'lizard', 'python', 'embossed', 'runway
 # ----------------------------------------------------------------------------- menus
 LINKLISTS = {
     'donpiton-main': ('don piton main', [
-        ('Croc', '/collections/croc'),
-        ('Ostrich', '/collections/ostrich'),
-        ('Lizard', '/collections/lizard'),
-        ('Python', '/collections/python'),
-        ('Embossed', '/collections/embossed'),
+        ('Leathers', '/collections/all', [
+            ('Croc', '/collections/croc'),
+            ('Ostrich', '/collections/ostrich'),
+            ('Lizard', '/collections/lizard'),
+            ('Python', '/collections/python'),
+            ('Embossed', '/collections/embossed'),
+        ]),
         ('Pieces', '/collections/all', [
-            ('Men', '/collections/men'),
-            ('Women', '/collections/women'),
-            ('Kids', '/collections/kids'),
             ('Jackets', '/collections/jackets'),
             ('Bags', '/collections/bags'),
             ('Wallets & phone cases', '/collections/wallets-phone-cases'),
             ('Belts & others', '/collections/belts-others'),
+        ]),
+        ('Men, women & kids', '/collections/all', [
+            ('Men', '/collections/men'),
+            ('Women', '/collections/women'),
+            ('Kids', '/collections/kids'),
         ]),
         ('Bespoke', '/collections/bespoke'),
         ('Runway', '/collections/runway'),
@@ -302,6 +306,11 @@ LINKLISTS = {
 # Content → Files on the store (images['name'] in Liquid). Real photos: croc, ostrich and lizard
 # close-ups, and the python texture, skin and head made from the founder's python skin photos.
 SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1029/3841/1352/files/'
+# non-image files in the store's Content → Files, as `file_url` returns them (fonts, 3 Dec)
+STORE_FILES = {
+    'dp-tenor-sans-latin-400.woff2': SHOPIFY_FILES + 'dp-tenor-sans-latin-400.woff2?v=1796329146',
+    'dp-tenor-sans-latin-ext-400.woff2': SHOPIFY_FILES + 'dp-tenor-sans-latin-ext-400.woff2?v=1796329147',
+}
 FILES = {
     'dp-leather-croc.png': (SHOPIFY_FILES + 'dp-leather-croc.png?v=1796177848&width=1800', 2688, 1520, 'Crocodile leather close-up'),
     'dp-leather-ostrich.jpg': (SHOPIFY_FILES + 'dp-leather-ostrich.jpg?v=1796177844&width=1672', 1672, 941, 'Ostrich leather close-up'),

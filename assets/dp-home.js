@@ -147,6 +147,7 @@
     /* Reduced motion: no scrub, no scramble, no entrance — static poster / fallback */
     initStatic() {
       if (this.video) { this.video.remove(); this.video = null; } // never attached: no download
+      const reel = this.film.querySelector('dp-film'); if (reel) reel.remove();
       this.film.classList.add('is-started');
       this.lines.forEach((l) => l.showFinal());
       this.root.classList.add('is-entered');
@@ -165,6 +166,7 @@
       // The film is attached here, not in the HTML: never for data-saver visitors (they keep the still).
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (v && ((conn && conn.saveData) || !v.dataset.src)) { v.remove(); this.video = null; v = null; }
+      if (!v || !this.playMode) { const r = this.film.querySelector('dp-film'); if (r) r.remove(); }
       if (v && this.playMode) {
         v.muted = true;
         v.loop = false;
@@ -178,13 +180,34 @@
         ['loadeddata', 'canplay', 'canplaythrough'].forEach((e) => this.on(v, e, ready));
         this.safety = window.setTimeout(() => this.startEntrance(), SAFETY_TIMEOUT);
         ready();
+        // the follow-up film: after the opening shot, fade to it; when it has played, back again
+        this.reel = this.film.querySelector('dp-film');
+        if (this.reel && window.customElements) {
+          customElements.whenDefined('dp-film').then(() => {
+            if (!this.reel) return;
+            this.on(v, 'playing', () => { window.setTimeout(() => this.reel && this.reel.prepare(), 1200); }, { once: true });
+            this.on(v, 'ended', () => {
+              if (!this.reel || this.aborted) return;
+              this.film.classList.add('is-reel');
+              this.reel.start();
+            });
+            this.on(this.reel, 'dp-film:done', () => {
+              this.film.classList.remove('is-reel');
+              this.playFilm(true);
+            });
+          });
+        }
         // play again when the hero comes back after it has been scrolled out of view
         if ('IntersectionObserver' in window) {
           let away = false;
           this.io = new IntersectionObserver((entries) => {
             const e = entries[entries.length - 1];
             if (!e.isIntersecting) { away = true; return; }
-            if (away && this.started && !this.aborted) { away = false; this.playFilm(true); }
+            if (away && this.started && !this.aborted) {
+              away = false;
+              if (this.reel && this.reel.reset) { this.reel.reset(); this.film.classList.remove('is-reel'); }
+              this.playFilm(true);
+            }
           }, { threshold: 0 });
           this.io.observe(this.root);
         }
@@ -324,6 +347,7 @@
       this.listeners.forEach(([t, ty, fn, o]) => t.removeEventListener(ty, fn, o));
       this.listeners = [];
       if (this.io) { this.io.disconnect(); this.io = null; }
+      this.reel = null;
       window.clearTimeout(this.safety);
       window.clearTimeout(this.fallbackTimer);
       this.lines.forEach((l) => l.destroy());

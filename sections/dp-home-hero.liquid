@@ -107,6 +107,17 @@
         aria-hidden="true"
         hidden
       ></video>
+      {%- comment -%}
+        The follow-up film: once the opening shot has played, dp-home.js fades to these chosen parts
+        of a second film (assets/dp-film.js, sequence mode), then back to the opening shot, and so on.
+      {%- endcomment -%}
+      {%- assign reel_src = s.reel_url | strip -%}
+      {%- if reel_src != blank -%}
+        <dp-film class="dp-hero__reel" data-src="{{ reel_src | escape }}" data-parts="{{ s.reel_parts | escape }}" data-mode="sequence">
+          <video class="dp-film__v" muted playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+          <video class="dp-film__v" muted playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        </dp-film>
+      {%- endif -%}
     {%- endif -%}
   </div>
 
@@ -155,6 +166,7 @@
   </noscript>
 </div>
 
+{%- if s.reel_url != blank -%}<script src="{{ 'dp-film.js' | asset_url }}" defer></script>{%- endif -%}
 <script src="{{ 'dp-home.js' | asset_url }}" defer></script>
 
 {% schema %}
@@ -183,6 +195,19 @@
       "id": "poster",
       "label": "Poster / still image",
       "info": "Shown before the first frame, with reduced-motion, and as the film when no video is set. If nothing is set the page shows a generated python-scale texture."
+    },
+    {
+      "type": "text",
+      "id": "reel_url",
+      "label": "Follow-up film MP4 URL",
+      "info": "Plays after the film above, in the same frame, then the film above plays again. Widescreen works best."
+    },
+    {
+      "type": "text",
+      "id": "reel_parts",
+      "label": "Follow-up film: parts to play (seconds)",
+      "default": "0-3.95, 8.85-27.3",
+      "info": "Start-end pairs separated by commas, in the order they play; the rest of the file never shows."
     },
     {
       "type": "text",

@@ -10,22 +10,18 @@
     {{ 'dp-stone.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'dp-stone.js' | asset_url }}" defer></script>
     {%- comment -%}
-      Display face for headings and the large lowercase words (Theme settings → Brand finish → Display
-      typeface), served from Shopify's font library: the regular, medium and semibold cuts.
+      One typeface for the whole site: Tenor Sans, a quiet flared sans (Optima spirit), self-hosted in
+      Content → Files (dp-tenor-sans-latin-400.woff2, dp-tenor-sans-latin-ext-400.woff2 for ș ț ă).
+      It has one weight, so heavier weights are never faked (font-synthesis in dp-stone.css).
     {%- endcomment -%}
-    {%- liquid
-      assign dp_serif = settings.type_display_stone
-      assign dp_serif_500 = dp_serif | font_modify: 'weight', '500'
-      assign dp_serif_600 = dp_serif | font_modify: 'weight', '600'
-    -%}
-    {%- if dp_serif != blank -%}
-      <style>
-        {{ dp_serif | font_face: font_display: 'swap' }}
-        {{ dp_serif_500 | font_face: font_display: 'swap' }}
-        {{ dp_serif_600 | font_face: font_display: 'swap' }}
-        html.dp-stone { --dp-font-display: {{ dp_serif.family }}, {{ dp_serif.fallback_families }}; }
-      </style>
-    {%- endif -%}
+    <style>
+      @font-face { font-family: "DP Tenor"; font-style: normal; font-weight: 400; font-display: swap; src: url("{{ 'dp-tenor-sans-latin-ext-400.woff2' | file_url }}") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: "DP Tenor"; font-style: normal; font-weight: 400; font-display: swap; src: url("{{ 'dp-tenor-sans-latin-400.woff2' | file_url }}") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      html.dp-stone {
+        --dp-font-display: "DP Tenor", Optima, Candara, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        --dp-font-text: "DP Tenor", Optima, Candara, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+    </style>
     {%- comment -%} Real leather photos uploaded to Content → Files under these names; the drawn textures stay as fallback. {%- endcomment -%}
     {%- liquid
       assign ph_croc = images['dp-leather-croc.png']

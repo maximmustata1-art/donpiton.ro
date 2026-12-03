@@ -10,7 +10,8 @@ Updated 3 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
    - **Logo: done.** Your original dp logo with the coiled snake is now every logo on the site and the browser-tab icon.
    - **3 Dec:** new collections Bespoke, Men, Women and Kids (Men, Women and Kids are empty, as asked); "LZRD" the leather is now **Lizard** (the old address forwards to the new one); the capsule keeps the name LZRD Collection.
    - **Ostrich gallery check:** the vanity cases and bowling bags in the new Ostrich gallery were generated as genuine ostrich. If any of them will be sold as embossed cowhide, tell me and they move to the Embossed page.
-   - **Display typeface:** Theme settings → Brand finish → Display typeface. It is set to Cormorant; any face from Shopify's library can be picked there.
+   - **Typeface:** Tenor Sans everywhere (your choice, 3 Dec). The two font files are in Content → Files (dp-tenor-sans-…); please don't delete them.
+   - **Photos per category:** the current leather photos and galleries stay until your renders and photos replace them.
    - **The Vault** is the archive of every piece: it lists every product, each one turnable in 360°, so the product cards elsewhere don't need it.
 2. **Company identification.** Theme editor → Theme settings → Trader identity (legal): legal company name, CUI, Nr. Reg. Com., registered address, contact email, contact phone. They show in the footer on every page and on the contact page; each line is hidden while empty. Put the same details in Settings → Policies → Contact information.
 3. **Withdrawal acknowledgement email.** The law requires you to email the customer an acknowledgement (content, date and time) without undue delay. Shopify's contact form only emails the store. Choose one of these:

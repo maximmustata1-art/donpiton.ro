@@ -11,7 +11,9 @@
         "description": "Clothing, bags and accessories in the rarest leathers, cut in small runs or to your measure. Few pieces, made to be kept, each one true to its skin down to the last scale.",
         "cta_label": "Discover the collections",
         "show_dots": true,
-        "ai_disclosure": "AI-generated film"
+        "ai_disclosure": "AI-generated film",
+        "reel_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261117_225017_0dcf5a53-e0d7-44c8-805f-cab8ca504691.mp4",
+        "reel_parts": "0-3.95, 8.85-27.3"
       }
     },
     "highlights": {
@@ -252,17 +254,6 @@
         "intro": "",
         "style": "types"
       }
-    },
-    "film": {
-      "type": "dp-home-film",
-      "settings": {
-        "eyebrow": "The film",
-        "heading": "Skin, light, silence.",
-        "video_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/hf_20261117_225017_0dcf5a53-e0d7-44c8-805f-cab8ca504691.mp4",
-        "parts": "0-3.95, 8.85-27.3",
-        "description": "A python's scales in a blade of light; the python gliding over a woman in a python jacket; a crocodile clutch hanging on its chain and its hornback ridge up close; a white crocodile vanity case; both bags with the python passing in front.",
-        "ai_disclosure": "AI-generated film"
-      }
     }
   },
   "order": [
@@ -271,7 +262,6 @@
     "types",
     "products",
     "collections",
-    "film",
     "highlights",
     "contact"
   ]

@@ -369,6 +369,14 @@ body[data-dp-scheme="light"] .dp-localization__lang:not([aria-current="true"]):n
 }
 .dp-menu__children { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 4px 0 18px calc(2.4ch + 14px); font-size: 14px; color: rgba(255, 255, 255, .8); }
 .dp-menu__children a { padding: 8px 0; }
+/* grouped menu: the category columns side by side, the house links on one line below */
+.dp-menu__groups { display: grid; gap: 36px 48px; }
+@media (min-width: 900px) { .dp-menu__groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.dp-menu__glabel { margin: 0 0 10px; font-size: 11px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
+.dp-menu__groups .dp-menu__text { font-size: clamp(32px, 4.4vw, 60px); line-height: 1.08; text-wrap: balance; }
+.dp-menu__groups .dp-menu__link { padding: 3px 0; }
+.dp-menu__nav .dp-menu__house { display: flex; flex-wrap: wrap; gap: 4px 40px; margin: 44px 0 0; padding: 22px 0 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+.dp-menu__nav .dp-menu__house .dp-menu__text { font-size: clamp(24px, 2.4vw, 34px); }
 .dp-menu__empty { color: rgba(255, 255, 255, .66); }
 
 .dp-menu__foot {

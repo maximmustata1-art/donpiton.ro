@@ -21,6 +21,21 @@
     assign dp_light = true
   endif
   assign dp_menu = section.settings.menu
+  comment
+    A menu whose first links hold sub-links is shown as columns (Leathers, Pieces, Men, women & kids);
+    the links without sub-links follow on one line below. The inline links in the header bar then come
+    from the first column (croc, ostrich, lizard, python), not from the column titles.
+  endcomment
+  assign dp_inline = dp_menu.links
+  assign dp_grouped = false
+  for link in dp_menu.links
+    if link.links.size > 0
+      assign dp_grouped = true
+    endif
+  endfor
+  if dp_menu.links.first.links.size > 0
+    assign dp_inline = dp_menu.links.first.links
+  endif
   assign dp_withdrawal = settings.legal_withdrawal_url
   if dp_withdrawal == blank and pages['retragere'] != blank
     assign dp_withdrawal = pages['retragere'].url
@@ -49,7 +64,7 @@
     {%- if dp_light and dp_menu.links.size > 0 -%}
       <nav class="dp-header__nav" aria-label="{{ 'header.nav_label' | t }}">
         <ul class="dp-header__navlist" role="list">
-          {%- for link in dp_menu.links limit: section.settings.inline_links -%}
+          {%- for link in dp_inline limit: section.settings.inline_links -%}
             <li>
               <a class="dp-header__navlink" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
             </li>
@@ -107,7 +122,42 @@
 
     <div class="dp-menu__body">
       <nav class="dp-menu__nav" aria-label="{{ 'header.nav_label' | t }}">
-        {%- if dp_menu.links.size > 0 -%}
+        {%- if dp_grouped -%}
+          {%- assign dp_i = 0 -%}
+          <div class="dp-menu__groups">
+            {%- for link in dp_menu.links -%}
+              {%- if link.links.size > 0 -%}
+                <section class="dp-menu__group" aria-labelledby="DpMenuGroup-{{ section.id }}-{{ forloop.index }}">
+                  <p class="dp-menu__glabel" id="DpMenuGroup-{{ section.id }}-{{ forloop.index }}">{{ link.title }}</p>
+                  <ul class="dp-menu__list" role="list">
+                    {%- for child in link.links -%}
+                      <li class="dp-menu__item" style="--i: {{ dp_i }};">
+                        <a class="dp-menu__link" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
+                          <span class="dp-menu__text" data-dp-scramble data-dp-menu-text aria-hidden="true">{{ child.title }}</span>
+                          <span class="dp-sr">{{ child.title }}</span>
+                        </a>
+                      </li>
+                      {%- assign dp_i = dp_i | plus: 1 -%}
+                    {%- endfor -%}
+                  </ul>
+                </section>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <ul class="dp-menu__list dp-menu__house" role="list">
+            {%- for link in dp_menu.links -%}
+              {%- if link.links.size == 0 -%}
+                <li class="dp-menu__item" style="--i: {{ dp_i }};">
+                  <a class="dp-menu__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>
+                    <span class="dp-menu__text" data-dp-scramble data-dp-menu-text aria-hidden="true">{{ link.title }}</span>
+                    <span class="dp-sr">{{ link.title }}</span>
+                  </a>
+                </li>
+                {%- assign dp_i = dp_i | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- elsif dp_menu.links.size > 0 -%}
           <ol class="dp-menu__list" role="list">
             {%- for link in dp_menu.links -%}
               <li class="dp-menu__item" style="--i: {{ forloop.index0 }};">
@@ -249,7 +299,7 @@
       "id": "menu",
       "label": "Menu",
       "default": "main-menu",
-      "info": "Shown in the fullscreen menu (huge type) and, on the runway page, inline in the white header."
+      "info": "Shown in the fullscreen menu. Links that hold sub-links become side-by-side columns (e.g. Leathers, Pieces, Men, women & kids); the others follow on one line below. The header bar shows the first column's links."
     },
     {
       "type": "range",
