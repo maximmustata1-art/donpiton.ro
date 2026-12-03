@@ -280,3 +280,14 @@ body.template-index .shopify-section-group-footer-group { position: relative; z-
   .dp-tile:hover .dp-tile__img, .dp-tile:hover .dp-tile__video, .dp-tile:hover .dp-tile__ph,
   .dp-tile:hover .dp-tile__cta, .dp-home-btn:hover, .dp-home-btn:active { transform: none; }
 }
+
+/* Follow-up film in the hero (dp-film sequence mode): it fades in over the opening shot once that
+   shot has played, fills the whole frame, and fades out again when its parts have played. A soft
+   shade at the sides keeps the two headlines readable over it. */
+.dp-hero__reel { position: absolute; inset: 0; z-index: 1; display: block; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.dp-hero__reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, .5)); }
+.dp-hero__reel .dp-film__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.dp-hero__reel .dp-film__v.is-on { opacity: 1; }
+.dp-hero__film .dp-hero__video { transition: opacity 1s ease; }
+.dp-hero__film.is-reel .dp-hero__reel { opacity: 1; }
+.dp-hero__film.is-reel .dp-hero__video { opacity: 0; }
