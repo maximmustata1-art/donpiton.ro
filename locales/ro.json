@@ -76,6 +76,13 @@
       "anpc_sal": "ANPC – SAL",
       "empty_editor": "Alege un meniu în setările secțiunii Header."
     },
+    "mode": {
+      "group": "Afișare",
+      "night": "Noapte",
+      "day": "Zi",
+      "to_day": "Treci la modul de zi",
+      "to_night": "Treci la modul de noapte"
+    },
     "search": {
       "label": "Caută",
       "open": "Caută în magazin",

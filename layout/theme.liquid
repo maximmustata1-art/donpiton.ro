@@ -144,6 +144,24 @@
     {%- if dp_leather != blank %} data-dp-leather="{{ dp_leather }}"{% endif %}
     data-dp-cart-type="{{ settings.cart_type | default: 'drawer' }}"
   >
+    {%- if dp_finish == 'stone' -%}
+      <script>
+        /* night or day, as the visitor last chose (assets/dp-garden.js), set before anything paints */
+        (function () {
+          var b = document.body, r = document.documentElement, m = 'night';
+          if (b.getAttribute('data-dp-scheme') !== 'dark') { r.setAttribute('data-dp-mode', 'day'); r.setAttribute('data-dp-mode-fixed', ''); return; }
+          try { if (localStorage.getItem('dp-mode') === 'day') m = 'day'; } catch (e) {}
+          r.setAttribute('data-dp-mode', m);
+          if (m === 'day') {
+            b.setAttribute('data-dp-scheme', 'light');
+            var t = document.querySelector('meta[name="theme-color"]');
+            if (t) t.setAttribute('content', '#e8e4dd');
+          }
+        })();
+      </script>
+      <div class="dp-garden" aria-hidden="true"><div class="dp-garden__img"></div></div>
+      <div class="dp-leaves" aria-hidden="true"></div>
+    {%- endif -%}
     <a class="dp-skip" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
 
     {% sections 'header-group' %}

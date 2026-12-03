@@ -1,6 +1,6 @@
 # Status — don piton store completion
 
-Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2026 (late evening).
+Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 4 Dec 2026.
 
 ## Where things stand (2 Dec 2026)
 
@@ -81,6 +81,31 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2
     0.5 ms of script per frame. Reduced motion: still, no tongue.
   - Upload lesson, again: files sent by URL (themeFilesUpsert) land on Shopify but not in the
     theme_bash working copy; the same patch was applied through theme_bash and committed so both match.
+- 4 Dec (just after midnight, founder's 23:40 message), on the preview theme, checked against
+  checksumMd5 (Shopify commit 9342d57):
+  - Python: now a head-steered trail (dp-stone.js). Scrolled back up past 10% of the screen, it turns
+    round in a tight loop toward the middle and slithers up to rest at 30% of the screen; scrolled
+    down, it turns again and rests low. Out of sight, it is laid just beyond the edge it comes in
+    from. Offline test: down, back up (turn), down again, long jumps both ways.
+  - 3D garden (new assets/dp-garden.js, layout/theme.liquid): the garden is a real layer
+    (.dp-garden) that drifts slower than the page and a few pixels against the pointer on desktop;
+    12 leaf cut-outs (6 shapes, day and night: dp-leaf-<kind>-day/-night.png in Files, cut from the
+    two photos; night leaves graded from the day ones) lie in front of the page (z-index 20, under
+    header and menu), move 1.3x the page (phones 1.22x), throw a CSS shadow, sway; never take a
+    click. First leaf in the hero's free top-right corner; on phones all leaves come from the right
+    (type is flush left). Not on the cart page or the Runway.
+  - Night / day: icon in the header bar (sun at night, moon by day), "Night / Day" in the menu's top
+    bar. Day = body[data-dp-scheme="light"] (the Stone light tokens) over the daylight garden
+    (dp-garden-day-desktop.jpg 1890x1251, dp-garden-day-mobile.jpg 945x2277) under a pale veil;
+    leather pages get their pale tints; pale surfaces at 80%; darker muted type and a pale halo on
+    type over the garden; the product details on a pale panel. Choice kept in localStorage
+    ('dp-mode'), applied by an inline script at the top of <body> before paint; switching is a
+    0.7 s cross-fade (view transition). Runway stays light, no switch. Locale keys header.mode.*.
+  - Menu: the current mode's garden behind it, blurred 9px, under a dark veil.
+  - "Shop by piece" names: one size per row from the tile width (container units), so "wallets &
+    phone cases" is one line on desktop and two lines inside the stitching on phones.
+  - Headless timing: script work about 1 ms a frame; the leaves' shadows cost about 4 ms a frame in
+    software rendering only (GPU in real browsers).
 - Higgsfield credits used this round: 2 (the cowhide render). The 44 product images were made
   earlier in the day.
 - Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).

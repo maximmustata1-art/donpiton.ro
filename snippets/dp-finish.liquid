@@ -31,6 +31,8 @@
       assign ph_cowhide = images['dp-leather-cowhide.png']
       assign ph_garden = images['dp-garden-desktop.jpg']
       assign ph_garden_m = images['dp-garden-mobile.jpg']
+      assign ph_garden_day = images['dp-garden-day-desktop.jpg']
+      assign ph_garden_day_m = images['dp-garden-day-mobile.jpg']
     -%}
     <style>html.dp-stone { --dp-logo-mark: url("{{ 'dp-logo-mark.png' | asset_url }}");
       {%- if ph_croc != blank %} --dp-photo-croc: url("{{ ph_croc | image_url: width: 1800 }}");{% endif -%}
@@ -40,7 +42,32 @@
       {%- if ph_cowhide != blank %} --dp-photo-cowhide: url("{{ ph_cowhide | image_url: width: 1800 }}");{% endif -%}
       {%- if ph_garden != blank %} --dp-garden-d: url("{{ ph_garden | image_url: width: 1920 }}");{% endif -%}
       {%- if ph_garden_m != blank %} --dp-garden-m: url("{{ ph_garden_m | image_url: width: 1000 }}");{% endif -%}
+      {%- if ph_garden_day != blank %} --dp-garden-day-d: url("{{ ph_garden_day | image_url: width: 1920 }}");{% endif -%}
+      {%- if ph_garden_day_m != blank %} --dp-garden-day-m: url("{{ ph_garden_day_m | image_url: width: 1000 }}");{% endif -%}
     }</style>
+    {%- comment -%}
+      The garden for dp-garden.js: both photos (to fetch the other one before switching night / day) and
+      the leaves cut from them (Content → Files → dp-leaf-<kind>-day.png / -night.png), large and small.
+    {%- endcomment -%}
+    <script>
+      window.DonPitonGarden = {
+        night: { d: {% if ph_garden != blank %}{{ ph_garden | image_url: width: 1920 | json }}{% else %}null{% endif %}, m: {% if ph_garden_m != blank %}{{ ph_garden_m | image_url: width: 1000 | json }}{% else %}null{% endif %} },
+        day: { d: {% if ph_garden_day != blank %}{{ ph_garden_day | image_url: width: 1920 | json }}{% else %}null{% endif %}, m: {% if ph_garden_day_m != blank %}{{ ph_garden_day_m | image_url: width: 1000 | json }}{% else %}null{% endif %} },
+        leaves: {
+          {%- assign dp_leaf_kinds = 'mon-a,plant,mon-b,broad,mon-c,long' | split: ',' -%}
+          {%- for dp_kind in dp_leaf_kinds -%}
+            {%- assign dp_leaf_d = 'dp-leaf-' | append: dp_kind | append: '-day.png' -%}
+            {%- assign dp_leaf_n = 'dp-leaf-' | append: dp_kind | append: '-night.png' -%}
+            {%- assign dp_leaf_d = images[dp_leaf_d] -%}
+            {%- assign dp_leaf_n = images[dp_leaf_n] -%}
+            {%- if dp_leaf_d != blank and dp_leaf_n != blank %}
+          {{ dp_kind | json }}: { dims: [{{ dp_leaf_d.width }}, {{ dp_leaf_d.height }}], day: { l: {{ dp_leaf_d | image_url: width: 600 | json }}, s: {{ dp_leaf_d | image_url: width: 340 | json }} }, night: { l: {{ dp_leaf_n | image_url: width: 600 | json }}, s: {{ dp_leaf_n | image_url: width: 340 | json }} } },
+            {%- endif -%}
+          {%- endfor %}
+        }
+      };
+    </script>
+    <script src="{{ 'dp-garden.js' | asset_url }}" defer></script>
     {%- if settings.page_transitions != false -%}
       <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
     {%- endif -%}

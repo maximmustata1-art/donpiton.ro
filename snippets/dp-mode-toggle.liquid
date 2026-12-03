@@ -1,0 +1,19 @@
+{%- doc -%}
+  The night / day switch of the Stone finish. In the header bar it is a single icon button (the sun
+  at night, the moon by day: where it takes you); in the menu it reads "Night / Day" with the current
+  one underlined. Hidden until dp-garden.js wires it, and on pages that are always light (the Runway).
+
+  @param {string} [place] - 'bar' (default) or 'menu'
+{%- enddoc -%}
+{%- assign dp_place = place | default: 'bar' -%}
+<div class="dp-mode dp-mode--{{ dp_place }}" data-dp-mode hidden>
+  <button type="button" class="dp-mode__icon" data-dp-mode-flip aria-label="{{ 'header.mode.to_day' | t | escape }}" data-to-day="{{ 'header.mode.to_day' | t | escape }}" data-to-night="{{ 'header.mode.to_night' | t | escape }}">
+    <svg class="dp-mode__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    <svg class="dp-mode__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+  </button>
+  <div class="dp-mode__pair" role="group" aria-label="{{ 'header.mode.group' | t | escape }}">
+    <button type="button" class="dp-mode__opt" data-dp-mode-set="night" aria-pressed="true">{{ 'header.mode.night' | t }}</button>
+    <span class="dp-mode__sep" aria-hidden="true">/</span>
+    <button type="button" class="dp-mode__opt" data-dp-mode-set="day" aria-pressed="false">{{ 'header.mode.day' | t }}</button>
+  </div>
+</div>

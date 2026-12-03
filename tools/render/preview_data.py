@@ -347,6 +347,20 @@ FILES = {
     # the site background: the founder's dark garden photo, cut wide for screens and tall for phones
     'dp-garden-desktop.jpg': (SHOPIFY_FILES + 'dp-garden-desktop.jpg?v=1796332735&width=1920', 1896, 1266, 'Dark garden of monstera, palms and purple bromeliads (site background)'),
     'dp-garden-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-mobile.jpg?v=1796332735&width=1000', 948, 2307, 'Dark garden, portrait (site background on phones)'),
+    'dp-garden-day-desktop.jpg': (SHOPIFY_FILES + 'dp-garden-day-desktop.jpg?v=1796334900&width=1920', 1890, 1251, 'Garden in daylight (site background, day mode)'),
+    'dp-garden-day-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-day-mobile.jpg?v=1796334900&width=1000', 945, 2277, 'Garden in daylight, portrait (day mode on phones)'),
+    'dp-leaf-mon-a-day.png': (SHOPIFY_FILES + 'dp-leaf-mon-a-day.png?v=1796334900&width=600', 480, 450, 'Leaf in front of the page (day)'),
+    'dp-leaf-mon-a-night.png': (SHOPIFY_FILES + 'dp-leaf-mon-a-night.png?v=1796334900&width=600', 480, 450, 'Leaf in front of the page (night)'),
+    'dp-leaf-mon-b-day.png': (SHOPIFY_FILES + 'dp-leaf-mon-b-day.png?v=1796334900&width=600', 520, 500, 'Leaf in front of the page (day)'),
+    'dp-leaf-mon-b-night.png': (SHOPIFY_FILES + 'dp-leaf-mon-b-night.png?v=1796334900&width=600', 520, 500, 'Leaf in front of the page (night)'),
+    'dp-leaf-mon-c-day.png': (SHOPIFY_FILES + 'dp-leaf-mon-c-day.png?v=1796334900&width=600', 344, 382, 'Leaf in front of the page (day)'),
+    'dp-leaf-mon-c-night.png': (SHOPIFY_FILES + 'dp-leaf-mon-c-night.png?v=1796334900&width=600', 344, 382, 'Leaf in front of the page (night)'),
+    'dp-leaf-plant-day.png': (SHOPIFY_FILES + 'dp-leaf-plant-day.png?v=1796334900&width=600', 586, 468, 'Leaf in front of the page (day)'),
+    'dp-leaf-plant-night.png': (SHOPIFY_FILES + 'dp-leaf-plant-night.png?v=1796334900&width=600', 586, 468, 'Leaf in front of the page (night)'),
+    'dp-leaf-broad-day.png': (SHOPIFY_FILES + 'dp-leaf-broad-day.png?v=1796334900&width=600', 250, 322, 'Leaf in front of the page (day)'),
+    'dp-leaf-broad-night.png': (SHOPIFY_FILES + 'dp-leaf-broad-night.png?v=1796334900&width=600', 250, 322, 'Leaf in front of the page (night)'),
+    'dp-leaf-long-day.png': (SHOPIFY_FILES + 'dp-leaf-long-day.png?v=1796334900&width=600', 304, 180, 'Leaf in front of the page (day)'),
+    'dp-leaf-long-night.png': (SHOPIFY_FILES + 'dp-leaf-long-night.png?v=1796334900&width=600', 304, 180, 'Leaf in front of the page (night)'),
 }
 
 # ----------------------------------------------------------------------------- pages / blog

@@ -75,6 +75,13 @@
       "anpc_sal": "ANPC – ADR (SAL)",
       "empty_editor": "Choose a menu in the Header section settings."
     },
+    "mode": {
+      "group": "Display",
+      "night": "Night",
+      "day": "Day",
+      "to_day": "Switch to day mode",
+      "to_night": "Switch to night mode"
+    },
     "search": {
       "label": "Search",
       "open": "Open search",

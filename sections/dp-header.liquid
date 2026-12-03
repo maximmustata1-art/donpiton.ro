@@ -87,6 +87,8 @@
         </div>
       {%- endif -%}
 
+      {%- if settings.finish == 'stone' or settings.finish == blank -%}{%- render 'dp-mode-toggle', place: 'bar' -%}{%- endif -%}
+
       <button type="button" class="dp-header__text dp-header__menu-toggle" data-dp-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="DpMenu-{{ section.id }}">
         <span data-dp-scramble aria-hidden="true">{{ 'header.menu.label' | t }}</span>
         <span class="dp-sr">{{ 'header.menu.open' | t }}</span>
@@ -113,6 +115,7 @@
       <a class="dp-logo-pill dp-menu__brand" href="{{ routes.root_url }}" aria-label="{{ 'header.home_label' | t: shop: shop.name }}">
         {%- render 'dp-logo', size: 20 -%}
       </a>
+      {%- if settings.finish == 'stone' or settings.finish == blank -%}{%- render 'dp-mode-toggle', place: 'menu' -%}{%- endif -%}
       <button type="button" class="dp-header__text dp-menu__close" data-dp-menu-close>
         <span data-dp-scramble aria-hidden="true">{{ 'header.menu.close_word' | t }}</span>
         <span class="dp-sr">{{ 'header.menu.close' | t }}</span>
