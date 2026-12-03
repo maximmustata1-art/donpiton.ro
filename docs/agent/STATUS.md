@@ -1,6 +1,6 @@
 # Status — don piton store completion
 
-Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2026.
+Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2026 (late evening).
 
 ## Where things stand (2 Dec 2026)
 
@@ -57,6 +57,30 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 3 Dec 2
     file stays). Offline test with coloured stand-ins: no frame from a skipped stretch, clean loop.
   - Copy: hero, Why don piton, About, FAQ, Guide, collection descriptions rewritten; no line of the
     "every piece says plainly what it is made of" kind is left.
+- 3 Dec (late, after the founder's 22:52 message: "the text and font is just right", the
+  "Discover the collections" lettering is great and stays), on the preview theme, checked against
+  checksumMd5 (commit 28198dd on Shopify):
+  - Garden background: the founder's photo of a dark planted wall, the frame and wall cropped away,
+    in Files as dp-garden-desktop.jpg (1896x1266) and dp-garden-mobile.jpg (948x2307: the left half
+    of the wall above the right half, cross-faded through the foliage). A fixed layer behind every
+    dark page (body::after, z-index -3, height 100lvh so phones do not jump), under a veil tinted with
+    the page colour; leather textures and the python sit above it. Vault page wrapper transparent.
+  - Black surfaces at 80%: every dark embossed surface (glass panels, tiles, cards, newsletter box,
+    product and gallery frames, the piece and runway swatches, the footer). The menu, search, cart
+    drawer and filter sheet stay opaque (they sit over the page).
+  - Category tiles: each 5% narrower, the room going into the gaps (14px to about 27px on desktop),
+    so the python shows between them; the centre gap sits on the python's column.
+  - Python rewritten (dp-stone.js): it lies on the page and follows a serpenoid path (the curve real
+    snakes trace) with bends of changing depth; scrolling carries it with the page and it crawls
+    after at a python's pace (about 1.25 bends a second), never backwards; out of sight it is laid
+    again just above the screen and crawls back in. The skin photo is wrapped round a cylinder
+    (only the upper half shows, foreshortened at the flanks), lit from above with a sheen, its scale
+    following the girth; narrow neck, heavy middle, short fine tail; the head photo is smaller than
+    the body and its neck fades into the body. At rest it flicks its tongue every few seconds.
+    CSS: opacity .95, one drop shadow (two doubled the frame cost). Bake 20-35 ms once per size;
+    0.5 ms of script per frame. Reduced motion: still, no tongue.
+  - Upload lesson, again: files sent by URL (themeFilesUpsert) land on Shopify but not in the
+    theme_bash working copy; the same patch was applied through theme_bash and committed so both match.
 - Higgsfield credits used this round: 2 (the cowhide render). The 44 product images were made
   earlier in the day.
 - Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).

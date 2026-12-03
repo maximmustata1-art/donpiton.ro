@@ -344,6 +344,9 @@ FILES = {
     'dp-gal-ostrich-11.png': (SHOPIFY_FILES + 'dp-gal-ostrich-11.png?v=1796318551&width=1400', 1792, 2240, 'A man holding a black ostrich wallet'),
     'dp-gal-ostrich-12.png': (SHOPIFY_FILES + 'dp-gal-ostrich-12.png?v=1796318551&width=1400', 1792, 2240, 'Black ostrich bifold wallet'),
     'dp-leather-cowhide.png': (SHOPIFY_FILES + 'dp-leather-cowhide.png?v=1796318551&width=1800', 2048, 1360, 'Cognac pebbled cowhide, close up'),
+    # the site background: the founder's dark garden photo, cut wide for screens and tall for phones
+    'dp-garden-desktop.jpg': (SHOPIFY_FILES + 'dp-garden-desktop.jpg?v=1796332735&width=1920', 1896, 1266, 'Dark garden of monstera, palms and purple bromeliads (site background)'),
+    'dp-garden-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-mobile.jpg?v=1796332735&width=1000', 948, 2307, 'Dark garden, portrait (site background on phones)'),
 }
 
 # ----------------------------------------------------------------------------- pages / blog

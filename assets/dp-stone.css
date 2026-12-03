@@ -540,3 +540,71 @@ html.dp-stone .dp-tile__ai { padding: 4px 8px; border-radius: 2px; background: r
 html.dp-stone body .dp-hero__h { font-size: clamp(42px, 6vw, 86px); line-height: 1.02; letter-spacing: -.015em; }
 html.dp-stone .dp-swatch__name { font-size: clamp(22px, 2.1vw, 30px); }
 html.dp-stone .dp-footer__wordmark { font-size: clamp(48px, calc((min(100vw, 1280px) - 2 * var(--dp-gutter)) / 4.6), 280px); }
+
+/* ---------- 3 Dec, late: the garden, black surfaces at 80%, wider gaps, the real python ----------
+   The page is a dark garden at night (the founder's photo, Content → Files → dp-garden-desktop.jpg,
+   and dp-garden-mobile.jpg cut tall for phones), fixed behind everything under a veil so the type
+   keeps its contrast. It sits under the leather pages' own texture and under the python. */
+html.dp-stone body[data-dp-scheme="dark"]::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh; /* the tallest the screen gets: no jump when a phone's address bar slides away */
+  z-index: -3;
+  pointer-events: none;
+  background-color: var(--dp-bg);
+  background-image:
+    linear-gradient(to bottom, rgb(7 6 5 / .5), rgb(7 6 5 / .22) 28%, rgb(7 6 5 / .26) 72%, rgb(7 6 5 / .6)),
+    var(--dp-garden-d, none);
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 50%, transparent), color-mix(in srgb, var(--dp-bg) 22%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 26%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 60%, transparent)),
+    var(--dp-garden-d, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+@media (max-width: 749px), (orientation: portrait) and (max-width: 1100px) {
+  html.dp-stone body[data-dp-scheme="dark"]::after {
+    background-image:
+      linear-gradient(to bottom, rgb(7 6 5 / .5), rgb(7 6 5 / .22) 28%, rgb(7 6 5 / .26) 72%, rgb(7 6 5 / .6)),
+      var(--dp-garden-m, var(--dp-garden-d, none));
+    background-image:
+      linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 50%, transparent), color-mix(in srgb, var(--dp-bg) 22%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 26%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 60%, transparent)),
+      var(--dp-garden-m, var(--dp-garden-d, none));
+  }
+}
+@media print { html.dp-stone body::after { display: none; } }
+@media (forced-colors: active) { html.dp-stone body::after { display: none; } }
+/* the vault's page around its stage shows the garden too */
+html.dp-stone .dpv { background: transparent; }
+
+/* every black, embossed surface lets 20% of the garden (and the python) through; the page itself,
+   the menu, the search and the cart drawer stay as they are */
+html.dp-stone body[data-dp-scheme="dark"] :is(.dp-glass, .dpg-glass) { background-color: rgb(14 11 9 / .8); }
+html.dp-stone body[data-dp-scheme="dark"] :is(.dp-placeholder, .dp-gal__placeholder, .dp-pcard__media, .dpv-stage, .dp-gal__slide, .dp-gal__rail) { background-color: rgb(10 8 7 / .8); }
+html.dp-stone body[data-dp-scheme="dark"] .dp-gal__thumb { background-color: rgb(14 11 9 / .8); }
+html.dp-stone body[data-dp-scheme="dark"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-media: rgb(17 14 12 / .8); }
+html.dp-stone body[data-dp-scheme="dark"] .dp-tile__media { background: rgb(10 10 10 / .8); }
+html.dp-stone body[data-dp-scheme="dark"] .dp-tile__ph { background-color: rgb(7 7 7 / .8); }
+html.dp-stone .dp-footer { background-color: rgb(0 0 0 / .8); }
+html.dp-stone body.template-index .shopify-section-group-footer-group { background: transparent; }
+.dp-swatch--none { --dp-swatch-bg: rgb(18 16 14 / .8); }
+.dp-swatch--runway { --dp-swatch-bg: rgb(13 11 10 / .8); }
+.dp-swatch--embossed { --dp-swatch-bg: rgb(27 25 22 / .8); }
+
+/* the category tiles: each 5% narrower, the room going into the gaps, so the python shows between them */
+.dp-swatches__list { column-gap: calc(5% + 9.5px); row-gap: calc(5vw + 8px); }
+@media (min-width: 750px) { .dp-swatches__list { column-gap: calc(2.5% + 13.3px); row-gap: calc(2.5vw + 12px); } }
+@media (min-width: 1100px) { .dp-swatches__list { column-gap: calc(5% / max(var(--dp-swatch-cols, 5) - 1, 1) + 13.3px); row-gap: 28px; } }
+
+/* the python lies on the garden: solid, with a soft shadow under it */
+html.dp-stone body[data-dp-scheme="dark"] .dp-python {
+  opacity: .95;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / .55)); /* one shadow: a second one doubles the cost of every frame */
+}
+@media (max-width: 749px) {
+  html.dp-stone body[data-dp-scheme="dark"] .dp-python { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .55)); }
+}

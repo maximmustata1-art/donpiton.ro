@@ -55,6 +55,7 @@ Updated 3 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 
 ## C. Decisions waiting for you
 
+- Answered 3 Dec, late: text and Tenor Sans are right, keep them; garden photo as the site background; black surfaces at 80%; wider gaps between the category tiles; a more realistic python. A sharper garden (the photo is 1536 px wide, so it is slightly soft on large screens) would need a higher-resolution original or a paid upscale.
 - Answered 2 Dec: Signature look, then the Stone direction (Yeezy-like, compact, scrolling python, a page per leather, copper and stitching as accents); Romanian and English; made-to-measure only as a separate custom order; cash on delivery offered; embossed pieces on their own page.
 - **Made-to-measure orders:** before the customer confirms a custom order, tell them in writing (offer or email) that it cannot be returned under the 14-day right, because it is made to their specifications. The FAQ and the withdrawal page now say so; a lawyer should confirm the wording.
 - **Cash on delivery:** turn it on in Settings → Payments → Manual payment methods. Refunds for it go by bank transfer; ask the customer for the account after a withdrawal, never through the website form.

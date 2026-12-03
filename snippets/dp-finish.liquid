@@ -22,13 +22,15 @@
         --dp-font-text: "DP Tenor", Optima, Candara, "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
     </style>
-    {%- comment -%} Real leather photos uploaded to Content → Files under these names; the drawn textures stay as fallback. {%- endcomment -%}
+    {%- comment -%} Real leather photos and the garden background, uploaded to Content → Files under these names; the drawn textures stay as fallback. {%- endcomment -%}
     {%- liquid
       assign ph_croc = images['dp-leather-croc.png']
       assign ph_ostrich = images['dp-leather-ostrich.jpg']
       assign ph_lizard = images['dp-leather-lizard.png']
       assign ph_python = images['dp-leather-python-2.png']
       assign ph_cowhide = images['dp-leather-cowhide.png']
+      assign ph_garden = images['dp-garden-desktop.jpg']
+      assign ph_garden_m = images['dp-garden-mobile.jpg']
     -%}
     <style>html.dp-stone { --dp-logo-mark: url("{{ 'dp-logo-mark.png' | asset_url }}");
       {%- if ph_croc != blank %} --dp-photo-croc: url("{{ ph_croc | image_url: width: 1800 }}");{% endif -%}
@@ -36,6 +38,8 @@
       {%- if ph_lizard != blank %} --dp-photo-lzrd: url("{{ ph_lizard | image_url: width: 1800 }}");{% endif -%}
       {%- if ph_python != blank %} --dp-photo-python: url("{{ ph_python | image_url: width: 1800 }}");{% endif -%}
       {%- if ph_cowhide != blank %} --dp-photo-cowhide: url("{{ ph_cowhide | image_url: width: 1800 }}");{% endif -%}
+      {%- if ph_garden != blank %} --dp-garden-d: url("{{ ph_garden | image_url: width: 1920 }}");{% endif -%}
+      {%- if ph_garden_m != blank %} --dp-garden-m: url("{{ ph_garden_m | image_url: width: 1000 }}");{% endif -%}
     }</style>
     {%- if settings.page_transitions != false -%}
       <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
