@@ -114,7 +114,7 @@
     docH = Math.max(document.documentElement.scrollHeight, H);
     layerH = layer ? layer.offsetHeight : 0;
   }
-  // one leaf in front of the page every screen or so, on alternating sides
+  // leaves in front of the page down both sides, the left ones half a step after the right ones
   function placeLeaves() {
     measure();
     if (!box || !LEAVES || fixed || body.classList.contains('template-cart')) return;
@@ -122,27 +122,40 @@
     leaves = [];
     const phone = small();
     const big = phone ? Math.min(W * 0.36, 170) : Math.min(Math.max(W * 0.2, 240), 400);
-    // on the home page the neon sign's screen comes first: one leaf over its top right corner
+    const K = phone ? 1.22 : 1.3; // nearer than the page, so faster than it
+    // a leaf whose middle should be at screen height ys when the page is at the top
+    const atLoad = (ys, k) => H / 2 + (ys - H / 2) / k;
+    const marks = []; // { y: where on the page, side: 1 right / -1 left, k, scale, reach }
+    // the neon banner first: a frame of near leaves at its corners, at two depths
     const intro = document.querySelector('[data-dp-intro]');
     const top = intro ? intro.offsetHeight : 0;
-    const marks = []; // [where on the page, side: 1 right, -1 left]
-    if (top) marks.push([H * 0.24, 1]);
+    if (top) {
+      const frame = phone
+        ? [[1, 0.12, 1.36, 0.78, 0], [-1, 0.9, 1.36, 0.74, 0.1], [1, 0.95, 1.16, 0.5, 0.1], [-1, 0.2, 1.16, 0.5, 0.12]]
+        : [[1, 0.12, 1.42, 0.95, 0], [-1, 0.22, 1.42, 0.9, 0], [1, 0.9, 1.2, 0.62, 0.1], [-1, 0.96, 1.2, 0.58, 0.08]];
+      frame.forEach(([side, at, k, scale, reach]) => marks.push({ y: atLoad(top * at, k), side, k, scale, reach }));
+    }
     // then one in the hero's free corner (top right), clear of its headlines
-    marks.push([top + H * 0.28, 1], [top + H * 1.12, -1]);
-    let next = 1;
-    for (let y = top + H * (phone ? 2.07 : 2.2); y < docH - H * 0.15; y += H * (phone ? 0.95 : 1.08)) { marks.push([y, next]); next = -next; }
-    marks.forEach(([y, side], i) => {
+    marks.push({ y: top + H * 0.28, side: 1 });
+    const step = H * (phone ? 0.95 : 1.08);
+    for (let y = top + H * 1.12; y < docH - H * 0.15; y += step) {
+      marks.push({ y, side: -1 });
+      if (y + step / 2 < docH - H * 0.15) marks.push({ y: y + step / 2, side: 1 });
+    }
+    marks.forEach((m, i) => {
+      const side = m.side;
       const kind = ORDER[i % ORDER.length];
       const k = KINDS[kind];
-      const w = big * k.size * (phone && side < 0 ? 0.85 : 1); // on phones the left ones are a little smaller
+      const w = big * k.size * (m.scale || 1);
       const dims = LEAVES[kind].dims || [1, 1];
       const h = (w * dims[1]) / dims[0];
       const jitter = ((i * 37) % 23) - 11;
       const rot = (side > 0 ? 0 : 180) - k.base + jitter;
       // its middle sits on the edge or just past it: the stalk is off screen and the leaf reaches in,
-      // less far on the left, where the type starts (on phones only its tip, over the margin)
-      const inset = side > 0 ? (phone ? -0.02 : 0.08) : (phone ? -0.28 : -0.06);
+      // less far on the left, where the type starts (on phones about a third of it, over the margin)
+      const inset = (side > 0 ? (phone ? -0.02 : 0.08) : (phone ? -0.14 : -0.06)) + (m.reach || 0);
       const x = side > 0 ? W - w * inset : w * inset;
+      const y = m.y;
       const el = document.createElement('div');
       el.className = 'dp-leaf';
       el.style.width = w + 'px';
@@ -162,7 +175,7 @@
       turn.appendChild(img);
       el.appendChild(turn);
       box.appendChild(el);
-      leaves.push({ el, img, kind, y, x: x - w / 2, w, h, k: phone ? 1.22 : 1.3, shown: false });
+      leaves.push({ el, img, kind, y, x: x - w / 2, w, h, k: m.k || K, shown: false });
     });
     update();
   }
