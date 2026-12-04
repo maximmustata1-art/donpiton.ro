@@ -496,7 +496,17 @@
         const focusKey = document.activeElement && current.contains(document.activeElement)
           ? (document.activeElement.closest('[data-line-key]') || {}).dataset : null;
         const focusRole = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dpQty || (document.activeElement.hasAttribute('data-dp-qty-input') ? 'input' : '') : '';
+        // the order note keeps its fold and what is being typed in it
+        const noteWrap = current.querySelector('details.dp-cart-page__note');
+        const noteOpen = !!(noteWrap && noteWrap.open);
+        const noteText = noteWrap ? (noteWrap.querySelector('[data-dp-cart-note]') || {}).value : undefined;
         current.innerHTML = fresh.innerHTML;
+        const noteNew = current.querySelector('details.dp-cart-page__note');
+        if (noteNew) {
+          if (noteOpen) noteNew.open = true;
+          const area = noteNew.querySelector('[data-dp-cart-note]');
+          if (area && typeof noteText === 'string' && noteText !== area.value) area.value = noteText;
+        }
         this.afterRender(doc);
         if (focusKey && focusKey.lineKey) {
           const line = current.querySelector(`[data-line-key="${CSS.escape(focusKey.lineKey)}"]`);

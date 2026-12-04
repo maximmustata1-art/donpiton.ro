@@ -494,7 +494,7 @@ html.dp-stone body .dp-hero__dots { display: none; }
 /* the headlines can cross the film on narrower screens: a soft shadow keeps them readable */
 html.dp-stone body :is(.dp-hero__h, .dp-hero__desc) { text-shadow: 0 2px 24px rgba(0, 0, 0, .55); }
 /* text crossing the snake keeps its contrast: a dark halo, invisible on the black page */
-html.dp-stone body[data-dp-scheme="dark"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3) {
+html.dp-stone body[data-dp-scheme="dark"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3):not(:where(.dp-intro *)) {
   text-shadow: 0 0 12px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .7);
 }
 /* the snake rises out of the dark under the header instead of being cut by it */
@@ -590,19 +590,19 @@ html.dp-stone .dp-footer__wordmark { font-size: clamp(48px, calc((min(100vw, 128
 /* the garden in daylight, under a pale stone veil so the dark type reads */
 html.dp-stone[data-dp-mode="day"] .dp-garden__img {
   background-image:
-    linear-gradient(to bottom, rgb(232 228 221 / .64), rgb(232 228 221 / .44) 28%, rgb(232 228 221 / .48) 72%, rgb(232 228 221 / .68)),
+    linear-gradient(to bottom, rgb(232 228 221 / .7), rgb(232 228 221 / .54) 28%, rgb(232 228 221 / .57) 72%, rgb(232 228 221 / .74)),
     var(--dp-garden-day-d, none);
   background-image:
-    linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 64%, transparent), color-mix(in srgb, var(--dp-bg) 44%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 48%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 68%, transparent)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 70%, transparent), color-mix(in srgb, var(--dp-bg) 54%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 57%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 74%, transparent)),
     var(--dp-garden-day-d, none);
 }
 @media (max-width: 749px), (orientation: portrait) and (max-width: 1100px) {
   html.dp-stone[data-dp-mode="day"] .dp-garden__img {
     background-image:
-      linear-gradient(to bottom, rgb(232 228 221 / .64), rgb(232 228 221 / .44) 28%, rgb(232 228 221 / .48) 72%, rgb(232 228 221 / .68)),
+      linear-gradient(to bottom, rgb(232 228 221 / .7), rgb(232 228 221 / .54) 28%, rgb(232 228 221 / .57) 72%, rgb(232 228 221 / .74)),
       var(--dp-garden-day-m, var(--dp-garden-day-d, none));
     background-image:
-      linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 64%, transparent), color-mix(in srgb, var(--dp-bg) 44%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 48%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 68%, transparent)),
+      linear-gradient(to bottom, color-mix(in srgb, var(--dp-bg) 70%, transparent), color-mix(in srgb, var(--dp-bg) 54%, transparent) 28%, color-mix(in srgb, var(--dp-bg) 57%, transparent) 72%, color-mix(in srgb, var(--dp-bg) 74%, transparent)),
       var(--dp-garden-day-m, var(--dp-garden-day-d, none));
   }
 }
@@ -698,12 +698,12 @@ html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-placehold
 html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-media: rgb(220 215 207 / .8); }
 html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] .dp-tile__media { background: rgb(17 17 17 / .8); }
 /* quieter type is a shade darker by day, so it holds against the leaves */
-html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] { --dp-fg-muted: #3d3832; --dp-fg-faint: #57514a; }
-html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-mute: #3d3832; }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] { --dp-fg-muted: #2f2b26; --dp-fg-faint: #47423b; }
+html.dp-stone[data-dp-mode="day"] body[data-dp-scheme="light"] :is(.dp-col, .dp-lc, .dp-404, .dp-rel) { --c-mute: #2f2b26; }
 html.dp-stone[data-dp-mode="day"] .dp-pdp { --p-mute: rgb(var(--dp-ink-rgb) / .84); }
 /* dark type crossing the garden keeps its contrast with a pale halo; text on dark films, bands and tiles keeps its own */
-html.dp-stone[data-dp-mode="day"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, span, a, label, small):not(:where(.dp-hero, .dp-leather, .dp-swatch, .dp-tile__media, .dpv, .dp-btn, .dpg-btn, .dp-atc) *):not(:is(.dp-btn, .dpg-btn, .dp-atc)) {
-  text-shadow: 0 0 2px rgb(242 239 234 / .95), 0 0 10px rgb(242 239 234 / .95), 0 0 22px rgb(242 239 234 / .8);
+html.dp-stone[data-dp-mode="day"] .dp-main :is(p, li, dt, dd, blockquote, figcaption, h1, h2, h3, h4, span, a, label, small):not(:where(.dp-hero, .dp-intro, .dp-leather, .dp-swatch, .dp-tile__media, .dpv, .dp-btn, .dpg-btn, .dp-atc, .dp-glass, .dp-pcard__info) *):not(:is(.dp-btn, .dpg-btn, .dp-atc)) {
+  text-shadow: 0 0 1px rgb(242 239 234), 0 0 3px rgb(242 239 234 / .98), 0 0 9px rgb(242 239 234 / .95), 0 0 20px rgb(242 239 234 / .85);
 }
 /* the product's details sit on a pale panel by day, over the busiest part of the garden */
 html.dp-stone[data-dp-mode="day"] .dp-pdp__info-inner {
@@ -805,3 +805,90 @@ html.dp-stone .dp-swatches--types .dp-swatch__name { font-size: min(30px, calc(9
 @media (max-width: 749px) {
   html.dp-stone .dp-swatches--types .dp-swatch__name { font-size: min(26px, calc(15.8cqi - 5px)); }
 }
+
+/* ---------- Day mode, easier reading (4 Dec): small type over the garden gets a plate ----------
+   The name, leather and price under each piece sit on a pale plate joined to its photo, so they
+   read over the brightest leaves. At night they stay as they are. */
+html.dp-stone[data-dp-mode="day"]:not([data-dp-mode-fixed]) .dp-pcard { gap: 0; }
+html.dp-stone[data-dp-mode="day"]:not([data-dp-mode-fixed]) .dp-pcard__info {
+  padding: 10px 12px 12px;
+  border-radius: 0 0 3px 3px;
+  background: rgb(242 239 234 / .9);
+  box-shadow: 0 10px 24px -20px rgb(40 30 20 / .5);
+}
+html.dp-stone[data-dp-mode="day"]:not([data-dp-mode-fixed]) .dp-pcard__info :is(.dp-pcard__leather, .dp-price, .dp-price *) { color: #2f2b26; }
+
+/* ---------- The cart (4 Dec): the lines on a panel, the summary beside them ---------- */
+/* the lines sit on the same stitched panel as the summary, at night and by day */
+html.dp-stone .dp-cart-page__main.dp-glass { align-self: start; padding: 6px 28px 10px; }
+@media (max-width: 749px) { html.dp-stone .dp-cart-page__main.dp-glass { padding: 2px 18px 8px; } }
+html.dp-stone .dp-cart-page .dp-line:last-child { border-bottom: 0; }
+html.dp-stone .dp-line__media { border-radius: 3px; }
+html.dp-stone .dp-cart-page .dp-line__title { font-family: var(--dp-font-display); font-size: 20px; font-weight: 400; line-height: 1.2; letter-spacing: .005em; }
+@media (max-width: 749px) { html.dp-stone .dp-cart-page .dp-line__title { font-size: 17px; } }
+html.dp-stone .dp-cart-page .dp-line__price { font-size: 15px; }
+html.dp-stone .dp-cart-page .dp-line__meta { font-size: 12.5px; }
+html.dp-stone .dp-cart-page .dp-line__remove { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: currentColor; }
+html.dp-stone .dp-cart-page__head { border-bottom: 0; padding-bottom: 20px; }
+html.dp-stone .dp-cart-page__title { font-family: var(--dp-font-display); font-weight: 400; }
+/* the summary: the total first, then the button, then the folded note */
+html.dp-stone .dp-cart-page__aside { gap: 18px; }
+html.dp-stone .dp-cart-page .dp-cart-sum__row--total { font-family: var(--dp-font-display); font-size: 22px; font-weight: 400; }
+html.dp-stone .dp-cart-page__note { display: grid; gap: 0; border-top: 1px solid var(--dp-line); border-bottom: 1px solid var(--dp-line); }
+html.dp-stone body[data-dp-scheme="dark"] .dp-cart-page__note { border-color: rgb(255 255 255 / .14); }
+html.dp-stone .dp-cart-page__note-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+}
+html.dp-stone .dp-cart-page__note-toggle::-webkit-details-marker { display: none; }
+html.dp-stone .dp-cart-page__note-toggle::after { content: "+"; font-size: 18px; font-weight: 300; letter-spacing: 0; }
+html.dp-stone .dp-cart-page__note[open] > .dp-cart-page__note-toggle::after { content: "\2212"; }
+html.dp-stone .dp-cart-page__note-toggle:focus-visible { outline: 2px solid var(--dp-accent); outline-offset: 2px; }
+html.dp-stone .dp-cart-page__note textarea { margin-bottom: 14px; }
+html.dp-stone .dp-cart-page__promises { padding-top: 2px; }
+html.dp-stone[data-dp-mode="day"] .dp-cart-page__promises { color: #2f2b26; }
+
+/* the cart drawer by day: a pale stone panel with the copper stitch, dark type */
+html.dp-stone[data-dp-mode="day"] .dp-drawer {
+  --dp-ink: #141210;
+  --dp-ink-rgb: 20 18 16;
+  --dp-paper: #f2efea;
+  --dp-fg: #141210;
+  --dp-fg-muted: #2f2b26;
+  --dp-fg-faint: #47423b;
+  --dp-line: rgb(20 18 16 / .12);
+  --dp-line-strong: rgb(20 18 16 / .28);
+  --dp-surface: #e8e4dd;
+  --dp-focus: #141210;
+  --dp-logo-color: #141210;
+}
+html.dp-stone[data-dp-mode="day"] .dp-drawer__panel {
+  background-color: rgb(242 239 234 / .97);
+  background-image: none;
+  border-color: var(--dp-edge);
+  box-shadow: 0 -8px 40px rgb(40 30 20 / .28);
+  color: #141210;
+}
+html.dp-stone[data-dp-mode="day"] .dp-drawer__overlay { background: rgb(36 30 24 / .42); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer :is(.dp-drawer__close, .dp-cart-empty__home) { color: #141210; }
+html.dp-stone[data-dp-mode="day"] .dp-drawer__title-count { color: #47423b; }
+html.dp-stone[data-dp-mode="day"] .dp-drawer__handle { background: rgb(20 18 16 / .25); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer__foot { border-top-color: rgb(20 18 16 / .12); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-line { border-bottom-color: rgb(20 18 16 / .12); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer :is(.dp-line__meta, .dp-cart-sum__note, .dp-cart-sum__discount, .dp-cart-pay, .dp-ship) { color: #2f2b26; }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-line__price s { color: #47423b; }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-qty { border-color: rgb(20 18 16 / .28); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-ship__bar { background: rgb(20 18 16 / .12); }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-ship__bar span { background: #141210; }
+html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-btn--ghost { color: #141210; border-color: rgb(20 18 16 / .3); }
+html.dp-stone .dp-drawer .dp-line__title { font-family: var(--dp-font-display); font-size: 17px; font-weight: 400; }
+/* the small words over the garden by day are solid, not see-through */
+html.dp-stone[data-dp-mode="day"] .dp-main :is(.dp-home-eyebrow, .dp-home-lead):not(:where(.dp-glass *, .dp-hero *, .dp-intro *, .dp-tile__media *)) { color: #2f2b26; }
