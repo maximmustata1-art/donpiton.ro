@@ -106,6 +106,32 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 4 Dec 2
     phone cases" is one line on desktop and two lines inside the stitching on phones.
   - Headless timing: script work about 1 ms a frame; the leaves' shadows cost about 4 ms a frame in
     software rendering only (GPU in real browsers).
+- 4 Dec, afternoon (founder's 16:34 message), preview theme checked against checksumMd5 (Shopify
+  commit 68142ee):
+  - Neon sign now a banner a third of the screen high (min 270px phones, 300px desktop), letters
+    spaced wider (.16em / .82em), wall at 80% like the other dark surfaces, foot fades over 40px. A
+    frame of leaves at three depths: far ones on the wall behind the sign (dp-intro.js builds them
+    from the garden's leaf photos; dimmed, slightly soft, drifting at 0.22x), near ones in front
+    (dp-garden.js, two depths at k 1.42 / 1.2). The scroll cue line is gone.
+  - Leaves down the page on both sides at every step (left half a step after right); on phones the
+    left ones show about a third of the leaf instead of a tip.
+  - Home leather tile "croc" reads "crocodile" (block label). The header menu, footer and the
+    collection title still say "Croc" (store navigation and collection data).
+  - Menu on phones (<640px): Night / Day on its own line under Close.
+  - Product names: a release number (N°001C, N°001o) keeps its case on cards and in the breadcrumb;
+    option values are not uppercased ("S (22cm)").
+- Store data, 4 Dec: the store had no products. Created and published to the Online Store 8 products
+  with the founder's photos (12 images in Files, converted to JPEG): N°001C black crocodile tote bag
+  1450, N°001C black crocodile backpack 750, N°001o grey / black / green ostrich bowling bag 450 each
+  (black and green take the grey one's price: same model), black ostrich men's wallet 300, brown
+  crocodile men's wallet 350, brown hornback crocodile men's wallet 350 (founder: two different
+  wallets). Option "Size" (L, OS, S (22cm)); metafield donpiton.leather_type "Crocodile/Ostrich
+  leather, lambskin lining"; description "Size / Material" as the founder wrote it; genuine_exotic
+  not set; stock not tracked. Collections: bags (5), wallets-phone-cases (3), men (backpack +
+  wallets), women (tote + bowling bags), croc (4), ostrich (4). Prices are entered as euro numbers;
+  the store currency is still RON, so Shopify shows "450,00 lei" until the founder switches it.
+- Preview (GitHub): the sample catalogue is replaced by the same 8 products (tools/render/
+  preview_data.py), shown in euro ("1.450€"); runway looks, Vault and LZRD lists are empty.
 - 4 Dec (founder's 03:24 message), on the preview theme, checked against checksumMd5 (Shopify
   commit af569df):
   - Neon sign (new sections/dp-home-intro.liquid, assets/dp-intro.css, assets/dp-intro.js), first

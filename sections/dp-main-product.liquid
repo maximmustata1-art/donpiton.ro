@@ -56,7 +56,8 @@
       {%- if collection != blank -%}
         <li><a href="{{ collection.url }}">{{ collection.title }}</a></li>
       {%- endif -%}
-      <li aria-current="page"><span>{{ product.title | escape }}</span></li>
+      {%- assign dp_first = product.title | split: ' ' | first -%}
+      <li aria-current="page"><span>{%- if dp_first contains 'N°' -%}<span class="dp-pcard__code">{{ dp_first | escape }}</span> {{ product.title | remove_first: dp_first | strip | escape }}{%- else -%}{{ product.title | escape }}{%- endif -%}</span></li>
     </ol>
   </nav>
 

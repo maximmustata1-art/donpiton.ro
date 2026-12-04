@@ -72,7 +72,15 @@
     </div>
     <div class="dp-pcard__info">
       <{{ dp_tag }} class="dp-pcard__title">
-        <a class="dp-pcard__link" href="{{ product.url }}">{{ product.title }}</a>
+        {%- comment -%} A release number (N°001C, N°001o) keeps its own case: the letter after the number names the leather, and a capital o would read as a zero. {%- endcomment -%}
+        {%- assign dp_first = product.title | split: ' ' | first -%}
+        <a class="dp-pcard__link" href="{{ product.url }}">
+          {%- if dp_first contains 'N°' -%}
+            <span class="dp-pcard__code">{{ dp_first }}</span> {{ product.title | remove_first: dp_first | strip }}
+          {%- else -%}
+            {{ product.title }}
+          {%- endif -%}
+        </a>
       </{{ dp_tag }}>
       {%- if dp_leather != blank -%}
         <p class="dp-pcard__leather">{{ dp_leather }}</p>

@@ -1,8 +1,9 @@
 {%- comment -%}
-  dp-home-intro: the first screen of the home page. The don piton exotics sign in fuchsia neon on a
-  dark wall, the same at night and by day. It lights up with a short flicker (CSS, once), then sinks
-  and fades as the page scrolls over it (dp-intro.js). The dp mark is drawn as one bent tube that
-  follows the outline of the logo. Reduced motion: the sign is lit from the start and stays put.
+  dp-home-intro: a banner a third of the screen high at the top of the home page. The don piton
+  exotics sign in fuchsia neon on a dark wall (80%, like the other dark surfaces), in a frame of
+  leaves: far ones behind the sign, drawn here by dp-intro.js, near ones in front, from dp-garden.js.
+  It lights up with a short flicker (CSS, once), then sinks and fades as the page scrolls over it.
+  The dp mark is one bent tube along the outline of the logo. Reduced motion: lit from the start.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -12,6 +13,7 @@
 {{ 'dp-intro.css' | asset_url | stylesheet_tag }}
 <section class="dp-intro" data-dp-intro style="--dp-neon: {{ s.color | default: '#ff2bd6' }};">
   <div class="dp-intro__wall" aria-hidden="true"></div>
+  <div class="dp-intro__leaves" aria-hidden="true" data-dp-intro-leaves></div>
   <div class="dp-intro__sign" data-dp-intro-sign>
     <svg class="dp-intro__mark" viewBox="-14 -14 278 448" aria-hidden="true" focusable="false">
       <defs>
@@ -30,7 +32,6 @@
     <p class="dp-intro__word">{{ dp_word }}</p>
     <p class="dp-intro__sub">{{ dp_sub }}</p>
   </div>
-  <span class="dp-intro__cue" aria-hidden="true"></span>
 </section>
 <script src="{{ 'dp-intro.js' | asset_url }}" defer></script>
 

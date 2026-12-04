@@ -1,9 +1,8 @@
 """Preview data for the static render of the Don Piton theme.
 
-Only the owner's real media (public Higgsfield URLs) is used. Prices are sample prices,
-materials are NOT confirmed: donpiton.leather_type = "Material de confirmat" (except the round
-bag, which the owner confirmed is embossed cowhide) and donpiton.genuine_exotic = false everywhere.
-Everything here is preview data — nothing in the theme depends on it.
+Only the owner's real media is used. The products are the store's first eight pieces as created in
+Shopify on 4 Dec 2026 (titles, euro prices, sizes and materials as the founder wrote them; photos
+in the store's Files). Everything here is preview data — nothing in the theme depends on it.
 """
 
 IMG = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Ljs09w17M3AikKBhKAK1Cv0LO9/'
@@ -37,203 +36,187 @@ def film(key, alt):
 
 UNCONFIRMED = 'Material to be confirmed'
 
+
+def shop_img(file, v, alt):
+    # a product photo in the store's Files (1792 x 2240)
+    return {'type': 'image', 'src': 'https://cdn.shopify.com/s/files/1/1029/3841/1352/files/' + file + '?v=' + v, 'alt': alt, 'w': 1792, 'h': 2240}
+
 # ----------------------------------------------------------------------------- products
 # variant: (option values, sku, media index or None)
 
 PRODUCTS = [
+    # the store's first pieces, as created in Shopify on 4 Dec (photos in Files, prices in euro;
+    # materials as the founder wrote them)
     {
-        'handle': 'port-card-lzrd',
-        'title': 'LZRD card holder',
-        'type': 'Card holder',
-        'price': 79000,
-        'created_at': '2026-11-27T10:00:00+02:00',
-        'tags': ['LZRD Collection', 'accesorii'],
-        'description': '<p>Card holder from the LZRD Collection, the first don piton capsule. Available in six colours.</p>'
-                       '<p>Material, dimensions and finishing details are still being confirmed.</p>',
-        'options': ['Colour'],
+        'handle': 'n001c-black-crocodile-tote-bag',
+        'title': 'N°001C black crocodile tote bag',
+        'type': 'Tote bag',
+        'price': 145000,
+        'created_at': '2026-12-04T16:08:00+02:00',
+        'tags': ['crocodile', 'N°001'],
+        'description': '<p>Size: L<br>Material: crocodile leather, lambskin lining</p>',
+        'options': ['Size'],
         'media': [
-            img('dfe56057-9170-4f83-9374-42f79fb611e8.png', 'LZRD card holder, — toate culorile'),
-            img('69754578-0f21-4449-8bc6-43c087429caa.png', 'LZRD card holder, albastru'),
-            img('3b503931-c86a-4a20-8451-eebb06cb8c2f.png', 'LZRD card holder, mov'),
-            img('de8af681-7d0d-486d-a3a4-592e1ec3ebc0.png', 'LZRD card holder, verde'),
-            img('6fc0bc9e-2353-4956-b63b-45eb380a5616.png', 'LZRD card holder, burgund'),
-            img('d464bf91-8960-4b1a-a047-78abfe07280f.png', 'LZRD card holder, red'),
-            img('b43878fc-1641-4ac2-a18c-71e6195e463d.png', 'LZRD card holder, red, detail'),
-            img('3f4aa9d1-793a-4084-a67e-788a504d4e70.jpg', 'LZRD card holder, negru'),
-            img('4f26947f-9fb3-46ff-82ca-12c58201eed6.jpg', 'LZRD card holder, red and black'),
-            film('cardholder_hands', 'LZRD card holder, red, in hand (AI-generated film)'),
-            film('cardholder_red', 'LZRD card holder, red (AI-generated film)'),
+            shop_img('dp-n001c-black-crocodile-tote-1.jpg', '1796395830', 'N°001C black crocodile tote bag on a travertine plinth'),
         ],
-        'variants': [
-            (['Blue'], 'DP-PC-LZRD-ALB', 1),
-            (['Purple'], 'DP-PC-LZRD-MOV', 2),
-            (['Green'], 'DP-PC-LZRD-VER', 3),
-            (['Burgundy'], 'DP-PC-LZRD-BUR', 4),
-            (['Red'], 'DP-PC-LZRD-ROS', 5),
-            (['Black'], 'DP-PC-LZRD-NEG', 7),
-        ],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
+        'variants': [(['L'], '', 0)],
+        'metafields': {'leather_type': 'Crocodile leather, lambskin lining'},
     },
     {
-        'handle': 'portofel-bifold',
-        'title': 'Bifold wallet',
+        'handle': 'n001c-black-crocodile-backpack',
+        'title': 'N°001C black crocodile backpack',
+        'type': 'Backpack',
+        'price': 75000,
+        'created_at': '2026-12-04T16:07:00+02:00',
+        'tags': ['crocodile', 'N°001'],
+        'description': '<p>Size: OS<br>Material: crocodile leather, lambskin lining</p>',
+        'options': ['Size'],
+        'media': [
+            shop_img('dp-n001c-black-crocodile-backpack-1.jpg', '1796395869', 'N°001C black crocodile backpack with silver zips on a travertine plinth'),
+        ],
+        'variants': [(['OS'], '', 0)],
+        'metafields': {'leather_type': 'Crocodile leather, lambskin lining'},
+    },
+    {
+        'handle': 'n001o-grey-ostrich-bowling-bag',
+        'title': 'N°001o grey ostrich bowling bag',
+        'type': 'Bowling bag',
+        'price': 45000,
+        'created_at': '2026-12-04T16:06:00+02:00',
+        'tags': ['ostrich', 'N°001'],
+        'description': '<p>Size: S (22cm)<br>Material: ostrich leather, lambskin lining</p>',
+        'options': ['Size'],
+        'media': [
+            shop_img('dp-n001o-grey-ostrich-bowling-1.jpg', '1796395869', 'N°001o grey ostrich bowling bag with gold hardware on a travertine plinth'),
+        ],
+        'variants': [(['S (22cm)'], '', 0)],
+        'metafields': {'leather_type': 'Ostrich leather, lambskin lining'},
+    },
+    {
+        'handle': 'n001o-black-ostrich-bowling-bag',
+        'title': 'N°001o black ostrich bowling bag',
+        'type': 'Bowling bag',
+        'price': 45000,
+        'created_at': '2026-12-04T16:05:00+02:00',
+        'tags': ['ostrich', 'N°001'],
+        'description': '<p>Size: S (22cm)<br>Material: ostrich leather, lambskin lining</p>',
+        'options': ['Size'],
+        'media': [
+            shop_img('dp-n001o-black-ostrich-bowling-1.jpg', '1796395871', 'N°001o black ostrich bowling bag with gold hardware on a travertine plinth'),
+            shop_img('dp-n001o-black-ostrich-bowling-2.jpg', '1796395871', 'N°001o black ostrich bowling bag carried in one hand with a black lace dress, desert at dusk'),
+            shop_img('dp-n001o-black-ostrich-bowling-3.jpg', '1796395872', 'N°001o black ostrich bowling bag held in both hands with a black lace dress, desert at dusk'),
+        ],
+        'variants': [(['S (22cm)'], '', 0)],
+        'metafields': {'leather_type': 'Ostrich leather, lambskin lining'},
+    },
+    {
+        'handle': 'n001o-green-ostrich-bowling-bag',
+        'title': 'N°001o green ostrich bowling bag',
+        'type': 'Bowling bag',
+        'price': 45000,
+        'created_at': '2026-12-04T16:04:00+02:00',
+        'tags': ['ostrich', 'N°001'],
+        'description': '<p>Size: S (22cm)<br>Material: ostrich leather, lambskin lining</p>',
+        'options': ['Size'],
+        'media': [
+            shop_img('dp-n001o-green-ostrich-bowling-1.jpg', '1796395871', 'N°001o green ostrich bowling bag with gold hardware on a travertine plinth'),
+            shop_img('dp-n001o-green-ostrich-bowling-2.jpg', '1796395872', 'N°001o green ostrich bowling bag carried with a black lace dress, desert at dusk'),
+        ],
+        'variants': [(['S (22cm)'], '', 0)],
+        'metafields': {'leather_type': 'Ostrich leather, lambskin lining'},
+    },
+    {
+        'handle': 'black-ostrich-mens-wallet',
+        'title': "black ostrich men's wallet",
         'type': 'Wallet',
-        'price': 129000,
-        'created_at': '2026-11-26T10:00:00+02:00',
-        'tags': ['accesorii'],
-        'description': '<p>Bifold wallet, brown.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
-        'options': [],
-        'media': [img('80c1dade-2aa9-424d-8f84-2771e1211d7b.png', 'Bifold wallet, brown')],
-        'variants': [([], 'DP-PF-BIF', 0)],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
-    },
-    {
-        'handle': 'geanta-bowling',
-        'title': 'Bowling bag',
-        'type': 'Bag',
-        'price': 490000,
-        'created_at': '2026-11-25T10:00:00+02:00',
-        'tags': ['bags'],
-        'description': '<p>Bowling bag, in four colours.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
-        'options': ['Colour'],
+        'price': 30000,
+        'created_at': '2026-12-04T16:03:00+02:00',
+        'tags': ['ostrich'],
+        'description': '<p>Size: OS<br>Material: ostrich leather, lambskin lining</p>',
+        'options': ['Size'],
         'media': [
-            img('58d53bc9-d264-491e-8359-d0cc35689ead.jpg', 'Bowling bag, four colours'),
-            img('411197ef-3424-4ef6-aa8b-4c48b9d11813.jpg', 'Bowling bag'),
-            img('2bf95227-a75a-4502-8aeb-4b4529a2936d.png', 'Bowling bag, grey'),
-            img('fd73de3a-3da3-450e-8d7e-30b32aa77b8f.png', 'Bowling bag, black, side view'),
-            img('416cafc9-20cf-49d1-b670-b28bba36af55.png', 'Bowling bag, black with grey handles'),
+            shop_img('dp-black-ostrich-mens-wallet-1.jpg', '1796395873', "Black ostrich men's bifold wallet on a travertine plinth"),
+            shop_img('dp-black-ostrich-mens-wallet-2.jpg', '1796395873', "Black ostrich men's wallet in hand with a black suit, desert at dusk"),
         ],
-        'variants': [
-            (['Grey'], 'DP-GB-GRI', 2),
-            (['Green'], 'DP-GB-VER', 0),
-            (['Burgundy'], 'DP-GB-BUR', 0),
-            (['Black'], 'DP-GB-NEG', 3),
-        ],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
+        'variants': [(['OS'], '', 0)],
+        'metafields': {'leather_type': 'Ostrich leather, lambskin lining'},
     },
     {
-        'handle': 'geanta-tote',
-        'title': 'Tote bag',
-        'type': 'Bag',
-        'price': 390000,
-        'created_at': '2026-11-24T10:00:00+02:00',
-        'tags': ['bags'],
-        'description': '<p>Tote bag, in four colours.</p><p>Material, dimensions and finishing details are still being confirmed.</p>',
-        'options': ['Colour'],
+        'handle': 'brown-crocodile-mens-wallet',
+        'title': "brown crocodile men's wallet",
+        'type': 'Wallet',
+        'price': 35000,
+        'created_at': '2026-12-04T16:02:00+02:00',
+        'tags': ['crocodile'],
+        'description': '<p>Size: OS<br>Material: crocodile leather, lambskin lining</p>',
+        'options': ['Size'],
         'media': [
-            img('8609d15c-1c50-400d-a7b0-4e58ebfd0c5e.jpg', 'Tote bag, four colours'),
-            img('78b490b3-358c-4e85-b08c-f955be8814c0.jpg', 'Tote bag'),
-            img('a0a7359d-b4f3-4ee9-9097-d3a213b2327b.png', 'Tote bag, blue'),
-            img('4b26f16d-6478-4bb3-9e37-52f2af8045db.png', 'Tote bag, purple'),
-            img('de1522af-8210-425a-a27d-07481387bc1a.png', 'Tote bag, yellow'),
-            img('a56053b9-86fa-46fd-a6ea-65c4bed45111.png', 'Tote bag, orange'),
+            shop_img('dp-brown-crocodile-mens-wallet-1.jpg', '1796395874', "Brown crocodile men's bifold wallet on a travertine plinth"),
         ],
-        'variants': [
-            (['Blue'], 'DP-GT-ALB', 2),
-            (['Purple'], 'DP-GT-MOV', 3),
-            (['Yellow'], 'DP-GT-GAL', 4),
-            (['Orange'], 'DP-GT-POR', 5),
-        ],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
+        'variants': [(['OS'], '', 0)],
+        'metafields': {'leather_type': 'Crocodile leather, lambskin lining'},
     },
     {
-        'handle': 'geanta-rotunda',
-        'title': 'Round bag',
-        'type': 'Bag',
-        'price': 290000,
-        'created_at': '2026-11-23T10:00:00+02:00',
-        'tags': ['bags'],
-        'description': '<p>Round bag, in three colours. Pressed cowhide with an ostrich or crocodile pattern.</p>'
-                       '<p>Dimensions and finishing details are still being confirmed.</p>',
-        'options': ['Colour'],
+        'handle': 'brown-hornback-crocodile-mens-wallet',
+        'title': "brown hornback crocodile men's wallet",
+        'type': 'Wallet',
+        'price': 35000,
+        'created_at': '2026-12-04T16:01:00+02:00',
+        'tags': ['crocodile'],
+        'description': '<p>Size: OS<br>Material: crocodile leather, lambskin lining</p>',
+        'options': ['Size'],
         'media': [
-            img('8a14b697-8200-4e2f-97b1-ef65ce0d49e5.jpg', 'Round bag'),
-            img('9e0d541f-cf8c-49bf-8734-7de6236a5bd9.jpg', 'Round bag'),
-            img('98b01500-352f-4c0f-b396-491f20ef7485.jpg', 'Round bag'),
+            shop_img('dp-brown-hornback-crocodile-mens-wallet-1.jpg', '1796395875', "Brown hornback crocodile men's wallet in hand with a black suit, desert at dusk"),
         ],
-        # which photo shows which colour is not known -> variants are not tied to an image
-        'variants': [(['Brown'], 'DP-GR-MAR', None), (['Blue'], 'DP-GR-ALB', None), (['Pink'], 'DP-GR-ROZ', None)],
-        'metafields': {'leather_type': 'Pressed cowhide, ostrich / croc pattern', 'genuine_exotic': False},
-    },
-    {
-        'handle': 'curea-de-ceas',
-        'title': 'Watch strap',
-        'type': 'Watch strap',
-        'price': 59000,
-        'created_at': '2026-11-22T10:00:00+02:00',
-        'tags': ['accesorii', 'curele'],
-        'description': '<p>Watch strap, in six colours.</p><p>Material, width and fastening are still being confirmed.</p>',
-        'options': ['Colour'],
-        'media': [
-            img('2625a18c-ff9e-4dbd-bf09-f9f8ae0335e5.png', 'Watch strap, green'),
-            img('5f44c218-2078-4499-980f-9a786f5ca6b2.png', 'Watch strap, black'),
-            img('66c51025-00a9-4a05-9813-66669756afb4.png', 'Watch strap, grey'),
-            img('df930dbd-4fcc-42ef-a026-93d9ebf34d36.png', 'Watch strap, brown'),
-            img('e17a19a1-cd2f-4f9a-9b3e-69092d5a21e7.png', 'Watch strap, teal'),
-            img('33384c78-e293-467e-9853-ab881f336818.png', 'Watch strap, purple'),
-        ],
-        'variants': [
-            (['Green'], 'DP-CC-VER', 0), (['Black'], 'DP-CC-NEG', 1), (['Grey'], 'DP-CC-GRI', 2),
-            (['Brown'], 'DP-CC-MAR', 3), (['Teal'], 'DP-CC-PET', 4), (['Purple'], 'DP-CC-MOV', 5),
-        ],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
-    },
-    {
-        'handle': 'jacheta-piele-piton',
-        'title': 'Teal jacket',
-        'type': 'Jacket',
-        'price': 690000,
-        'created_at': '2026-11-21T10:00:00+02:00',
-        'tags': ['runway'],
-        'description': '<p>Teal jacket.</p><p>Material, sizes and cut are still being confirmed. Photos will be added.</p>',
-        'options': ['Colour'],
-        'media': [film('spare_jacket', 'Teal jacket (AI-generated film)')],
-        'variants': [(['Teal'], 'DP-JK-PIT-PET', None)],
-        'metafields': {'leather_type': UNCONFIRMED, 'genuine_exotic': False},
+        'variants': [(['OS'], '', 0)],
+        'metafields': {'leather_type': 'Crocodile leather, lambskin lining'},
     },
 ]
 
 ALL = [p['handle'] for p in PRODUCTS]
-BAGS = ['geanta-bowling', 'geanta-tote', 'geanta-rotunda']
-ACCESSORIES = ['port-card-lzrd', 'portofel-bifold', 'curea-de-ceas']
+BAGS = ['n001c-black-crocodile-tote-bag', 'n001c-black-crocodile-backpack', 'n001o-grey-ostrich-bowling-bag', 'n001o-black-ostrich-bowling-bag', 'n001o-green-ostrich-bowling-bag']
+WALLETS = ['black-ostrich-mens-wallet', 'brown-crocodile-mens-wallet', 'brown-hornback-crocodile-mens-wallet']
+CROC = ['n001c-black-crocodile-tote-bag', 'n001c-black-crocodile-backpack', 'brown-crocodile-mens-wallet', 'brown-hornback-crocodile-mens-wallet']
+OSTRICH = ['n001o-grey-ostrich-bowling-bag', 'n001o-black-ostrich-bowling-bag', 'n001o-green-ostrich-bowling-bag', 'black-ostrich-mens-wallet']
+MEN = ['n001c-black-crocodile-backpack'] + WALLETS
+WOMEN = ['n001c-black-crocodile-tote-bag', 'n001o-grey-ostrich-bowling-bag', 'n001o-black-ostrich-bowling-bag', 'n001o-green-ostrich-bowling-bag']
 
 COLLECTIONS = [
     {'handle': 'runway', 'title': 'Runway', 'template_suffix': 'runway',
      'description': '<p>Complete looks, head to toe.</p>',
-     'products': ['jacheta-piele-piton', 'curea-de-ceas', 'port-card-lzrd']},
+     'products': []},
     {'handle': 'vault', 'title': 'The Vault', 'template_suffix': 'vault',
      'description': '<p>Every piece in 360°, with its real material written on it.</p>',
-     'products': BAGS + ACCESSORIES},
+     'products': []},
     {'handle': 'lzrd-collection', 'title': 'LZRD Collection',
      'description': '<p>The first don piton capsule. #LZRDCollection</p>',
-     'products': ['port-card-lzrd', 'portofel-bifold']},
-    # leather pages (sample assignment for the preview only; the real store holds genuine skins
-    # on croc / ostrich / lzrd / python and embossed cowhide on its own page)
+     'products': []},
+    # leather pages, as in the store
     {'handle': 'croc', 'title': 'Croc', 'template_suffix': 'croc',
-     'description': '<p>Large, square scales laid in rows. Collector pieces.</p>', 'products': ['geanta-bowling', 'geanta-tote']},
+     'description': '<p>Large, square scales laid in rows. Collector pieces.</p>', 'products': CROC},
     {'handle': 'ostrich', 'title': 'Ostrich', 'template_suffix': 'ostrich',
-     'description': '<p>Known by the raised dots left by the feathers.</p>', 'products': ['geanta-rotunda']},
+     'description': '<p>Known by the raised dots left by the feathers.</p>', 'products': OSTRICH},
     {'handle': 'lizard', 'title': 'Lizard', 'template_suffix': 'lzrd',
-     'description': '<p>Lizard is exotic leather at its most refined: tiny, even scales set like a mosaic, with a quiet sheen that turns with the light.</p>', 'products': ['port-card-lzrd', 'curea-de-ceas']},
+     'description': '<p>Lizard is exotic leather at its most refined: tiny, even scales set like a mosaic, with a quiet sheen that turns with the light.</p>', 'products': []},
     {'handle': 'python', 'title': 'Python', 'template_suffix': 'python',
-     'description': '<p>The skin that gave the house its name.</p>', 'products': ['jacheta-piele-piton', 'portofel-bifold']},
+     'description': '<p>The skin that gave the house its name.</p>', 'products': []},
     {'handle': 'embossed', 'title': 'Embossed', 'template_suffix': 'embossed',
-     'description': '<p>Supple cowhide pressed with the grain of an exotic skin: the allure of crocodile or ostrich in a leather made for every day.</p>', 'products': ['geanta-rotunda']},
+     'description': '<p>Supple cowhide pressed with the grain of an exotic skin: the allure of crocodile or ostrich in a leather made for every day.</p>', 'products': []},
     {'handle': 'bespoke', 'title': 'Bespoke', 'template_suffix': 'bespoke',
      'description': '<p>A bespoke piece is made for one person. You choose the skin and its colour, the size and proportions, the lining, the hardware and the initials; we guide each choice and craft the piece to order, from the first sketch to the final stitch.</p>', 'products': []},
-    {'handle': 'men', 'title': 'Men', 'description': '', 'products': []},
-    {'handle': 'women', 'title': 'Women', 'description': '', 'products': []},
+    {'handle': 'men', 'title': 'Men', 'description': '', 'products': MEN},
+    {'handle': 'women', 'title': 'Women', 'description': '', 'products': WOMEN},
     {'handle': 'kids', 'title': 'Kids', 'description': '', 'products': []},
-    {'handle': 'jackets', 'title': 'Jackets', 'description': '', 'products': ['jacheta-piele-piton']},
+    {'handle': 'jackets', 'title': 'Jackets', 'description': '', 'products': []},
     {'handle': 'bags', 'title': 'Bags', 'description': '', 'products': BAGS,
      'image': {'src': 'https://cdn.shopify.com/s/files/1/1029/3841/1352/collections/dp-cat-bags.jpg?v=1796381815', 'w': 1920, 'h': 1080,
                'alt': 'Three bags on a dark pedestal: a grey ostrich-texture vanity case, a pink round lizard-texture bag and a black croc-texture bag, with croc-texture suitcases behind'}},
-    {'handle': 'wallets-phone-cases', 'title': 'Wallets & phone cases', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
-    {'handle': 'belts-others', 'title': 'Belts & others', 'description': '', 'products': ['curea-de-ceas']},
+    {'handle': 'wallets-phone-cases', 'title': 'Wallets & phone cases', 'description': '', 'products': WALLETS},
+    {'handle': 'belts-others', 'title': 'Belts & others', 'description': '', 'products': []},
     {'handle': 'genti', 'title': 'Bags', 'description': '', 'products': BAGS},
-    {'handle': 'portofele', 'title': 'Wallets', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
-    {'handle': 'curele', 'title': 'Belts', 'description': '', 'products': ['curea-de-ceas']},
-    {'handle': 'accesorii', 'title': 'Accessories', 'description': '', 'products': ACCESSORIES},
+    {'handle': 'portofele', 'title': 'Wallets', 'description': '', 'products': WALLETS},
+    {'handle': 'curele', 'title': 'Belts', 'description': '', 'products': []},
+    {'handle': 'accesorii', 'title': 'Accessories', 'description': '', 'products': WALLETS},
     {'handle': 'all', 'title': 'All pieces', 'description': '', 'products': ALL},
 ]
 
@@ -408,9 +391,9 @@ SHOP = {
     'name': 'don piton',
     'email': 'contact@donpiton.ro',   # sample address for the preview, not confirmed by the owner
     'description': 'rare by nature. scarce by design.',
-    'currency': 'RON',
-    'money_format': '{{amount_no_decimals_with_comma_separator}} lei',
-    'money_with_currency_format': '{{amount_no_decimals_with_comma_separator}} RON',
+    'currency': 'EUR',   # the founder chose euro (4 Dec); the store itself is still in RON until switched
+    'money_format': '{{amount_no_decimals_with_comma_separator}}€',
+    'money_with_currency_format': '{{amount_no_decimals_with_comma_separator}}€ EUR',
     'locale': 'en',
     'enabled_payment_types': ['visa', 'master', 'apple_pay', 'google_pay'],
     'domain': 'donpiton.ro',
@@ -420,15 +403,7 @@ SHOP = {
 # ----------------------------------------------------------------------------- preview-only injections
 # Merged into the theme's JSON templates / settings at render time only (theme files untouched).
 
-LOOKS = [
-    # (block id, [(product handle, pin_x, pin_y)])
-    ('look_1', [('jacheta-piele-piton', 50, 30), ('curea-de-ceas', 33, 52), ('port-card-lzrd', 62, 56)]),
-    ('look_2', [('jacheta-piele-piton', 50, 30), ('geanta-bowling', 38, 62), ('curea-de-ceas', 66, 52)]),
-    ('look_3', [('geanta-tote', 36, 58), ('port-card-lzrd', 62, 56), ('portofel-bifold', 55, 66)]),
-    ('look_4', [('jacheta-piele-piton', 50, 30), ('geanta-rotunda', 64, 60), ('port-card-lzrd', 40, 56)]),
-    ('look_5', [('geanta-bowling', 38, 62), ('curea-de-ceas', 33, 52), ('portofel-bifold', 60, 64)]),
-    ('look_6', [('geanta-rotunda', 64, 60), ('port-card-lzrd', 40, 56), ('curea-de-ceas', 33, 52)]),
-]
+LOOKS = []  # the runway's looks come back with the pieces for them
 
 
 def runway_blocks():

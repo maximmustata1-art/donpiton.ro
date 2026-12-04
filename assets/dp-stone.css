@@ -892,3 +892,12 @@ html.dp-stone[data-dp-mode="day"] .dp-drawer .dp-btn--ghost { color: #141210; bo
 html.dp-stone .dp-drawer .dp-line__title { font-family: var(--dp-font-display); font-size: 17px; font-weight: 400; }
 /* the small words over the garden by day are solid, not see-through */
 html.dp-stone[data-dp-mode="day"] .dp-main :is(.dp-home-eyebrow, .dp-home-lead):not(:where(.dp-glass *, .dp-hero *, .dp-intro *, .dp-tile__media *)) { color: #2f2b26; }
+/* the menu's night / day on phones: its own line under Close, so the top bar is not crowded */
+@media (max-width: 639px) {
+  html.dp-stone .dp-menu__top { flex-wrap: wrap; padding-bottom: 8px; }
+  html.dp-stone .dp-mode--menu { order: 3; flex: 1 0 100%; justify-content: flex-end; margin: -10px 0 0; }
+}
+/* a release number in a product name keeps its case (N°001o: o for ostrich, not a zero) */
+.dp-pcard__code { text-transform: none; }
+/* option values read as written: "S (22cm)", not "S (22CM)" */
+html.dp-stone :is(.dp-opt__sel, .dp-pillopt__label) { text-transform: none; }
