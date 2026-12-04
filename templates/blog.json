@@ -3,8 +3,8 @@
     "main": {
       "type": "dp-main-blog",
       "settings": {
-        "eyebrow": "jurnal",
-        "intro": "<p>Povești de atelier, materiale și piese noi.</p>",
+        "eyebrow": "journal",
+        "intro": "<p>Workshop stories, materials and new pieces.</p>",
         "show_tags": true,
         "feature_first": true,
         "per_page": 9

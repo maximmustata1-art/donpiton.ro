@@ -3,7 +3,11 @@
   "presets": {
     "Default": {
       "logo_width": 32,
-      "logo_tint": "white",
+      "logo_tint": "copper",
+      "finish": "stone",
+      "python_scroll": true,
+      "page_transitions": true,
+      "accent_color": "#b9826b",
       "logo_show_wordmark": true,
       "social_instagram": "https://www.instagram.com/donpiton.ro/",
       "social_tiktok": "",
@@ -19,13 +23,13 @@
       "legal_phone": "",
       "legal_gpsr": "",
       "anpc_sal_url": "https://reclamatiisal.anpc.ro/",
-      "delivery_promise": "Livrare în România prin curier",
-      "returns_promise": "Drept de retragere 14 zile de la primire",
-      "payment_note": "Card, Apple Pay, Google Pay, ramburs",
+      "delivery_promise": "",
+      "returns_promise": "",
+      "payment_note": "",
       "cart_type": "drawer",
       "predictive_search": true,
-      "motion_scramble": true,
-      "legal_guarantee_text": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
+      "motion_scramble": false,
+      "legal_guarantee_text": ""
     }
   }
 }

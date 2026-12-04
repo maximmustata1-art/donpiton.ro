@@ -1,0 +1,287 @@
+/* ==========================================================================
+   don piton — "Atelier" finish (Theme settings → Brand finish).
+   The crafted version of the dark design, built from the Signature direction the founder chose:
+     · copper from the dp monogram is the brand colour (buttons, links, focus, stitching);
+     · surfaces are solid, blind-embossed with a python-scale pattern, like a hide on the bench,
+       instead of see-through blurred glass;
+     · panels carry a stitched seam and a painted edge; corners are cut, not pill-shaped;
+     · headings are set one weight heavier and nothing floats, springs or scrambles.
+   Every rule is scoped to html.dp-atelier, so the original "glass" finish returns when the
+   setting is switched, and these rules win over the section stylesheets loaded later.
+   ========================================================================== */
+
+html.dp-atelier {
+  /* --dp-accent is printed from the theme setting in layout/theme.liquid; this is its default */
+  --dp-accent: #b9826b;
+  --dp-accent-hover: #c99a83;
+  --dp-accent-hover: color-mix(in srgb, var(--dp-accent) 80%, #fff);
+  --dp-thread: rgba(185, 130, 107, .5);
+  --dp-thread: color-mix(in srgb, var(--dp-accent) 52%, transparent);
+  --dp-edge: rgba(185, 130, 107, .24);
+  --dp-edge: color-mix(in srgb, var(--dp-accent) 24%, transparent);
+  --dp-accent-wash: rgba(185, 130, 107, .1);
+  --dp-accent-wash: color-mix(in srgb, var(--dp-accent) 10%, transparent);
+  --dp-saddle: #0e0b09;           /* warm leather black for panels and bars */
+  --dp-saddle-2: #17120f;
+  --dp-stitch: 1px dashed var(--dp-thread);
+  --dp-emboss: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='13' viewBox='0 0 22 13'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.09'/%3E%3Cstop offset='.55' stop-color='%23fff' stop-opacity='.03'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.008'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29' stroke='url%28%23g%29' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M11 1.1 L20.4 6.5 L11 11.9 L1.6 6.5Z'/%3E%3Cpath d='M0 -5.4 L9.4 0 L0 5.4 L-9.4 0Z'/%3E%3Cpath d='M22 -5.4 L31.4 0 L22 5.4 L12.6 0Z'/%3E%3Cpath d='M0 7.6 L9.4 13 L0 18.4 L-9.4 13Z'/%3E%3Cpath d='M22 7.6 L31.4 13 L22 18.4 L12.6 13Z'/%3E%3C/g%3E%3C/svg%3E");
+
+  --dp-surface: #0e0b09;
+  --dp-surface-2: #17120f;
+  --dp-btn-bg: var(--dp-accent);
+  --dp-btn-fg: #050505;           /* 6.2:1 on the default copper */
+  --dp-btn-bg-hover: var(--dp-accent-hover);
+  --dp-focus: var(--dp-accent);   /* 6.2:1 on #050505 */
+  --dp-radius-glass: 4px;
+  --dp-radius-pill: 2px;
+}
+/* The light Runway page keeps a dark focus ring (copper is under 3:1 on white). */
+html.dp-atelier body[data-dp-scheme="light"] {
+  --dp-btn-bg: var(--dp-accent);
+  --dp-btn-fg: #050505;
+  --dp-btn-bg-hover: var(--dp-accent-hover);
+  --dp-focus: #151413;
+}
+
+/* the dark chrome (drawer, menu, search, footer, password page, gift card) and the drawer's
+   buttons set their own white button tokens; give them the brand colour */
+html.dp-atelier :is(.dp-drawer, .dp-menu, .dp-search, .dp-footer, .dp-password, .dp-gift),
+html.dp-atelier .dp-drawer .dp-btn {
+  --dp-btn-bg: var(--dp-accent);
+  --dp-btn-fg: #050505;
+  --dp-btn-bg-hover: var(--dp-accent-hover);
+  --dp-focus: var(--dp-accent);
+}
+
+/* ---------- Type: one weight heavier, so headlines sit on the page instead of floating ---------- */
+html.dp-atelier :is(h1, h2, h3, .dp-display, .dp-hero__h, .dp-home-h2, .dp-tile__title, .dp-pdp__title, .dp-footer__lead, .dpg-h1, .dpg-h2) {
+  font-weight: 400;
+}
+html.dp-atelier :is(.dp-menu__text, .dp-drawer__title, .dp-cart-empty__title) { font-weight: 400; }
+html.dp-atelier ::selection { background: var(--dp-accent); color: #050505; }
+
+/* ---------- Surfaces: solid, embossed, stitched ---------- */
+html.dp-atelier :is(.dp-glass, .dpg-glass) {
+  border-radius: var(--dp-radius-glass);
+  border: 1px solid var(--dp-edge);
+  background-color: var(--dp-saddle);
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 0 rgba(0, 0, 0, .7);
+}
+html.dp-atelier :is(.dp-glass, .dpg-glass)::before { content: none; }
+/* the stitched seam, 7px in from the edge, runs over films and photos like a leather frame */
+html.dp-atelier :is(.dp-glass, .dpg-glass)::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  left: 7px;
+  top: 7px;
+  width: auto;
+  height: auto;
+  border: var(--dp-stitch);
+  border-radius: 2px;
+  background: none;
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 749px) {
+  html.dp-atelier :is(.dp-glass, .dpg-glass)::after { inset: 5px; }
+}
+/* long reading panels on content pages keep the stitch but drop the emboss behind the text */
+html.dp-atelier .dpg-glass { background-image: none; }
+
+/* the ambient dot grid becomes the blind-embossed scale */
+html.dp-atelier .dp-dotgrid {
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  opacity: 1;
+}
+
+/* header: a solid bar when scrolled, no blur; the logo plate is a small embossed tag */
+html.dp-atelier .dp-header--dark .dp-header__bar::before {
+  background: linear-gradient(to bottom, rgba(5, 5, 5, .97), rgba(8, 6, 5, .92));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: var(--dp-stitch);
+}
+html.dp-atelier .dp-logo-pill {
+  border-radius: 3px;
+  border: 1px solid var(--dp-edge);
+  background-color: var(--dp-saddle);
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 3px var(--dp-saddle), inset 0 0 0 4px var(--dp-edge);
+}
+html.dp-atelier .dp-logo-pill:hover { transform: none; background-color: var(--dp-saddle-2); }
+html.dp-atelier .dp-logo-pill:active { transform: none; }
+html.dp-atelier .dp-logo__mark { color: var(--dp-accent); }
+html.dp-atelier body[data-dp-scheme="light"] .dp-logo-pill { background-color: #fff; background-image: none; box-shadow: none; border-color: #c8c8c8; }
+
+/* cart drawer: an embossed panel with a stitched frame */
+html.dp-atelier .dp-drawer__panel {
+  background-color: var(--dp-saddle);
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--dp-edge);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, .55);
+}
+html.dp-atelier .dp-drawer__panel::before {
+  height: auto;
+  inset: 8px;
+  border: var(--dp-stitch);
+  border-radius: 2px;
+  background: none;
+  z-index: 0;
+}
+html.dp-atelier :is(.dp-drawer__overlay, .dp-search__backdrop) {
+  background: rgba(0, 0, 0, .74);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.dp-atelier .dp-fsheet::backdrop { background: rgba(0, 0, 0, .74); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dp-atelier .dp-fsheet__panel {
+  background-color: var(--dp-saddle);
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (min-width: 750px) { html.dp-atelier .dp-fsheet__panel { border-radius: var(--dp-radius-glass); } }
+
+/* small controls over photos and films: solid, no blur */
+html.dp-atelier :is(.dp-loopbtn, .dp-gal__nav, .dp-scrub__hint, .dp-pcard__badge) {
+  background: rgba(5, 5, 5, .84);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.dp-atelier :is(.dp-scrub__hint, .dp-pcard__badge) { border-radius: 2px; }
+
+/* toast: a solid tag */
+html.dp-atelier .dp-toast {
+  border-radius: 2px;
+  background: var(--dp-saddle);
+  border: 1px solid var(--dp-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* empty frames and product frames show the hide behind the photo */
+html.dp-atelier :is(.dp-placeholder, .dp-gal__placeholder, .dp-pcard__media, .dpv-stage, .dp-gal__slide) {
+  background-color: #0a0807;
+  background-image: var(--dp-emboss);
+  background-size: 22px 13px;
+}
+html.dp-atelier .dp-gal__rail { border-color: var(--dp-edge); background-color: #0a0807; }
+
+/* footer: an embossed base with a stitched seam along its top */
+html.dp-atelier .dp-footer {
+  background-color: #000;
+  background-image: var(--dp-emboss);
+  background-size: 33px 19.5px;
+  border-top: var(--dp-stitch);
+}
+html.dp-atelier .dp-footer__guarantee-text { border-radius: 2px; border-color: var(--dp-edge); }
+/* the legal withdrawal button keeps full prominence, in the brand colour */
+html.dp-atelier .dp-footer__withdraw { --dp-btn-bg: var(--dp-accent); --dp-btn-fg: #050505; --dp-btn-bg-hover: var(--dp-accent-hover); }
+/* the giant name is blind-stamped into the hide (decorative: it is aria-hidden) */
+html.dp-atelier .dp-footer__wordmark {
+  font-weight: 400;
+  color: #080605;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--dp-accent) 46%, transparent), 0 -1px 0 rgba(0, 0, 0, .9);
+}
+
+/* ---------- Buttons: copper, cut corners, no spring ---------- */
+html.dp-atelier :is(.dp-btn, .dp-header__cart, .dp-home-btn, .dpg-btn, .dp-search__submit, .dp-atc) {
+  border-radius: 2px;
+  letter-spacing: .02em;
+}
+html.dp-atelier :is(.dp-btn, .dp-header__cart, .dp-home-btn, .dpg-btn, .dp-search__submit):hover,
+html.dp-atelier :is(.dp-btn, .dp-header__cart, .dp-home-btn, .dpg-btn, .dp-search__submit, .dp-pill):active { transform: none; }
+html.dp-atelier :is(.dp-home-btn, .dpg-btn:not(.dpg-btn--ghost), .dp-search__submit) {
+  background: var(--dp-accent);
+  border-color: var(--dp-accent);
+  color: #050505;
+}
+html.dp-atelier :is(.dp-home-btn, .dpg-btn:not(.dpg-btn--ghost), .dp-search__submit):hover {
+  background: var(--dp-accent-hover);
+  border-color: var(--dp-accent-hover);
+}
+html.dp-atelier .dp-btn--ghost:hover { border-color: var(--dp-accent); background: var(--dp-accent-wash); }
+html.dp-atelier .dpg-btn--ghost:hover { border-color: var(--dp-accent); background: var(--dp-accent-wash); color: #fff; }
+
+/* the product page's add-to-cart: copper, a stitched inner line, no lift or shine */
+html.dp-atelier .dp-atc { background: var(--dp-accent); color: #050505; box-shadow: inset 0 0 0 4px var(--dp-accent), inset 0 0 0 5px rgba(5, 5, 5, .28); }
+html.dp-atelier .dp-atc:hover:not(:disabled) { background: var(--dp-accent-hover); transform: none; box-shadow: inset 0 0 0 4px var(--dp-accent-hover), inset 0 0 0 5px rgba(5, 5, 5, .28); }
+html.dp-atelier .dp-atc:active:not(:disabled) { transform: none; }
+html.dp-atelier .dp-atc__shine { display: none; }
+html.dp-atelier .dp-atc:disabled { box-shadow: none; }
+
+/* ---------- Controls: cut corners instead of pills ---------- */
+html.dp-atelier :is(.dp-input, .dp-textarea, .dp-select, .dp-search__all, .dp-search__all.is-active, .dp-pform__error, .dp-pdp__edition,
+  .dp-pillopt__label, .dp-pdp .dp-qty__ctrl, .dp-sticky__inner, .dp-pill, .dp-tools__btn, .dp-sortselect select, .dp-chip, .dp-field input,
+  .dpg-alert, .dpg-chip, .dpg-tabs__list, .dpg-tab, .dpg-wd__nobank, .dpg-pagination a, .dpg-pagination span,
+  .dp-contact__msg--ok, .dp-contact__msg--err) {
+  border-radius: 2px;
+}
+html.dp-atelier .dp-pdp .dp-qty__btn { border-radius: 0; }
+html.dp-atelier .dp-pillopt input:active + .dp-pillopt__label { transform: none; }
+/* chosen option: a copper border, not a white block */
+html.dp-atelier .dp-pillopt input:checked + .dp-pillopt__label {
+  background: var(--dp-accent-wash);
+  color: #fff;
+  border-color: var(--dp-accent);
+  box-shadow: inset 0 0 0 1px var(--dp-accent);
+}
+html.dp-atelier .dp-pillopt.is-soldout input:checked + .dp-pillopt__label { color: rgba(255, 255, 255, .7); }
+html.dp-atelier .dp-pillopt:hover .dp-pillopt__label { border-color: var(--dp-accent); }
+
+/* home: tiles, cards and the contact field follow the cut corners */
+html.dp-atelier .dp-tile__media { border-radius: 3px 3px 0 0; }
+html.dp-atelier .dp-tile:hover { border-color: var(--dp-accent); }
+html.dp-atelier :is(.dp-card__badge, .dp-contact__input) { border-radius: 2px; }
+
+/* selected and current states: copper instead of a white block */
+/* (pseudo-elements cannot go inside :is(), so they are listed separately) */
+html.dp-atelier :is(.dpg-tab[aria-selected="true"], .dpg-chip[aria-current="true"], .dpg-pagination [aria-current="page"],
+  .dpv-add:hover, .dpv-add:focus-visible, .dpv-filters a:hover, .dp-gal__nav:hover, .dp-lightbox__close:hover),
+html.dp-atelier .dpg-wd__steps li[aria-current="step"]::before,
+html.dp-atelier .dpg-q[open] > summary::after {
+  background: var(--dp-accent);
+  border-color: var(--dp-accent);
+  color: #050505;
+}
+html.dp-atelier .dp-newsletter .dp-check input:checked { background: var(--dp-accent); border-color: var(--dp-accent); }
+html.dp-atelier .dp-drawer .dp-ship__bar span { background: var(--dp-accent); }
+
+/* ---------- Links and small copper marks ---------- */
+html.dp-atelier :is(.dp-link, .dp-link--quiet)::after { background: var(--dp-accent); }
+html.dp-atelier .dp-hero__cta { border-bottom-color: var(--dp-accent); }
+html.dp-atelier [aria-current="page"] { text-decoration-color: var(--dp-accent); }
+
+/* ---------- Motion: quieter ---------- */
+/* photos no longer swell on hover; the card brightens a little instead */
+html.dp-atelier :is(.dp-pcard:hover .dp-pcard__img--primary, .dp-pcard.has-alt:hover .dp-pcard__img--alt,
+  .dp-tile:hover .dp-tile__img, .dp-tile:hover .dp-tile__video, .dp-tile:hover .dp-tile__ph,
+  .dp-lc__tile:hover .dp-lc__img, .dp-lc__tile:focus-visible .dp-lc__img,
+  .dpg-card:hover .dpg-card__img img, .dpg-feature:hover .dpg-card__img img) {
+  transform: none;
+}
+/* reveal-on-scroll moves a short distance only */
+html.dp-atelier.dpg-js .dpg [data-dp-reveal]:not(.is-in),
+html.dp-atelier .dpg-js .dpg [data-dp-reveal]:not(.is-in) { transform: translate3d(0, 10px, 0); }
+
+/* the light Runway page: copper accents only, no emboss on white */
+html.dp-atelier body[data-dp-scheme="light"] :is(.dp-glass, .dp-footer) { background-image: none; }
+html.dp-atelier body[data-dp-scheme="light"] .dp-footer { border-top-color: #c8c8c8; }
+
+@media (forced-colors: active) {
+  html.dp-atelier :is(.dp-glass, .dpg-glass)::after,
+  html.dp-atelier .dp-drawer__panel::before { border-color: CanvasText; }
+}

@@ -1,8 +1,11 @@
 /* ==========================================================================
-   Don Piton — dp-global.js (agent A)
-   Implements the shared JS contract (BUILD-SPEC §4):
-   window.DonPiton = { cart:{add,get,change,update,open,close}, formatMoney,
-                       toast, scramble, reducedMotion, lockScroll }
+   Don Piton — dp-global.js
+   The shared JS contract every section script relies on:
+   window.DonPiton = { cart:{add,get,change,update,open,close,state,sections},
+                       cartCountLabel, plural, request, formatMoney, toast,
+                       scramble, reducedMotion, lockScroll }
+   Events on document: dp:cart:change {cart, source, sections}, dp:cart:open
+   {opener, source}, dp:cart:close, dp:ready.
    Loaded deferred in <head> before every section script.
    ========================================================================== */
 (() => {
@@ -32,11 +35,27 @@
   const jsonUrl = (base) => base.replace(/\/$/, '') + '.js';
   const rootUrl = () => (routes.root || '/').replace(/\/$/, '');
 
+  /* One fetch helper for JSON endpoints. It always settles: a request that hangs is
+     aborted after 15 s and rejects with the translated generic error, so no button
+     or spinner that waits on it can stay stuck. */
+  const REQUEST_TIMEOUT = 15000;
   async function request(url, options = {}) {
-    const res = await fetch(url, Object.assign({
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-    }, options));
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), options.timeout || REQUEST_TIMEOUT) : 0;
+    let res;
+    try {
+      res = await fetch(url, Object.assign({
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      }, options, ctrl ? { signal: ctrl.signal } : {}));
+    } catch (e) {
+      const err = new Error(strings.cartError || 'Error');
+      err.status = 0;
+      err.cause = e;
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
     let data = null;
     try { data = await res.json(); } catch (e) { data = null; }
     if (!res.ok || (data && data.status && Number(data.status) >= 400)) {
@@ -169,7 +188,15 @@
     let raf = 0;
     let timer = 0;
     let done = false;
-    const finish = (value) => { done = true; running.delete(el); if (value != null) el.textContent = value; };
+    // While a heading shows random glyphs, assistive technology reads the real text instead.
+    const named = mode !== 'hover' && /^H[1-6]$/.test(el.tagName) && !el.hasAttribute('aria-label');
+    if (named) el.setAttribute('aria-label', finalText);
+    const finish = (value) => {
+      done = true;
+      running.delete(el);
+      if (value != null) el.textContent = value;
+      if (named) el.removeAttribute('aria-label');
+    };
 
     if (mode === 'hover') {
       // 25 ms interval (~40 fps); char i locks once frame >= i * 4; total len*4+4 frames
@@ -287,6 +314,20 @@
     if (zone && zone.querySelector('[data-dp-scramble]')) stopZone(zone);
   });
 
+  /* ---------- plurals ---------- */
+  /* Romanian needs three forms (1 produs / 2 produse / 20 de produse). The layout renders one
+     sample sentence per form; the right sample is picked here and its number swapped in. */
+  let pluralRules = null;
+  try { pluralRules = new Intl.PluralRules(config.locale || document.documentElement.lang || 'ro'); } catch (e) { pluralRules = null; }
+  function plural(n, forms) {
+    if (!forms) return '';
+    let cat = 'other';
+    try { if (pluralRules) cat = pluralRules.select(Number(n) || 0); } catch (e) { cat = 'other'; }
+    const tpl = forms[cat] || forms.other || forms.few || forms.one || '';
+    return String(tpl).replace(/\d+/, String(n));
+  }
+  const cartCountLabel = (n) => plural(Number(n) || 0, strings.cartCount);
+
   /* ---------- cart ---------- */
   let lastCart = null;
 
@@ -297,18 +338,37 @@
       el.textContent = String(count);
       el.dataset.count = String(count);
     });
-    document.querySelectorAll('[data-dp-cart-count-label]').forEach((el) => {
-      const tpl = strings.cartCountLabel || '';
-      if (tpl) el.textContent = tpl.replace('[[count]]', count);
-    });
+    const label = cartCountLabel(count);
+    if (label) document.querySelectorAll('[data-dp-cart-count-label]').forEach((el) => { el.textContent = label; });
     document.documentElement.toggleAttribute('data-dp-cart-empty', count === 0);
   }
 
   function changed(cart, source, extra) {
-    lastCart = cart;
+    // a missing cart (read-back failed) keeps the last known one: never report an empty cart by mistake
+    if (cart) lastCart = cart;
     emit('dp:cart:change', Object.assign({ cart, source }, extra || {}));
     return cart;
   }
+
+  /* Cart writes run one at a time, in the order they were asked for. Two quick taps on
+     different lines would otherwise race, and the page could show a cart the server no
+     longer has. A failed write does not block the ones queued after it. */
+  let queue = Promise.resolve();
+  const enqueue = (fn) => {
+    const run = queue.then(fn, fn);
+    queue = run.catch(() => {});
+    return run;
+  };
+
+  /* Sections Shopify should re-render in the same request as a cart write (max 5).
+     Components add their section id on connect: DonPiton.cart.sections.add(id). */
+  const sectionIds = new Set();
+  const sectionParams = () => {
+    const ids = Array.from(sectionIds);
+    if (document.querySelector('dp-cart-drawer') && ids.indexOf('dp-cart-drawer') === -1) ids.unshift('dp-cart-drawer');
+    if (!ids.length) return {};
+    return { sections: ids.slice(0, 5).join(','), sections_url: window.location.pathname };
+  };
 
   const cart = {
     get() {
@@ -321,36 +381,124 @@
         if (it.selling_plan) out.selling_plan = it.selling_plan;
         return out;
       });
-      return request(jsonUrl(routes.cart_add), { method: 'POST', body: JSON.stringify({ items: list }) })
-        .then(() => cart.get())
-        .then((c) => changed(c, 'add', { items: list }));
+      return enqueue(() => request(jsonUrl(routes.cart_add), { method: 'POST', body: JSON.stringify(Object.assign({ items: list }, sectionParams())) })
+        .then((added) => {
+          const sections = (added && added.sections) || undefined;
+          // The items are in the cart at this point. If reading the cart back fails, report the
+          // add as done with the last known cart (or none) rather than as an error, and never
+          // with a made-up empty cart that would set the count badge to zero.
+          return cart.get().catch(() => lastCart || null)
+            .then((c) => changed(c, 'add', { items: list, sections }));
+        }));
     },
     change(key, quantity) {
       const body = { quantity: Math.max(0, Number(quantity) || 0) };
       if (typeof key === 'number' && key < 1000) body.line = key; else body.id = String(key);
-      return request(jsonUrl(routes.cart_change), { method: 'POST', body: JSON.stringify(body) })
-        .then((c) => { updateCounts(c); return changed(c, 'change', { key, quantity: body.quantity }); });
+      return enqueue(() => request(jsonUrl(routes.cart_change), { method: 'POST', body: JSON.stringify(Object.assign(body, sectionParams())) })
+        .then((c) => {
+          const sections = (c && c.sections) || undefined;
+          updateCounts(c);
+          return changed(c, 'change', { key, quantity: body.quantity, sections });
+        }));
     },
     update(updates, extra) {
-      const body = Object.assign({ updates: updates || {} }, extra || {});
-      return request(jsonUrl(routes.cart_update), { method: 'POST', body: JSON.stringify(body) })
-        .then((c) => { updateCounts(c); return changed(c, 'update', { updates }); });
+      const body = Object.assign({ updates: updates || {} }, extra || {}, sectionParams());
+      return enqueue(() => request(jsonUrl(routes.cart_update), { method: 'POST', body: JSON.stringify(body) })
+        .then((c) => {
+          const sections = (c && c.sections) || undefined;
+          updateCounts(c);
+          return changed(c, 'update', { updates, sections });
+        }));
     },
-    open() {
+    /* options: { opener: the element to return focus to, source: 'add' when a product was just added } */
+    open(options) {
       if (config.cartType === 'page' || !document.querySelector('dp-cart-drawer')) {
         window.location.href = routes.cart;
         return;
       }
-      emit('dp:cart:open', {});
+      emit('dp:cart:open', options && typeof options === 'object' && !(options instanceof Event) ? options : {});
     },
     close() { emit('dp:cart:close', {}); },
+    sections: sectionIds,
     get state() { return lastCart; }
   };
 
   document.addEventListener('dp:cart:change', (e) => { if (e.detail && e.detail.cart) updateCounts(e.detail.cart); });
 
-  // pages restored from bfcache may show a stale count
-  window.addEventListener('pageshow', (e) => { if (e.persisted) cart.get().catch(() => {}); });
+  // A page restored from the back/forward cache shows the cart as it was when the visitor left:
+  // read it again and let the drawer and the cart page re-render.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) cart.get().then((c) => changed(c, 'restore')).catch(() => {});
+  });
+
+  /* ---------- looping films: pause / play (WCAG 2.2.2) ----------
+     Any element with [data-dp-loopvideo] that contains a muted, looping <video> gets one small
+     button. The film plays only while it is on screen, never under reduced motion unless the
+     visitor presses play, and stays paused once the visitor pauses it. The wrapper must be
+     positioned and must not be aria-hidden; data-dp-loopvideo="top" puts the button top-right. */
+  const loops = new Map();
+  const ICON_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.5 2.5v11l9-5.5z"/></svg>';
+
+  function setupLoop(wrap) {
+    if (loops.has(wrap)) return;
+    const video = wrap.querySelector('video');
+    if (!video) return;
+    video.muted = true;
+    video.loop = true;
+    video.removeAttribute('autoplay');
+    video.controls = false;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dp-loopbtn';
+    const state = { video, btn, userPaused: mqReduced.matches, visible: false, io: null };
+    const render = () => {
+      const playing = !video.paused;
+      btn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      btn.setAttribute('aria-label', (playing ? strings.videoPause : strings.videoPlay) || '');
+      wrap.classList.toggle('is-film-paused', !playing);
+    };
+    const sync = () => {
+      if (state.visible && !state.userPaused) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+      else video.pause();
+    };
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.userPaused = !video.paused;
+      sync();
+    });
+    video.addEventListener('play', render);
+    video.addEventListener('pause', render);
+    wrap.appendChild(btn);
+    if ('IntersectionObserver' in window) {
+      state.io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { state.visible = en.isIntersecting; sync(); });
+      }, { threshold: 0.25 });
+      state.io.observe(video);
+    } else {
+      state.visible = true;
+      sync();
+    }
+    render();
+    loops.set(wrap, state);
+  }
+  function teardownLoop(wrap) {
+    const st = loops.get(wrap);
+    if (!st) return;
+    if (st.io) st.io.disconnect();
+    st.video.pause();
+    st.btn.remove();
+    loops.delete(wrap);
+  }
+  const initLoops = (scope) => (scope || document).querySelectorAll('[data-dp-loopvideo]').forEach(setupLoop);
+  const dropLoops = (scope) => loops.forEach((st, wrap) => { if (!wrap.isConnected || (scope && scope.contains(wrap))) teardownLoop(wrap); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initLoops());
+  else initLoops();
+  document.addEventListener('shopify:section:load', (e) => { dropLoops(); initLoops(e.target); });
+  document.addEventListener('shopify:section:unload', (e) => dropLoops(e.target));
+  const onReducedChange = () => { if (mqReduced.matches) loops.forEach((st) => { st.userPaused = true; st.video.pause(); }); };
+  if (mqReduced.addEventListener) mqReduced.addEventListener('change', onReducedChange);
 
   /* ---------- public API ---------- */
   window.DonPiton = Object.assign(window.DonPiton || {}, {
@@ -358,6 +506,10 @@
     config,
     routes,
     cart,
+    cartCountLabel,
+    plural,
+    request,
+    initLoopVideos: initLoops,
     formatMoney,
     toast,
     scramble,

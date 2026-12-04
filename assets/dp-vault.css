@@ -38,7 +38,7 @@
   min-height: 540px;
   overflow: hidden;
   background: #050505;
-  touch-action: none; /* horizontal drag scrubs, vertical swipe changes scene (see dp-vault.js) */
+  touch-action: pan-y; /* the page scrolls vertically as usual; a horizontal drag turns the piece (see dp-vault.js) */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -104,10 +104,15 @@
 }
 .dpv-word--l { top: 26%; left: 3vw; }
 .dpv-word--r { top: 52%; right: 3vw; text-align: right; }
+/* The right word also stays clear of the copy block on the left (3rem + 230px wide). */
+.dpv-word--r .dpv-headline { font-size: min(clamp(56px, 10.5vw, 190px), calc((97vw - 3rem - 230px - 2rem) / (var(--dpv-len, 8) * .56))); }
+/* Soft shadow so the words stay legible over a light piece. */
+.dpv-headline { text-shadow: 0 0 48px rgba(0, 0, 0, .28); }
 
 .dpv-headline {
   display: block;
-  font-size: clamp(56px, 10.5vw, 190px);
+  /* An unusually long word (--dpv-len characters) is set smaller so it never clips at the edge. */
+  font-size: min(clamp(56px, 10.5vw, 190px), calc(94vw / (var(--dpv-len, 8) * .56)));
   line-height: .86;
   letter-spacing: -.035em;
   font-weight: 500;
@@ -124,9 +129,17 @@
   visibility: hidden;
 }
 .dpv-intro.is-active { visibility: visible; }
-@media (min-width: 750px) { .dpv-intro { left: 3rem; } }
+@media (min-width: 750px) {
+  .dpv-intro { left: 3rem; }
+  /* A soft local shade behind the copy keeps it readable over a light piece in the film. */
+  .dpv-intro::before {
+    content: ""; position: absolute; inset: -3rem -4rem; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0));
+  }
+}
 
 .dpv-blurb {
+  position: relative;
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
@@ -221,7 +234,7 @@
   font-size: 10.5px;
   letter-spacing: .22em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, .45);
+  color: rgba(255, 255, 255, .5);
 }
 @media (pointer: coarse) { .dpv-draghint { display: block; } }
 
@@ -264,6 +277,83 @@
   animation: dpv-reveal .01s linear 3s forwards;
 }
 @keyframes dpv-reveal { to { opacity: 1; } }
+
+/* Landscape phones and short windows use the wide layout: a little more height and the copy set
+   higher, so a longer blurb and price block clear the hint and the bottom row. */
+@media (min-width: 750px) and (max-height: 520px) {
+  .dpv-stage { min-height: 620px; }
+  .dpv-intro { top: 40%; }
+}
+
+/* ---- Phone layout: the piece owns the top of the stage, the copy sits below it ----
+   The stage is a one-column grid (film, copy, hint, bar), so a longer blurb, an extra price line
+   or the add button push the rows down instead of overlapping. Every scene's copy shares the
+   same cell, so the layout does not jump between scenes. */
+@media (max-width: 749px) {
+  .dpv-stage {
+    --dpv-film-h: max(360px, 60svh);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--dpv-film-h) 1fr auto auto;
+    height: auto;
+    min-height: 600px;
+    min-height: max(600px, 100svh);
+  }
+  .dpv-films {
+    position: relative;
+    inset: auto;
+    grid-row: 1; grid-column: 1;
+    height: var(--dpv-film-h);
+    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+  }
+  .dpv-vignette {
+    background: linear-gradient(180deg, rgba(0, 0, 0, .4) 0, transparent 16%);
+  }
+  /* words frame the piece: one under the header, one closing the film area */
+  .dpv-words { inset: 0 0 auto; height: var(--dpv-film-h); }
+  .dpv-word--l { top: 5.25rem; left: 1.25rem; }
+  .dpv-word--r { top: auto; bottom: .5rem; right: 1.25rem; }
+  .dpv-headline,
+  .dpv-word--r .dpv-headline { font-size: min(clamp(44px, 15vw, 76px), calc((100vw - 2.5rem) / (var(--dpv-len, 8) * .56))); }
+
+  .dpv-intro {
+    position: relative;
+    grid-row: 2; grid-column: 1;
+    align-self: end;
+    top: auto; bottom: auto; left: auto; right: auto;
+    max-width: none;
+    margin: 0 1.25rem;
+    padding-top: 1rem;
+  }
+  .dpv-blurb {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 34ch;
+  }
+  .dpv-price { margin-top: 10px; }
+  .dpv-actions { margin-top: 14px; }
+
+  .dpv-hint {
+    position: relative;
+    grid-row: 3; grid-column: 1;
+    bottom: auto;
+    flex-direction: row; flex-wrap: wrap; justify-content: space-between;
+    gap: 0 16px;
+    padding: 14px 1.25rem 0;
+  }
+  .dpv-draghint, .dpv-scrollhint { font-size: 10px; letter-spacing: .16em; }
+  .dpv-draghint { padding: 6px 0; }
+  .dpv-bar {
+    position: relative;
+    grid-row: 4; grid-column: 1;
+    bottom: auto;
+    padding: .75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom));
+  }
+  .dpv-scenelist:focus-within { left: 1.25rem; bottom: 7rem; }
+}
 
 /* ---- Grid: "Toate piesele" -------------------------------------------- */
 .dpv-grid {
@@ -352,17 +442,11 @@
 .dpv .dp-link { position: relative; text-decoration: none; }
 
 /* ---- Custom cursor: dot + ring with turn-hint chevrons ----------------- */
+/* The dot and ring replace the system cursor over the stage only; everywhere else (header,
+   menu, grid, footer, cart drawer) the normal cursor stays. */
 @media (pointer: fine) {
-  html.dpv-cursor-on,
-  html.dpv-cursor-on body,
-  html.dpv-cursor-on a,
-  html.dpv-cursor-on button,
-  html.dpv-cursor-on [role="button"],
-  html.dpv-cursor-on label,
-  html.dpv-cursor-on summary { cursor: none; }
-  html.dpv-cursor-on input,
-  html.dpv-cursor-on textarea,
-  html.dpv-cursor-on select { cursor: auto; }
+  html.dpv-cursor-on .dpv-stage,
+  html.dpv-cursor-on .dpv-stage * { cursor: none; }
 }
 .dpv-cursor-dot,
 .dpv-cursor-ring {
@@ -401,6 +485,14 @@
 
 @media (pointer: coarse) {
   .dpv-cursor-dot, .dpv-cursor-ring { display: none; }
+}
+
+/* ---- Windows high-contrast mode: system cursor, visible edges ---------- */
+@media (forced-colors: active) {
+  .dpv-cursor-dot, .dpv-cursor-ring { display: none; }
+  html.dpv-cursor-on .dpv-stage, html.dpv-cursor-on .dpv-stage * { cursor: auto; }
+  .dpv-intro::before { display: none; }
+  .dpv-scenelist button[aria-current="true"] { text-decoration: underline; }
 }
 
 /* ---- Reduced motion: static poster, no scrub / parallax / cursor ------- */

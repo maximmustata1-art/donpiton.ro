@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Don Piton — dp-chrome.js (agent A)
+   Don Piton — dp-chrome.js
    <dp-header>      header height var, scroll state, home entrance, fullscreen
                     menu (focus trap, Esc, scroll lock, staggered scramble-in),
                     search overlay with predictive search (/search/suggest.json)
-   <dp-cart-drawer> right sheet (desktop) / bottom sheet (mobile), refreshed via
-                    the Section Rendering API (?sections=dp-cart-drawer)
-   <dp-cart-page>   full cart page, re-rendered via ?section_id=
-   Delegated:       [data-dp-cart-open] → drawer, [data-dp-autosubmit] → submit form
+   <dp-cart-drawer> right sheet (desktop) / bottom sheet (mobile), re-rendered from the
+                    section HTML the cart request returns (fetched only when missing)
+   <dp-cart-page>   full cart page, re-rendered the same way (its section id is
+                    registered in DonPiton.cart.sections)
+   Delegated:       [data-dp-cart-open] → drawer, [data-dp-autosubmit] → country select,
+                    cookie-preferences button, newsletter result focus
    Requires dp-global.js (window.DonPiton), loaded before this file.
    ========================================================================== */
 (() => {
@@ -80,17 +82,23 @@
       this.menuOpen = false;
       this.searchOpen = false;
 
-      this.onScroll = this.onScroll.bind(this);
-      this.onKey = this.onKey.bind(this);
-      this.onClick = this.onClick.bind(this);
-      this.measure = this.measure.bind(this);
+      // Bind once: if the element is moved (disconnected and reconnected) its own listeners
+      // survive, and binding again would run every handler twice.
+      if (!this.dpBound) {
+        this.dpBound = true;
+        this.onScroll = this.onScroll.bind(this);
+        this.onKey = this.onKey.bind(this);
+        this.onClick = this.onClick.bind(this);
+        this.measure = this.measure.bind(this);
+        this.addEventListener('click', this.onClick);
+        if (this.search) this.setupSearch();
+      }
 
       window.addEventListener('scroll', this.onScroll, { passive: true });
       window.addEventListener('resize', this.measure, { passive: true });
       document.addEventListener('keydown', this.onKey);
       document.addEventListener('shopify:section:load', this.measure);
       document.addEventListener('shopify:section:unload', this.measure);
-      this.addEventListener('click', this.onClick);
 
       if ('ResizeObserver' in window) {
         this.ro = new ResizeObserver(this.measure);
@@ -99,7 +107,6 @@
       this.measure();
       this.onScroll();
       this.setupEntrance();
-      if (this.search) this.setupSearch();
     }
 
     disconnectedCallback() {
@@ -110,6 +117,8 @@
       document.removeEventListener('shopify:section:unload', this.measure);
       if (this.ro) this.ro.disconnect();
       clearTimeout(this.enterTimer);
+      clearTimeout(this.searchTimer);
+      clearTimeout(this.loadingTimer);
       this.timers.forEach(clearTimeout);
       if (this.menuOpen) this.closeMenu(true, false);
       if (this.searchOpen) this.closeSearch(true, false);
@@ -263,10 +272,9 @@
       this.status = this.search.querySelector('[data-dp-search-status]');
       this.predictive = !!(this.input && this.results && cfg().predictiveSearch !== false && this.input.getAttribute('role') === 'combobox');
       if (!this.predictive) return;
-      let t = 0;
       this.input.addEventListener('input', () => {
-        clearTimeout(t);
-        t = setTimeout(() => this.query(this.input.value.trim()), 200);
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.query(this.input.value.trim()), 200);
       });
       this.input.addEventListener('keydown', (e) => this.onSearchKey(e));
       this.results.addEventListener('mousemove', (e) => {
@@ -307,22 +315,73 @@
 
     async query(q) {
       if (this.abort) this.abort.abort();
-      if (q.length < 2) { this.renderResults(null, q); return; }
+      clearTimeout(this.loadingTimer);
+      if (q.length < 2) { this.setLoading(false); this.renderResults(null, q); return; }
       const routes = (DP().routes || cfg().routes || {});
       const base = routes.predictive_search || '/search/suggest';
       const url = `${base}.json?q=${encodeURIComponent(q)}&resources[type]=product,collection,page,article&resources[limit]=6&resources[limit_scope]=each&resources[options][unavailable_products]=last`;
-      this.abort = new AbortController();
+      const ctrl = new AbortController();
+      this.abort = ctrl;
+      // a search that hangs is a failed search: stop after 8 s and say so
+      let timedOut = false;
+      const giveUp = setTimeout(() => { timedOut = true; ctrl.abort(); }, 8000);
       this.search.setAttribute('aria-busy', 'true');
+      // show the loading state only for slow answers, so fast typing does not flicker
+      this.loadingTimer = setTimeout(() => this.setLoading(true), 300);
       try {
-        const res = await fetch(url, { signal: this.abort.signal, headers: { Accept: 'application/json' } });
+        const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
+        if (ctrl.signal.aborted) return;
         this.renderResults(data, q);
       } catch (err) {
-        if (err.name !== 'AbortError') this.renderResults({ resources: { results: {} } }, q);
+        // a failed request is not "no results": say so, and keep the full search one key away
+        if (timedOut ? this.abort === ctrl : (err.name !== 'AbortError' && !ctrl.signal.aborted)) this.renderError(q);
       } finally {
-        this.search.removeAttribute('aria-busy');
+        clearTimeout(giveUp);
+        if (this.abort === ctrl) {
+          clearTimeout(this.loadingTimer);
+          this.setLoading(false);
+          this.search.removeAttribute('aria-busy');
+        }
       }
+    }
+
+    setLoading(on) {
+      if (!this.results) return;
+      this.results.classList.toggle('is-loading', on);
+      if (!on) {
+        const msg = this.results.querySelector('[data-dp-search-loading]');
+        if (msg) { msg.remove(); if (!this.results.children.length) this.results.hidden = true; }
+        return;
+      }
+      // no results on screen yet (or only a message): show a quiet loading line instead;
+      // existing results stay and are dimmed through .is-loading
+      if (this.results.hidden || !this.results.querySelector('.dp-search__group')) {
+        const p = document.createElement('p');
+        p.className = 'dp-search__empty';
+        p.setAttribute('data-dp-search-loading', '');
+        p.textContent = this.results.dataset.loadingText || strings().loading || '';
+        this.results.replaceChildren(p);
+        this.results.hidden = false;
+      }
+    }
+
+    viewAllOption(q) {
+      const s = strings();
+      const routes = (DP().routes || cfg().routes || {});
+      const all = `${routes.search || '/search'}?q=${encodeURIComponent(q)}&options%5Bprefix%5D=last`;
+      return `<a class="dp-search__all" role="option" aria-selected="false" tabindex="-1" id="${this.results.id}-all" href="${esc(all)}"><span>${esc(s.searchViewAll || 'View all results')}</span><span aria-hidden="true">→</span></a>`;
+    }
+
+    renderError(q) {
+      const msg = strings().searchError || this.results.dataset.errorText || strings().cartError || '';
+      this.results.innerHTML = `<p class="dp-search__empty dp-search__error">${esc(msg)}</p>${this.viewAllOption(q)}`;
+      this.results.hidden = false;
+      this.activeIndex = -1;
+      this.input.setAttribute('aria-expanded', 'true');
+      this.input.removeAttribute('aria-activedescendant');
+      if (this.status) this.status.textContent = msg;
     }
 
     renderResults(data, q) {
@@ -372,9 +431,7 @@
       if (!total) {
         html += `<p class="dp-search__empty">${esc((s.searchNoResults || 'No results for [[terms]]').replace('[[terms]]', q))}</p>`;
       }
-      const routes = (DP().routes || cfg().routes || {});
-      const all = `${routes.search || '/search'}?q=${encodeURIComponent(q)}&options%5Bprefix%5D=last`;
-      html += `<a class="dp-search__all" role="option" aria-selected="false" tabindex="-1" id="${uid}-all" href="${esc(all)}"><span>${esc(s.searchViewAll || 'View all results')}</span><span aria-hidden="true">→</span></a>`;
+      html += this.viewAllOption(q);
       this.results.innerHTML = html;
       this.results.hidden = false;
       this.activeIndex = -1;
@@ -394,38 +451,62 @@
      ====================================================================== */
   class DpCartBase extends HTMLElement {
     connectedCallback() {
-      this.onCartChange = this.onCartChange.bind(this);
-      this.onClickBase = this.onClickBase.bind(this);
-      this.onChangeBase = this.onChangeBase.bind(this);
-      this.pending = new Map();
-      this.reqId = 0;
+      if (!this.dpCartBound) {
+        // element-scoped listeners are bound once (they survive a disconnect/reconnect)
+        this.dpCartBound = true;
+        this.onCartChange = this.onCartChange.bind(this);
+        this.onClickBase = this.onClickBase.bind(this);
+        this.onChangeBase = this.onChangeBase.bind(this);
+        this.onKeyBase = this.onKeyBase.bind(this);
+        this.pending = new Map();
+        this.reqId = 0;
+        this.addEventListener('click', this.onClickBase);
+        this.addEventListener('change', this.onChangeBase);
+        this.addEventListener('keydown', this.onKeyBase);
+      }
       document.addEventListener('dp:cart:change', this.onCartChange);
-      this.addEventListener('click', this.onClickBase);
-      this.addEventListener('change', this.onChangeBase);
     }
 
     disconnectedCallback() {
       document.removeEventListener('dp:cart:change', this.onCartChange);
       this.pending.forEach((t) => clearTimeout(t));
+      this.pending.clear();
     }
 
     content() { return this.querySelector('[data-dp-cart-content]'); }
 
-    onCartChange() { this.refreshing = this.refresh(); }
+    // Section HTML this component can use straight from the cart request (no extra fetch).
+    sectionFrom() { return undefined; }
 
-    async refresh() {
+    onCartChange(e) {
+      const sections = e && e.detail && e.detail.sections;
+      this.refreshing = this.refresh(this.sectionFrom(sections));
+    }
+
+    async refresh(given) {
       const id = ++this.reqId;
       try {
-        const html = await this.fetchFresh();
-        if (id !== this.reqId || !html) return;
+        const html = typeof given === 'string' ? given : await this.fetchFresh();
+        if (id !== this.reqId) return true;
+        if (!html) return false;
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const fresh = doc.querySelector('[data-dp-cart-content]');
         const current = this.content();
-        if (!fresh || !current) return;
+        if (!fresh || !current) return false;
         const focusKey = document.activeElement && current.contains(document.activeElement)
           ? (document.activeElement.closest('[data-line-key]') || {}).dataset : null;
         const focusRole = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dpQty || (document.activeElement.hasAttribute('data-dp-qty-input') ? 'input' : '') : '';
+        // the order note keeps its fold and what is being typed in it
+        const noteWrap = current.querySelector('details.dp-cart-page__note');
+        const noteOpen = !!(noteWrap && noteWrap.open);
+        const noteText = noteWrap ? (noteWrap.querySelector('[data-dp-cart-note]') || {}).value : undefined;
         current.innerHTML = fresh.innerHTML;
+        const noteNew = current.querySelector('details.dp-cart-page__note');
+        if (noteNew) {
+          if (noteOpen) noteNew.open = true;
+          const area = noteNew.querySelector('[data-dp-cart-note]');
+          if (area && typeof noteText === 'string' && noteText !== area.value) area.value = noteText;
+        }
         this.afterRender(doc);
         if (focusKey && focusKey.lineKey) {
           const line = current.querySelector(`[data-line-key="${CSS.escape(focusKey.lineKey)}"]`);
@@ -434,7 +515,8 @@
           if (!target || target.disabled) target = this.fallbackFocus();
           if (target) target.focus({ preventScroll: true });
         }
-      } catch (e) { /* keep current markup */ }
+        return true;
+      } catch (e) { return false; /* keep current markup */ }
     }
 
     afterRender() {}
@@ -450,19 +532,55 @@
         const before = DP().cart.state;
         const cart = await DP().cart.change(key, qty);
         if (this.refreshing) await this.refreshing;
-        // Shopify caps quantities at available stock without an error: tell the customer
+        // Shopify caps quantities at available stock without an error: tell the customer.
+        // Otherwise announce the change, since the new subtotal appears silently.
         const item = cart && cart.items ? cart.items.find((it) => it.key === key) : null;
         if (qty > 0 && item && item.quantity < qty) DP().toast((strings().quantityError || '').replace('[[n]]', item.quantity) || strings().cartError);
-        if (qty === 0 && strings().removed) DP().toast(strings().removed);
+        else if (qty === 0 && strings().removed) DP().toast(strings().removed);
+        else if (qty > 0 && this.dataset.updatedText) DP().toast(this.dataset.updatedText);
         return before;
       } catch (err) {
         DP().toast(err.message || strings().cartError);
         this.refreshing = this.refresh();
-        await this.refreshing;
+        const ok = await this.refreshing;
+        // the fresh cart could not be loaded either: put the line back as it was
+        if (!ok && line && line.isConnected) {
+          line.classList.remove('is-loading');
+          const input = line.querySelector('[data-dp-qty-input]');
+          const prev = input ? Number(input.dataset.dpQtyPrev) : NaN;
+          if (input && isFinite(prev)) {
+            input.value = prev;
+            this.updateStepper(line, prev, input.max ? parseInt(input.max, 10) : Infinity);
+          }
+        }
       } finally {
         this.setBusy(false);
       }
       return null;
+    }
+
+    rememberQty(input) {
+      if (input && !('dpQtyPrev' in input.dataset)) input.dataset.dpQtyPrev = input.defaultValue || input.getAttribute('value') || input.value;
+    }
+
+    // Enter in a quantity field applies the change now instead of submitting the form (checkout)
+    onKeyBase(e) {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      const input = e.target.closest('[data-dp-qty-input]');
+      if (!input) return;
+      e.preventDefault();
+      const line = input.closest('[data-line-key]');
+      if (!line) return;
+      const max = input.max ? parseInt(input.max, 10) : Infinity;
+      let v = parseInt(input.value, 10);
+      if (!isFinite(v) || v < 0) v = 0;
+      v = Math.min(max, v);
+      input.value = v;
+      this.rememberQty(input);
+      this.updateStepper(line, v, max);
+      clearTimeout(this.pending.get(line.dataset.lineKey));
+      this.pending.delete(line.dataset.lineKey);
+      this.changeLine(line.dataset.lineKey, v);
     }
 
     scheduleChange(key, qty) {
@@ -480,6 +598,7 @@
         const max = input.max ? parseInt(input.max, 10) : Infinity;
         let v = parseInt(input.value, 10) || 0;
         v = step.dataset.dpQty === 'plus' ? Math.min(max, v + 1) : Math.max(0, v - 1);
+        this.rememberQty(input);
         input.value = v;
         this.updateStepper(line, v, max);
         this.scheduleChange(line.dataset.lineKey, v);
@@ -502,6 +621,7 @@
       if (!isFinite(v) || v < 0) v = 0;
       v = Math.min(max, v);
       input.value = v;
+      this.rememberQty(input);
       this.updateStepper(line, v, max);
       this.scheduleChange(line.dataset.lineKey, v);
     }
@@ -517,21 +637,24 @@
      ====================================================================== */
   class DpCartDrawer extends DpCartBase {
     connectedCallback() {
+      const first = !this.dpCartBound;
       super.connectedCallback();
       this.panel = this.querySelector('[data-dp-drawer-panel]');
       this.isOpen = false;
-      this.onOpen = () => this.open();
-      this.onClose = () => this.close();
-      this.onKey = this.onKey.bind(this);
-      this.onClickDrawer = this.onClickDrawer.bind(this);
-      this.onEditorSelect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.open(); };
-      this.onEditorDeselect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.close(); };
+      if (first) {
+        this.onOpen = (e) => this.open((e && e.detail) || {});
+        this.onClose = () => this.close();
+        this.onKey = this.onKey.bind(this);
+        this.onClickDrawer = this.onClickDrawer.bind(this);
+        this.onEditorSelect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.open(); };
+        this.onEditorDeselect = (e) => { if (e.detail && e.detail.sectionId === this.dataset.sectionId) this.close(); };
+        this.addEventListener('click', this.onClickDrawer);
+      }
       document.addEventListener('dp:cart:open', this.onOpen);
       document.addEventListener('dp:cart:close', this.onClose);
       document.addEventListener('keydown', this.onKey);
       document.addEventListener('shopify:section:select', this.onEditorSelect);
       document.addEventListener('shopify:section:deselect', this.onEditorDeselect);
-      this.addEventListener('click', this.onClickDrawer);
     }
 
     disconnectedCallback() {
@@ -549,17 +672,25 @@
       let root = routes.root || '/';
       if (!root.endsWith('/')) root += '/';
       return fetch(`${root}?sections=dp-cart-drawer`, { headers: { Accept: 'application/json' } })
-        .then((r) => r.json())
+        .then((r) => (r.ok ? r.json() : null))
         .then((json) => json && json['dp-cart-drawer']);
     }
 
-    afterRender(doc) {
-      const freshCount = doc.querySelector('[data-dp-drawer-count]');
-      const count = this.querySelector('[data-dp-drawer-count]');
-      if (freshCount && count) count.textContent = freshCount.textContent;
+    sectionFrom(sections) {
+      return sections && typeof sections['dp-cart-drawer'] === 'string' ? sections['dp-cart-drawer'] : undefined;
     }
 
-    fallbackFocus() { return this.querySelector('[data-dp-drawer-close]'); }
+    afterRender(doc) {
+      // the heading carries the visible count and its spoken "N products" text
+      const fresh = doc.querySelector('[data-dp-drawer-title]');
+      const title = this.querySelector('[data-dp-drawer-title]');
+      if (fresh && title) title.innerHTML = fresh.innerHTML;
+    }
+
+    // the backdrop also carries [data-dp-drawer-close]; focus must go to the real button
+    closeButton() { return this.querySelector('button[data-dp-drawer-close]'); }
+
+    fallbackFocus() { return this.closeButton(); }
 
     onClickDrawer(e) {
       if (e.target.closest('[data-dp-drawer-close]')) { e.preventDefault(); this.close(); }
@@ -571,16 +702,19 @@
       if (this.panel) trapTab(this.panel, e);
     }
 
-    open() {
+    open(detail = {}) {
       if (this.isOpen) return;
       this.isOpen = true;
       this.lastFocus = document.activeElement;
+      this.opener = detail.opener instanceof HTMLElement ? detail.opener : null;
       this.hidden = false;
       lock(true);
       this.restoreInert = inertOutside(this);
       raf2(() => {
         this.classList.add('is-open');
-        const target = this.querySelector('[data-dp-drawer-close]') || this.panel;
+        // after an add, start at the heading so the customer hears "Cart, N products"
+        const heading = this.querySelector('[data-dp-drawer-title]');
+        const target = (detail.source === 'add' && heading) || this.closeButton() || this.panel;
         if (target) target.focus({ preventScroll: true });
       });
     }
@@ -593,7 +727,13 @@
       lock(false);
       const finish = () => { if (!this.isOpen) this.hidden = true; };
       if (reduced()) finish(); else setTimeout(finish, 620);
-      if (this.lastFocus && this.lastFocus.isConnected) this.lastFocus.focus({ preventScroll: true });
+      // The Add button is disabled while it adds, so focus may have fallen to <body>:
+      // then return to the element that asked for the drawer.
+      const usable = (el) => el && el.isConnected && el !== document.body && !el.disabled;
+      const target = usable(this.lastFocus) ? this.lastFocus : (usable(this.opener) ? this.opener : null);
+      this.lastFocus = null;
+      this.opener = null;
+      if (target) target.focus({ preventScroll: true });
     }
   }
   if (!customElements.get('dp-cart-drawer')) customElements.define('dp-cart-drawer', DpCartDrawer);
@@ -602,22 +742,33 @@
      <dp-cart-page>
      ====================================================================== */
   class DpCartPage extends DpCartBase {
+    connectedCallback() {
+      super.connectedCallback();
+      // ask Shopify to render this section in the same request as every cart change
+      const ids = DP().cart && DP().cart.sections;
+      if (ids && this.dataset.sectionId) ids.add(this.dataset.sectionId);
+    }
+    disconnectedCallback() {
+      super.disconnectedCallback();
+      const ids = DP().cart && DP().cart.sections;
+      if (ids && this.dataset.sectionId) ids.delete(this.dataset.sectionId);
+    }
+    sectionFrom(sections) {
+      const html = sections && sections[this.dataset.sectionId];
+      return typeof html === 'string' ? html : undefined;
+    }
     onChangeBase(e) {
       const note = e.target.closest('[data-dp-cart-note]');
       if (note) {
-        const routes = DP().routes || cfg().routes || {};
-        fetch(`${(routes.cart_update || '/cart/update').replace(/\/$/, '')}.js`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ note: note.value })
-        }).catch(() => {});
+        // through the shared cart queue, so it cannot race a quantity change; a failure is said out loud
+        DP().cart.update({}, { note: note.value }).catch((err) => DP().toast((err && err.message) || strings().cartError));
         return;
       }
       super.onChangeBase(e);
     }
     fetchFresh() {
       const id = this.dataset.sectionId;
-      return fetch(`${window.location.pathname}?section_id=${encodeURIComponent(id)}`).then((r) => r.text());
+      return fetch(`${window.location.pathname}?section_id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.text() : null));
     }
     fallbackFocus() { return this.querySelector('[data-dp-cart-heading]'); }
   }
@@ -678,16 +829,17 @@
     if (!document.querySelector('dp-cart-drawer')) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
-    if (DP().cart) DP().cart.open();
+    if (DP().cart) DP().cart.open({ opener: trigger });
   });
 
   /* Cookie preferences: "Setări cookie-uri" reopens Shopify's native privacy banner.
      The button stays hidden unless that API exists. */
   function cookiePrefsFn() {
-    const cp = window.Shopify && window.Shopify.customerPrivacy;
-    if (cp && typeof cp.showPreferences === 'function') return () => cp.showPreferences();
+    // Shopify's cookie banner exposes window.privacyBanner.showPreferences() when it is enabled
     const pb = window.privacyBanner;
     if (pb && typeof pb.showPreferences === 'function') return () => pb.showPreferences();
+    const cp = window.Shopify && window.Shopify.customerPrivacy;
+    if (cp && typeof cp.showPreferences === 'function') return () => cp.showPreferences();
     return null;
   }
   function syncCookieButtons() {
@@ -703,11 +855,13 @@
   const initCookie = () => {
     const S = window.Shopify;
     if (S && typeof S.loadFeatures === 'function' && !S.customerPrivacy) {
-      try { S.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], () => syncCookieButtons()); } catch (e) { /* optional */ }
+      try { S.loadFeatures([{ name: 'consent-tracking-api', version: '1.0' }], () => syncCookieButtons()); } catch (e) { /* optional */ }
     }
     pollCookie();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCookie); else initCookie();
+  // the banner script can arrive after the short poll above
+  window.addEventListener('load', syncCookieButtons, { once: true });
   document.addEventListener('visitorConsentCollected', syncCookieButtons);
   document.addEventListener('shopify:section:load', syncCookieButtons);
   document.addEventListener('click', (e) => {
@@ -717,10 +871,40 @@
     if (fn) { e.preventDefault(); fn(); }
   });
 
+  /* Country select: a pointer choice submits straight away; a keyboard change (arrow keys can
+     fire "change" on every step) only reveals the form's "Update" button, so the page never
+     reloads while someone is still moving through the list. */
+  document.addEventListener('keydown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-dp-autosubmit]');
+    if (el) el.dataset.dpKeyed = '1';
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-dp-autosubmit]');
+    if (el) delete el.dataset.dpKeyed;
+  });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-dp-autosubmit]');
     if (!el || !el.form) return;
+    if (el.dataset.dpKeyed) {
+      const apply = el.form.querySelector('[data-dp-autosubmit-apply]');
+      if (apply) { apply.classList.add('is-visible'); return; }
+    }
     if (typeof el.form.requestSubmit === 'function') el.form.requestSubmit();
     else el.form.submit();
   });
+
+  /* After the footer newsletter posts, the page reloads at the form: move focus to the
+     confirmation, or to the email field when there is an error, so it is announced. */
+  const focusNewsletterResult = () => {
+    const ok = document.querySelector('.dp-footer .dp-newsletter__success');
+    const bad = document.querySelector('.dp-footer .dp-newsletter [aria-invalid="true"]');
+    const target = ok || bad;
+    if (target) target.focus({ preventScroll: false });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', focusNewsletterResult, { once: true });
+  else focusNewsletterResult();
+
+  // CSS hides no-JavaScript fallbacks (cart "Update" button, country "Update" button) only
+  // once this file has actually run, not merely because JavaScript is enabled.
+  document.documentElement.classList.add('dp-chrome-ready');
 })();

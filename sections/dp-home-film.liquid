@@ -1,0 +1,53 @@
+{%- comment -%}
+  dp-home-film — a widescreen film made of chosen parts of one longer film. "Parts" lists the
+  stretches to play, in seconds ("0-4, 8.85-27.3"); the rest of the file is never shown. Two video
+  elements take turns so each cut lands on a frame that is already decoded (assets/dp-film.js).
+  The file loads only when the section comes near the screen, plays muted while in view, and
+  stays still for visitors who prefer reduced motion until they press play. Styles: dp-showcase.css.
+{%- endcomment -%}
+{{ 'dp-showcase.css' | asset_url | stylesheet_tag }}
+{%- assign s = section.settings -%}
+{%- if s.video_url != blank -%}
+  <section class="dp-film dp-home-section" aria-labelledby="DpFilm-{{ section.id }}">
+    <div class="dp-home-wrap">
+      {%- if s.eyebrow != blank -%}<span class="dp-home-eyebrow">{{ s.eyebrow | escape }}</span>{%- endif -%}
+      <h2 class="dp-home-h2" id="DpFilm-{{ section.id }}">{{ s.heading | escape }}</h2>
+      <dp-film class="dp-film__player" data-src="{{ s.video_url | escape }}" data-parts="{{ s.parts | escape }}">
+        <div class="dp-film__frame"{% if s.description != blank %} role="img" aria-label="{{ s.description | escape }}"{% endif %}>
+          <video class="dp-film__v" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video class="dp-film__v" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <button type="button" class="dp-film__start" data-dp-film-start hidden>
+            <span class="dp-film__start-icon" aria-hidden="true"></span>
+            <span class="dp-sr">{{ 'home.film.play' | t }}</span>
+          </button>
+        </div>
+        <div class="dp-film__bar">
+          {%- if s.ai_disclosure != blank -%}<p class="dp-film__ai">{{ s.ai_disclosure | escape }}</p>{%- else -%}<span></span>{%- endif -%}
+          <div class="dp-film__controls">
+            <button type="button" class="dp-film__btn" data-dp-film-sound aria-pressed="false">{{ 'home.film.sound' | t }}</button>
+            <button type="button" class="dp-film__btn" data-dp-film-pause aria-pressed="false" data-label-pause="{{ 'home.film.pause' | t | escape }}" data-label-play="{{ 'home.film.play' | t | escape }}">{{ 'home.film.pause' | t }}</button>
+          </div>
+        </div>
+      </dp-film>
+    </div>
+  </section>
+  <script src="{{ 'dp-film.js' | asset_url }}" defer></script>
+{%- elsif request.design_mode -%}
+  <section class="dp-film dp-home-section"><div class="dp-home-wrap"><p class="dp-home-lead">{{ 'home.film.empty_editor' | t }}</p></div></section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Home: Film",
+  "class": "dp-film-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The film" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Skin, light, silence." },
+    { "type": "text", "id": "video_url", "label": "Video MP4 URL", "info": "Widescreen (16:9) film." },
+    { "type": "text", "id": "parts", "label": "Parts to play (seconds)", "default": "0-4, 8.85-27.3", "info": "Start-end pairs separated by commas, in the order they play. Cut between shots so each change lands on a cut." },
+    { "type": "text", "id": "description", "label": "What the film shows", "info": "Read out by screen readers." },
+    { "type": "text", "id": "ai_disclosure", "label": "AI disclosure", "default": "AI-generated film" }
+  ],
+  "presets": [ { "name": "Home: Film" } ]
+}
+{% endschema %}

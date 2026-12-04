@@ -1,7 +1,8 @@
 {%- comment -%}
-  dp-page-faq | Grouped accordions + FAQPage JSON-LD.
+  dp-page-faq | Grouped accordions.
   Blocks are read in order: a "Group" block starts a new group, each "Question" block belongs to the group above it.
-  Answers containing "[de completat" are NOT sent to search engines (JSON-LD) until the owner fills them in.
+  A question whose answer is empty is not shown on the storefront (the theme editor still lists it with a hint),
+  and a group with no visible question is left out together with its shortcut chip.
 {%- endcomment -%}
 {{ 'dp-pages.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'dp-pages.js' | asset_url }}" defer></script>
@@ -9,23 +10,56 @@
 {%- liquid
   assign s = section.settings
   assign h1 = s.heading | default: page.title
-  assign wd_url = s.withdrawal_url | default: settings.legal_withdrawal_url | default: pages.retragere.url | default: '/pages/retragere'
+  capture wd_default
+    render 'dp-withdrawal-url'
+  endcapture
+  assign wd_url = s.withdrawal_url | default: wd_default | strip
+  assign wd_t_cta = 'withdrawal.type_value' | t
   assign group_open = false
   assign gi = 0
+
+  comment
+    First pass: which groups have at least one question to show (all of them in the editor).
+  endcomment
+  assign live_groups = ','
+  assign cur_group = ''
+  for block in section.blocks
+    if block.type == 'group'
+      assign cur_group = block.id
+    elsif block.type == 'item'
+      assign q_txt = block.settings.question | strip_html | strip
+      assign a_txt = block.settings.answer | strip_html | strip
+      if q_txt != blank
+        if a_txt != blank or request.design_mode
+          if cur_group != ''
+            assign live_groups = live_groups | append: cur_group | append: ','
+          endif
+        endif
+      endif
+    endif
+  endfor
 -%}
 
-<dp-faq class="dpg dpg-faq" id="dpg-{{ section.id }}">
+{%- comment -%} Plural templates for the live result count; the script swaps [[count]] for the number. {%- endcomment -%}
+{%- capture faq_count_one -%}{{ 'faq.results_count' | t: count: 1 }}{%- endcapture -%}
+{%- capture faq_count_few -%}{{ 'faq.results_count' | t: count: 2 }}{%- endcapture -%}
+{%- capture faq_count_other -%}{{ 'faq.results_count' | t: count: 20 }}{%- endcapture -%}
+<dp-faq class="dpg dpg-faq" id="dpg-{{ section.id }}"
+  data-count-one="{{ faq_count_one | replace: '1', '[[count]]' | escape }}"
+  data-count-few="{{ faq_count_few | replace: '2', '[[count]]' | escape }}"
+  data-count-other="{{ faq_count_other | replace: '20', '[[count]]' | escape }}">
   <header class="dpg-page-head">
     <div class="dpg-wrap">
       <span class="dpg-label" data-dp-reveal>{{ s.eyebrow | default: page.title }}</span>
       <h1 class="dpg-h1" data-dp-scramble>{{ h1 }}</h1>
       {%- if s.intro != blank -%}<div class="dpg-lede" data-dp-reveal>{{ s.intro }}</div>{%- endif -%}
 
-      {%- if s.show_nav -%}
+      {%- if s.show_nav and live_groups != ',' -%}
         <nav aria-label="{{ 'faq.nav_label' | t }}" data-dp-reveal>
           <ul class="dpg-faq-nav">
             {%- for block in section.blocks -%}
-              {%- if block.type == 'group' -%}
+              {%- assign g_key = ',' | append: block.id | append: ',' -%}
+              {%- if block.type == 'group' and live_groups contains g_key and block.settings.title != blank -%}
                 <li><a class="dpg-chip" href="#faq-{{ block.id }}">{{ block.settings.title }}</a></li>
               {%- endif -%}
             {%- endfor -%}
@@ -34,7 +68,8 @@
       {%- endif -%}
 
       {%- if s.show_search -%}
-        <div class="dpg-faq-search dpg-field" data-dp-reveal>
+        {%- comment -%} Shown by the script: the filter needs JavaScript. {%- endcomment -%}
+        <div class="dpg-faq-search dpg-field" data-dp-reveal data-faq-search-box hidden>
           <label class="dpg-field__label" for="dpg-faq-q-{{ section.id }}">{{ 'faq.search_label' | t }}</label>
           <input class="dpg-input" id="dpg-faq-q-{{ section.id }}" type="search" data-faq-search autocomplete="off" placeholder="{{ 'faq.search_placeholder' | t }}">
           <span class="dpg-sr" role="status" aria-live="polite" data-faq-live></span>
@@ -43,23 +78,38 @@
     </div>
   </header>
 
-  <div class="dpg-wrap" style="padding-bottom: clamp(64px, 9vw, 130px)">
+  <div class="dpg-wrap dpg-faq__body">
+    {%- assign skip_group = false -%}
     {%- for block in section.blocks -%}
       {%- if block.type == 'group' -%}
-        {%- if group_open -%}</div></section>{%- endif -%}
-        {%- assign gi = gi | plus: 1 -%}
-        <section class="dpg-faq-group" id="faq-{{ block.id }}" aria-labelledby="faq-h-{{ block.id }}" {{ block.shopify_attributes }}>
-          <h2 class="dpg-faq-group__t" id="faq-h-{{ block.id }}"><span aria-hidden="true">{% if gi < 10 %}0{% endif %}{{ gi }}</span>{{ block.settings.title }}</h2>
-          <div class="dpg-faq-group__list">
-        {%- assign group_open = true -%}
+        {%- if group_open -%}</div></section>{%- assign group_open = false -%}{%- endif -%}
+        {%- assign g_key = ',' | append: block.id | append: ',' -%}
+        {%- if live_groups contains g_key -%}
+          {%- assign skip_group = false -%}
+          {%- assign gi = gi | plus: 1 -%}
+          <section class="dpg-faq-group" id="faq-{{ block.id }}" aria-labelledby="faq-h-{{ block.id }}" {{ block.shopify_attributes }}>
+            <h2 class="dpg-faq-group__t" id="faq-h-{{ block.id }}"><span aria-hidden="true">{% if gi < 10 %}0{% endif %}{{ gi }}</span>{{ block.settings.title }}</h2>
+            <div class="dpg-faq-group__list">
+          {%- assign group_open = true -%}
+        {%- else -%}
+          {%- assign skip_group = true -%}
+        {%- endif -%}
       {%- elsif block.type == 'item' -%}
+        {%- assign q_txt = block.settings.question | strip_html | strip -%}
+        {%- assign a_txt = block.settings.answer | strip_html | strip -%}
+        {%- if q_txt == blank or skip_group -%}{%- continue -%}{%- endif -%}
+        {%- if a_txt == blank and request.design_mode == false -%}{%- continue -%}{%- endif -%}
         {%- unless group_open -%}
           <section class="dpg-faq-group"><div class="dpg-faq-group__list">
           {%- assign group_open = true -%}
         {%- endunless -%}
         <details class="dpg-q" id="q-{{ block.id }}" {{ block.shopify_attributes }}>
           <summary>{{ block.settings.question }}</summary>
-          <div class="dpg-q__a dpg-prose">{{ block.settings.answer }}</div>
+          {%- if a_txt != blank -%}
+            <div class="dpg-q__a dpg-prose">{{ block.settings.answer }}</div>
+          {%- else -%}
+            <div class="dpg-q__a dpg-prose"><p class="dpg-editor-hint">{{ 'general.editor.empty_hidden' | t }}</p></div>
+          {%- endif -%}
         </details>
       {%- endif -%}
     {%- endfor -%}
@@ -71,38 +121,11 @@
       <aside class="dpg-glass dpg-faq-cta" data-dp-reveal>
         <h2 class="dpg-h3">{{ s.cta_title }}</h2>
         {%- if s.cta_text != blank -%}<div class="dpg-prose">{{ s.cta_text }}</div>{%- endif -%}
-        <a class="dpg-btn" href="{{ wd_url }}">{{ s.cta_button | default: 'Retragere din contract' }} <span aria-hidden="true">&rarr;</span></a>
+        {%- if wd_url != blank -%}<a class="dpg-btn" href="{{ wd_url }}">{{ s.cta_button | default: wd_t_cta }} <span aria-hidden="true">&rarr;</span></a>{%- endif -%}
       </aside>
     {%- endif -%}
   </div>
 </dp-faq>
-
-{%- assign ld_first = true -%}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {%- for block in section.blocks -%}
-      {%- if block.type == 'item' -%}
-        {%- assign ld_a = block.settings.answer | strip_html | strip_newlines | strip -%}
-        {%- assign ld_q = block.settings.question | strip_html | strip -%}
-        {%- assign ld_skip = false -%}
-        {%- if ld_a == blank or ld_q == blank or ld_a contains '[de completat' or ld_q contains '[de completat' -%}{%- assign ld_skip = true -%}{%- endif -%}
-        {%- unless ld_skip -%}
-          {%- unless ld_first -%},{%- endunless -%}
-          {
-            "@type": "Question",
-            "name": {{ ld_q | json }},
-            "acceptedAnswer": { "@type": "Answer", "text": {{ ld_a | json }} }
-          }
-          {%- assign ld_first = false -%}
-        {%- endunless -%}
-      {%- endif -%}
-    {%- endfor -%}
-  ]
-}
-</script>
 
 {% schema %}
 {
@@ -131,8 +154,8 @@
       "type": "item",
       "name": "Question",
       "settings": [
-        { "type": "text", "id": "question", "label": "Question", "default": "Întrebare?" },
-        { "type": "richtext", "id": "answer", "label": "Answer", "info": "Use [de completat] where the owner must add real data; such answers stay out of Google's FAQ markup until replaced.", "default": "<p>Răspuns.</p>" }
+        { "type": "text", "id": "question", "label": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "info": "Leave the answer empty to hide the question on the storefront." }
       ]
     }
   ],

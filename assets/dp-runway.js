@@ -1,10 +1,10 @@
 /*
- * Don Piton — Runway "Încearcă look-ul." (agent C)
+ * Don Piton — Runway "Încearcă look-ul."
  * <runway-section> custom element: 3D ring (desktop) / classic diagonal line (phones), springs,
  * depth blur, light sweep, tick progress + autoplay, drag/swipe/trackpad/keyboard, Drag/View cursor,
  * View-look popup (FLIP + numbered pins), In-this-look panel with size pickers, phone size sheet,
  * hot-linking, feet detection, intro reveal, reduced motion.
- * Ported from the owner's "Try the Look. — Runway" export. Cart goes through DonPiton.cart (BUILD-SPEC §4).
+ * Ported from the owner's "Try the Look. — Runway" export. Cart goes through DonPiton.cart (see dp-global.js).
  */
 (() => {
   'use strict';
@@ -59,9 +59,9 @@
     return data;
   }
 
-  function cartOpen() {
+  function cartOpen(opener) {
     const d = DP();
-    if (d.cart && typeof d.cart.open === 'function') d.cart.open();
+    if (d.cart && typeof d.cart.open === 'function') d.cart.open({ opener: opener || null, source: 'add' });
     else document.dispatchEvent(new CustomEvent('dp:cart:open'));
   }
 
@@ -129,6 +129,7 @@
       this.panel = q('.rw__panel');
       this.piecesEl = q('[data-rw-pieces]');
       this.panels = qa('[data-rw-panel]');
+      this.panels.forEach((p, j) => { p.classList.remove('is-later'); p.hidden = j !== 0; });
       this.ticks = qa('[data-rw-tick]');
       this.autoBtn = q('[data-rw-auto]');
       this.lb = q('[data-rw-lb]');
@@ -173,6 +174,7 @@
       this.playing = false;
       this.engaged = false;
       this.panelHover = false;
+      this.focusInside = false;
       this.zoomed = false;
       this.dragging = false;
       this.ptr = null;
@@ -203,6 +205,9 @@
       this.addEventListener('click', this.onClick, sig);
       this.addEventListener('change', this.onChange, sig);
       this.addEventListener('keydown', this.onKey, sig);
+      // Autoplay waits while keyboard focus is inside, so the look being read never disappears.
+      this.addEventListener('focusin', this.onFocusIn, sig);
+      this.addEventListener('focusout', this.onFocusOut, sig);
       this.stage.addEventListener('pointerdown', this.onDown, sig);
       this.stage.addEventListener('pointermove', this.onMove, sig);
       this.stage.addEventListener('pointerup', this.onUp, sig);
@@ -230,6 +235,9 @@
       document.addEventListener('visibilitychange', this.onVis, sig);
       document.addEventListener('shopify:block:select', this.onBlockSelect, sig);
       document.addEventListener('shopify:section:select', this.onSectionSelect, sig);
+      document.addEventListener('dp:cart:change', this.onCartChange, sig);
+      this.mqRM = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (this.mqRM.addEventListener) this.mqRM.addEventListener('change', this.onRMChange, sig);
 
       if ('ResizeObserver' in window) {
         this.ro = new ResizeObserver(() => {
@@ -263,7 +271,15 @@
       }
 
       this.initCursor();
-      this.detectFeet();
+      // The feet probe downloads each cut-out again; wait until the page has loaded so it never
+      // competes with the first look's image.
+      const probe = () => {
+        if (!this.ready) return;
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+        this.probeId = idle(() => { if (this.ready) this.detectFeet(); });
+      };
+      if (document.readyState === 'complete') probe();
+      else window.addEventListener('load', probe, { once: true, signal: this.ac.signal });
       if (d.autoplay === 'true' && !this.rm && !this.design) this.play(true);
       this.ready = true;
       this.kick();
@@ -278,6 +294,8 @@
       clearTimeout(this.lbT);
       clearTimeout(this.resizeT);
       clearTimeout(this.sweepT);
+      clearTimeout(this.wheelT);
+      if (this.probeId) (window.cancelIdleCallback || clearTimeout)(this.probeId);
       if (this.visIO) this.visIO.disconnect();
       if (this.revealIO) this.revealIO.disconnect();
       if (this.ro) this.ro.disconnect();
@@ -358,6 +376,7 @@
         this.style.setProperty('--rw-frame-h', frameH + 'px');
       }
       if (wasPhone === true && !phone) this.closeSheet(false);
+      if (wasPhone != null && wasPhone !== phone && this.bodies) this.updateBodyA11y();
 
       const mode = phone ? this.styleM : this.styleD;
       if (mode !== this.mode) {
@@ -431,7 +450,8 @@
         st.pointerEvents = o < 0.5 ? 'none' : '';
       }
       st.zIndex = String(z);
-      const b = Math.round(Math.max(0, blur) * 10) / 10;
+      const q = this.phone ? 2 : 10; // half-pixel blur steps on phones: fewer repaints per frame
+      const b = Math.round(Math.max(0, blur) * q) / q;
       if (b !== s.blur) {
         s.blur = b;
         st.filter = b > 0.05 ? `blur(${b}px)` : '';
@@ -590,7 +610,8 @@
         if (ring && k > this.N / 2) k -= this.N;
         s.rank = k;
         const on = k !== 0 && Math.abs(k) <= (ring ? 2 : 3);
-        if (s.hit) s.hit.tabIndex = on ? 0 : -1;
+        // On larger screens the ticks do the same job, so the figures are not extra Tab stops.
+        if (s.hit) s.hit.tabIndex = on && this.phone ? 0 : -1;
         if (on) s.el.removeAttribute('aria-hidden');
         else s.el.setAttribute('aria-hidden', 'true');
       }
@@ -662,6 +683,8 @@
       this.playing = !!on;
       this.classList.toggle('is-playing', this.playing);
       if (this.autoBtn) this.autoBtn.setAttribute('aria-pressed', String(this.playing));
+      // Automatic look changes are not announced; changes the shopper makes are.
+      if (this.live) this.live.setAttribute('aria-live', this.playing ? 'off' : 'polite');
       this.restartBar();
     }
 
@@ -679,7 +702,7 @@
     }
 
     onTimer = () => {
-      if (this.playing && this.visible && !this.dragging && !document.hidden && !this.panelHover && !this.zoomed && !this.engaged && !this.sheet) this.next();
+      if (this.playing && this.visible && !this.dragging && !document.hidden && !this.panelHover && !this.focusInside && !this.zoomed && !this.engaged && !this.sheet) this.next();
       else this.restartBar();
     };
 
@@ -687,6 +710,44 @@
       this.engaged = true;
       if (this.playing) this.play(false);
     }
+
+    onFocusIn = (e) => {
+      // Only keyboard-style focus holds autoplay; a mouse click on the stage should not stop it.
+      const t = e.target;
+      let kb = true;
+      try { kb = !(t instanceof Element) || t.matches(':focus-visible'); } catch (err) { /* older browsers: treat as keyboard */ }
+      if (kb) this.focusInside = true;
+    };
+
+    onFocusOut = (e) => {
+      const to = e.relatedTarget;
+      if (to instanceof Node && (this.contains(to) || (this.sheet && this.sheet.host.contains(to)))) return;
+      this.focusInside = false;
+      this.restartBar();
+    };
+
+    onRMChange = () => {
+      this.rm = this.mqRM.matches;
+      if (!this.rm) return;
+      // Reduced motion switched on while the page is open: stop everything that moves.
+      this.play(false);
+      if (this.cursor) { this.cursor.remove(); this.cursor = null; this.classList.remove('rw--cursor'); }
+      this.renderAll();
+      this.kick();
+    };
+
+    onCartChange = (e) => {
+      const cart = e.detail && e.detail.cart;
+      if (!cart || !Array.isArray(cart.items)) return;
+      // A piece removed elsewhere (cart drawer, cart page) can be added again here.
+      const inCart = new Set(cart.items.map((it) => String(it.variant_id || it.id)));
+      this.cards.forEach((card) => {
+        if (!card.classList.contains('is-added')) return;
+        const id = card.dataset.variantId || card.dataset.addedId || card.dataset.selected;
+        if (id && inCart.has(String(id))) return;
+        this.unmarkAdded(card);
+      });
+    };
 
     /* ------------------------------------------------------- pointer & keys */
     onDown = (e) => {
@@ -750,6 +811,7 @@
       const dx = endX - p.x0;
       const sign = -1;
       const from = Math.round(p.t);
+      this.engage();
       if (this.phone) {
         // One swipe, one look.
         this.moveTo(Math.abs(dx) > 30 || Math.abs(vx) > 0.3 ? from + sign * (dx > 0 ? 1 : -1) : from);
@@ -775,7 +837,8 @@
         else this.prev();
         this.wheelAcc = 0;
         this.wheelLock = true;
-        setTimeout(() => { this.wheelLock = false; }, 520);
+        clearTimeout(this.wheelT);
+        this.wheelT = setTimeout(() => { this.wheelLock = false; }, 520);
       }
     };
 
@@ -820,7 +883,17 @@
         this.play(!this.playing);
         return;
       }
-      if ((el = t.closest('[data-rw-pin]'))) { this.engage(); this.hot(+el.dataset.rwPin, true); return; }
+      if ((el = t.closest('[data-rw-pin]'))) {
+        this.engage();
+        this.hot(+el.dataset.rwPin, true);
+        if (e.detail === 0) {
+          // Keyboard: take the shopper to the piece's row, where it can be opened or added.
+          const panel = this.panels[this.index];
+          const link = panel && panel.querySelector(`[data-rw-card="${el.dataset.rwPin}"] .rw__name`);
+          if (link) link.focus({ preventScroll: false });
+        }
+        return;
+      }
       if ((el = t.closest('[data-rw-go]'))) {
         const b = this.bodies.find((x) => x.hit === el);
         if (!b) return;
@@ -828,7 +901,11 @@
         let k = wrap(b.a - front, this.N);
         if (this.mode === 'ring' && k > this.N / 2) k -= this.N;
         if (k === 0) this.openLb();
-        else if (Math.abs(k) < 6) this.moveTo(front + k);
+        else if (Math.abs(k) < 6) {
+          this.moveTo(front + k);
+          // The pressed figure becomes the front one and leaves the Tab order: keep focus on the stage.
+          if (document.activeElement === el) this.stage.focus({ preventScroll: true });
+        }
         return;
       }
       if ((el = t.closest('[data-rw-confirm]'))) { this.confirm(el); return; }
@@ -929,7 +1006,11 @@
         g.forEach((r) => {
           const ok = vars.some((v) => v.a && v.o[i] === r.value && v.o.every((val, j) => j === i || sel[j] == null || val === sel[j]));
           const pill = r.closest('.rw__pill');
-          if (pill) pill.classList.toggle('is-unavailable', !ok);
+          if (pill) {
+            pill.classList.toggle('is-unavailable', !ok);
+            const na = pill.querySelector('[data-rw-na]');
+            if (na) na.hidden = ok;
+          }
         });
       });
       const confirm = picker.querySelector('[data-rw-confirm]');
@@ -1111,21 +1192,35 @@
       this.addCards([card], 'one');
     }
 
+    qtyMap(cart) {
+      const m = new Map();
+      if (cart && Array.isArray(cart.items)) {
+        cart.items.forEach((it) => {
+          const id = String(it.variant_id || it.id);
+          m.set(id, (m.get(id) || 0) + (Number(it.quantity) || 0));
+        });
+      }
+      return m;
+    }
+
     async addCards(cards, kind, cta) {
       if (!cards.length) return;
       const panel = cards[0].closest('[data-rw-panel]');
       const items = cards.map((c) => ({ id: +(c.dataset.variantId || c.dataset.selected), quantity: 1 }));
+      const d0 = DP();
+      const before = d0.cart && d0.cart.state ? this.qtyMap(d0.cart.state) : null;
+      const opener = cta || (cards[0] && cards[0]._add) || null;
       this.setMsg(panel, '');
       cards.forEach((c) => c.classList.add('is-loading'));
       if (cta) cta.classList.add('is-loading');
       try {
         await cartAdd(items);
         const inSheet = this.sheet && cards.includes(this.sheet.card);
-        cards.forEach((c) => this.markAdded(c));
+        cards.forEach((c, j) => { c.dataset.addedId = String(items[j].id); this.markAdded(c); });
         if (inSheet) this.closeSheet(true);
         if (this.phone && !this.rm && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } }
         this.checkComplete(panel);
-        if (this.afterAdd === 'open-cart') cartOpen();
+        if (this.afterAdd === 'open-cart') cartOpen(opener);
         else {
           const d = DP();
           const text = kind === 'look' ? this.msg.look : kind === 'some' ? this.msg.some : this.msg.one;
@@ -1133,10 +1228,57 @@
           else if (this.live) this.live.textContent = text;
         }
       } catch (err) {
-        this.setMsg(panel, (err && err.message) || this.msg.error);
+        const text = (err && err.message) || this.msg.error;
+        this.setMsg(panel, text);
+        const d = DP();
+        if (typeof d.toast === 'function') d.toast(text);
+        this.reconcile(cards, items, before, panel);
       } finally {
         cards.forEach((c) => c.classList.remove('is-loading'));
         if (cta) cta.classList.remove('is-loading');
+      }
+    }
+
+    /* After a failed add, read the cart again: if some of the pieces did get in, show them as
+       added, so a second try does not add them twice; the header count is refreshed too. */
+    reconcile(cards, items, before, panel) {
+      const d = DP();
+      if (!d.cart || typeof d.cart.get !== 'function') return;
+      d.cart.get().then((cart) => {
+        if (!this.ready) return;
+        const after = this.qtyMap(cart);
+        let changed = false;
+        if (before) {
+          cards.forEach((c, j) => {
+            const id = String(items[j].id);
+            if ((after.get(id) || 0) > (before.get(id) || 0)) {
+              c.dataset.addedId = id;
+              this.markAdded(c);
+              changed = true;
+            }
+          });
+        }
+        if (changed) {
+          this.checkComplete(panel);
+          document.dispatchEvent(new CustomEvent('dp:cart:change', { detail: { cart, source: 'add' } }));
+        }
+      }).catch(() => {});
+    }
+
+    unmarkAdded(card) {
+      card.classList.remove('is-added');
+      delete card.dataset.addedId;
+      const b = card._add;
+      if (b) {
+        if (b.dataset.idleLabel) b.setAttribute('aria-label', b.dataset.idleLabel);
+        b.removeAttribute('aria-disabled');
+        if (card._picker) b.setAttribute('aria-expanded', 'false');
+      }
+      const panel = card.closest('[data-rw-panel]');
+      if (panel && panel.classList.contains('is-complete')) {
+        panel.classList.remove('is-complete');
+        const cta = panel.querySelector('[data-rw-all]');
+        if (cta) cta.removeAttribute('aria-disabled');
       }
     }
 
@@ -1146,6 +1288,7 @@
       if (card._picker && card._picker.parentNode === card) card._picker.hidden = true;
       const b = card._add;
       if (b) {
+        if (!b.dataset.idleLabel) b.dataset.idleLabel = b.getAttribute('aria-label') || '';
         if (b.dataset.addedLabel) b.setAttribute('aria-label', b.dataset.addedLabel);
         b.removeAttribute('aria-expanded');
         b.setAttribute('aria-disabled', 'true');
@@ -1206,6 +1349,8 @@
       this.engage();
       this.hot(0);
       clearTimeout(this.lbT);
+      const ae = document.activeElement;
+      this.lbOpener = ae instanceof HTMLElement && this.contains(ae) && !this.lb.contains(ae) ? ae : null;
       const wrapEl = document.createElement('div');
       wrapEl.className = 'rw__lb-model';
       const sh = hero.querySelector('.rw__shadow');
@@ -1261,7 +1406,14 @@
       const hadFocus = this.lb.contains(document.activeElement);
       this.classList.remove('rw--zoom');
       this.lb.setAttribute('aria-hidden', 'true');
-      if (hadFocus) this.stage.focus({ preventScroll: true });
+      if (hadFocus) {
+        // Back to the button that opened the popup, when it is still the visible look's button.
+        const o = this.lbOpener;
+        const hero = this.heroes[this.index];
+        const back = o && o.isConnected && (!o.matches('[data-rw-zoom]') || (hero && hero.contains(o))) ? o : null;
+        (back || this.stage).focus({ preventScroll: true });
+      }
+      this.lbOpener = null;
       this.lb.inert = true;
       this.lb.setAttribute('inert', '');
       this.hot(0);
@@ -1278,7 +1430,7 @@
     initCursor() {
       this.cursor = this.querySelector('[data-rw-cursor]');
       if (!this.cursor) return;
-      if (!window.matchMedia(MQ_FINE).matches) {
+      if (!window.matchMedia(MQ_FINE).matches || this.rm || window.matchMedia('(forced-colors: active)').matches) {
         this.cursor.remove();
         this.cursor = null;
         return;

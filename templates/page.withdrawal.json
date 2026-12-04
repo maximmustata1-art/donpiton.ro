@@ -3,14 +3,12 @@
     "main": {
       "type": "dp-page-withdrawal",
       "settings": {
-        "eyebrow": "retragere",
-        "heading": "retragere din contract",
-        "model_form_label": "Descarcă formularul-tip",
-        "return_address": "[de completat: adresa de retur]",
-        "next_label": "Continuă",
-        "confirm_label": "Confirmați retragerea",
-        "declaration": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus.",
-        "ack_title": "Cererea ta a fost trimisă"
+        "model_form_label": "Download the model withdrawal form",
+        "return_address": "",
+        "ack_title": "Your request has been sent",
+        "legal_title": "About your right of withdrawal",
+        "legal_text": "<p><strong>Right of withdrawal.</strong> You have the right to withdraw from this distance contract, without giving any reason, within 14 calendar days from the day on which you, or a third party other than the carrier and indicated by you, take physical possession of the goods. If you ordered several goods delivered separately, the period runs from the day you receive the last one.</p><p><strong>How to withdraw.</strong> Tell us with a clear statement: through the form on this page, the model form below, or any other written message sent to the email address on the contact page. It is enough to send your message before the period ends.</p><p><strong>Effects of withdrawal.</strong> We refund all payments received from you, including standard delivery costs, without undue delay and at the latest within 14 days of the day we are informed of your withdrawal. We may hold the refund until we receive the goods back or you show proof of having sent them. We refund using the same means of payment you used for the order, unless you have expressly agreed otherwise. If you paid cash on delivery, we refund by bank transfer to the account you give us.</p><p><strong>Returning the goods.</strong> Send the goods back without undue delay and at the latest within 14 days of telling us you are withdrawing. You are only liable for any loss in value caused by handling beyond what is needed to establish their nature, characteristics and functioning.</p><p><strong>Exceptions.</strong> The right of withdrawal does not apply in the cases listed in art. 16 of Romanian Government Emergency Ordinance no. 34/2014, which include pieces made to order to your specifications (bespoke orders).</p>",
+        "no_bank_note": "We do not ask for bank details here. Refunds go back through the payment method used for the order."
       }
     }
   },

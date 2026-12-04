@@ -1,0 +1,138 @@
+{
+  "sections": {
+    "leather": {
+      "type": "dp-leather-hero",
+      "settings": {
+        "leather": "ostrich",
+        "title": "",
+        "text": "",
+        "show_count": true
+      }
+    },
+    "main": {
+      "type": "dp-main-collection",
+      "settings": {
+        "show_header": false,
+        "show_description": true,
+        "columns_desktop": "3",
+        "show_filters": true,
+        "show_sort": true,
+        "scroll_to_grid": false,
+        "show_image": true
+      }
+    },
+    "gallery": {
+      "type": "dp-leather-gallery",
+      "blocks": {
+        "photo_01": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-01.png",
+            "caption": ""
+          }
+        },
+        "photo_02": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-02.png",
+            "caption": ""
+          }
+        },
+        "photo_03": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-03.png",
+            "caption": ""
+          }
+        },
+        "photo_04": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-04.png",
+            "caption": ""
+          }
+        },
+        "photo_05": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-05.png",
+            "caption": ""
+          }
+        },
+        "photo_06": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-06.png",
+            "caption": ""
+          }
+        },
+        "photo_07": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-07.png",
+            "caption": ""
+          }
+        },
+        "photo_08": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-08.png",
+            "caption": ""
+          }
+        },
+        "photo_09": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-09.png",
+            "caption": ""
+          }
+        },
+        "photo_10": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-10.png",
+            "caption": ""
+          }
+        },
+        "photo_11": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-11.png",
+            "caption": ""
+          }
+        },
+        "photo_12": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/dp-gal-ostrich-12.png",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "photo_01",
+        "photo_02",
+        "photo_03",
+        "photo_04",
+        "photo_05",
+        "photo_06",
+        "photo_07",
+        "photo_08",
+        "photo_09",
+        "photo_10",
+        "photo_11",
+        "photo_12"
+      ],
+      "settings": {
+        "title": "Ostrich, in colour.",
+        "text": "Bowling bags, vanity cases and wallets in the softest of the exotic leathers, from chalk white to deep green.",
+        "ai_disclosure": "AI-generated images"
+      }
+    }
+  },
+  "order": [
+    "leather",
+    "gallery",
+    "main"
+  ]
+}

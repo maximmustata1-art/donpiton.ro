@@ -1,8 +1,9 @@
 {%- comment -%}
-  dp-cart-drawer (agent A) — static section rendered by layout/theme.liquid.
+  dp-cart-drawer — static section rendered by layout/theme.liquid.
   Dark glass sheet: right side ≥750px, bottom sheet on phones.
-  Refreshed by dp-chrome.js with fetch(root + '?sections=dp-cart-drawer'):
-  everything inside [data-dp-cart-content] is replaced on every dp:cart:change.
+  Refreshed by dp-chrome.js on every dp:cart:change: the section HTML that the cart request
+  returned is used when present, otherwise it is fetched with ?sections=dp-cart-drawer.
+  Everything inside [data-dp-cart-content] and the heading are replaced.
 {%- endcomment -%}
 {%- liquid
   assign dp_free_cents = 0
@@ -12,14 +13,15 @@
   assign dp_runway = settings.cart_runway_collection
   assign dp_vault = settings.cart_vault_collection
 -%}
-<dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="{{ section.id }}" hidden>
+<dp-cart-drawer class="dp-drawer" id="DpCartDrawer" data-section-id="{{ section.id }}" data-updated-text="{{ 'cart.updated' | t }}" hidden>
   <div class="dp-drawer__overlay" data-dp-drawer-close aria-hidden="true"></div>
   <div class="dp-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-panel>
     <div class="dp-drawer__handle" aria-hidden="true"></div>
     <div class="dp-drawer__head">
-      <h2 class="dp-drawer__title" id="DpCartDrawerTitle">
+      <h2 class="dp-drawer__title" id="DpCartDrawerTitle" tabindex="-1" data-dp-drawer-title>
         {{- 'cart.title' | t -}}
-        <span class="dp-drawer__title-count" data-dp-drawer-count>{{ cart.item_count }}</span>
+        <span class="dp-drawer__title-count" aria-hidden="true">{{ cart.item_count }}</span>
+        <span class="dp-sr">{{ 'cart.items_count' | t: count: cart.item_count }}</span>
       </h2>
       <button type="button" class="dp-header__text dp-drawer__close" data-dp-drawer-close>
         <span aria-hidden="true">×</span>
@@ -30,6 +32,8 @@
     <div class="dp-drawer__content" data-dp-cart-content>
       {%- if cart.item_count > 0 -%}
         <form class="dp-drawer__form" id="DpCartDrawerForm" action="{{ routes.cart_url }}" method="post" novalidate>
+          {%- comment -%} Pressing Enter in a quantity field uses the first submit button: this one updates the cart instead of going to checkout. {%- endcomment -%}
+          <button type="submit" name="update" class="visually-hidden" tabindex="-1" aria-hidden="true">{{ 'cart.update' | t }}</button>
           <div class="dp-drawer__scroll">
             {%- if dp_free_cents > 0 -%}
               {%- liquid
@@ -58,7 +62,7 @@
               {%- for item in cart.items -%}
                 {%- liquid
                   assign dp_title = item.product.title | default: item.title
-                  assign dp_leather = item.product.metafields.dp.leather_type.value
+                  assign dp_leather = item.product.metafields.donpiton.leather_type.value
                   assign dp_max = ''
                   if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
                     assign dp_max = item.variant.inventory_quantity
@@ -98,12 +102,19 @@
                     {%- for property in item.properties -%}
                       {%- assign dp_first = property.first | slice: 0 -%}
                       {%- if property.last != blank and dp_first != '_' -%}
-                        <p class="dp-line__meta">{{ property.first }}: {% if property.last contains '/uploads/' %}<a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>{% else %}{{ property.last }}{% endif %}</p>
+                        <p class="dp-line__meta">{{ property.first | escape }}: {% if property.last contains '/uploads/' %}<a href="{{ property.last | escape }}">{{ property.last | split: '/' | last | escape }}</a>{% else %}{{ property.last | escape }}{% endif %}</p>
                       {%- endif -%}
                     {%- endfor -%}
                     {%- for allocation in item.line_level_discount_allocations -%}
                       <p class="dp-line__meta">{{ allocation.discount_application.title }} (−{{ allocation.amount | money }})</p>
                     {%- endfor -%}
+                    {%- if item.unit_price_measurement -%}
+                      <p class="dp-line__meta">
+                        {{- item.unit_price | money }}/
+                        {%- if item.unit_price_measurement.reference_value != 1 -%}{{ item.unit_price_measurement.reference_value }}{%- endif -%}
+                        {{- item.unit_price_measurement.reference_unit -}}
+                      </p>
+                    {%- endif -%}
                     {%- if item.quantity > 1 -%}
                       {%- assign dp_each = item.final_price | money -%}
                       <p class="dp-line__meta">{{ 'cart.each' | t: price: dp_each }}</p>
@@ -121,7 +132,7 @@
                           min="0"
                           {% if dp_max != '' %}max="{{ dp_max }}"{% endif %}
                           inputmode="numeric"
-                          aria-label="{{ 'cart.quantity' | t }}"
+                          aria-label="{{ 'cart.quantity_for' | t: title: dp_title }}"
                           data-dp-qty-input
                         >
                         <button type="button" class="dp-qty__btn" data-dp-qty="plus" aria-label="{{ 'cart.increase' | t: title: dp_title }}"{% if dp_max != '' and item.quantity >= dp_max %} disabled{% endif %}>+</button>
@@ -148,7 +159,13 @@
                 <span>{{ 'cart.subtotal' | t }}</span>
                 <span>{{ cart.total_price | money_with_currency }}</span>
               </div>
-              <p class="dp-cart-sum__note">{{ 'cart.taxes_shipping' | t }}</p>
+              <p class="dp-cart-sum__note">
+                {%- if cart.taxes_included -%}
+                  {%- if shop.shipping_policy != blank -%}{{ 'cart.taxes_included_shipping_html' | t: link: shop.shipping_policy.url }}{%- else -%}{{ 'cart.taxes_included_shipping' | t }}{%- endif -%}
+                {%- else -%}
+                  {%- if shop.shipping_policy != blank -%}{{ 'cart.taxes_excluded_shipping_html' | t: link: shop.shipping_policy.url }}{%- else -%}{{ 'cart.taxes_excluded_shipping' | t }}{%- endif -%}
+                {%- endif -%}
+              </p>
             </div>
             <button type="submit" name="checkout" class="dp-btn dp-btn--block">
               <span data-dp-scramble aria-hidden="true">{{ 'cart.checkout' | t }}</span>
@@ -167,7 +184,7 @@
       {%- else -%}
         <div class="dp-cart-empty">
           <p class="dp-cart-empty__title">{{ 'cart.empty' | t }}</p>
-          <p class="dp-cart-empty__text">{{ section.settings.empty_text }}</p>
+          <p class="dp-cart-empty__text" lang="en">{{ section.settings.empty_text }}</p>
           <div class="dp-cart-empty__actions">
             {%- if dp_runway != blank -%}
               <a class="dp-btn" href="{{ dp_runway.url }}">{{ 'cart.empty_runway' | t }}</a>
@@ -179,6 +196,7 @@
               <a class="dp-btn" href="{{ routes.all_products_collection_url }}">{{ 'cart.empty_browse' | t }}</a>
             {%- endif -%}
           </div>
+          <a class="dp-link dp-cart-empty__home" href="{{ routes.root_url }}">{{ 'cart.empty_home' | t }}</a>
         </div>
       {%- endif -%}
     </div>
@@ -197,6 +215,7 @@
       "type": "text",
       "id": "empty_text",
       "label": "Empty cart text",
+      "info": "Marked as English text for screen readers: keep this line in English.",
       "default": "rare by nature. scarce by design."
     },
     {

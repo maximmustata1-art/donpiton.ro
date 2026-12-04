@@ -1,0 +1,60 @@
+{
+  "sections": {
+    "bespoke": {
+      "type": "dp-bespoke",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "title": "A conversation",
+            "text": "<p>Write to us and choose the subject “Bespoke”. Tell us about the piece you imagine: what it is, how you will carry or wear it, the colour you see and, if it is to be worn, your measurements.</p>"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "A proposal",
+            "text": "<p>We come back to you with a proposal for your piece: the skin, the cut, the lining, the hardware and the finishing touches, so that every detail is settled before the work begins.</p>"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "The making",
+            "text": "<p>Once you approve the proposal, your piece is cut and finished to order, for you alone, from a skin chosen for it.</p>"
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Yours to keep",
+            "text": "<p>It reaches you ready to be worn, and like every fine leather it only grows more beautiful with the years.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "settings": {
+        "kicker": "Made for one",
+        "title": "",
+        "text": "",
+        "cta_label": "Begin your piece",
+        "cta_link": "",
+        "steps_title": "How a commission unfolds.",
+        "show_skins": true,
+        "skins_title": "Choose your skin.",
+        "skins_text": "Four genuine skins, and cowhide pressed with an exotic grain. Open a skin to meet its character up close.",
+        "begin_title": "Tell us what you have in mind.",
+        "begin_text": "<p>A sketch, a photograph, a single word: every commission begins with a conversation.</p>",
+        "legal_note": "<p>Bespoke pieces are made to your specifications, so the 14-day right of withdrawal does not apply to them; the legal guarantee of conformity does. <a href=\"/pages/intrebari-frecvente\">Questions and answers</a></p>"
+      }
+    }
+  },
+  "order": [
+    "bespoke"
+  ]
+}

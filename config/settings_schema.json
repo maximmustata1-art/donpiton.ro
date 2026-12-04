@@ -36,8 +36,14 @@
         "label": "Monogram colour",
         "info": "Applies to the built-in monogram only. The rest of the interface stays monochrome.",
         "options": [
-          { "value": "white", "label": "White (black on light pages)" },
-          { "value": "copper", "label": "Copper" }
+          {
+            "value": "white",
+            "label": "White (black on light pages)"
+          },
+          {
+            "value": "copper",
+            "label": "Copper"
+          }
         ],
         "default": "white"
       },
@@ -52,6 +58,12 @@
         "id": "favicon",
         "label": "Favicon",
         "info": "Square, at least 180 × 180 px."
+      },
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Social sharing image",
+        "info": "Shown when a page without its own image is shared (home page, content pages). 1200 × 630 px."
       }
     ]
   },
@@ -141,7 +153,7 @@
         "type": "textarea",
         "id": "legal_gpsr",
         "label": "Product safety (GPSR) — manufacturer / EU responsible person",
-        "info": "Name, postal address and email. Shown on product pages when a product has no own dp.gpsr metafield."
+        "info": "Name, postal address and email. Shown on product pages when a product has no own donpiton.gpsr metafield."
       },
       {
         "type": "header",
@@ -174,7 +186,7 @@
         "type": "textarea",
         "id": "legal_guarantee_text",
         "label": "Legal guarantee text",
-        "default": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului. Detalii în politica de retur."
+        "info": "Leave empty to use the standard wording, translated into every store language (2 years from delivery, for any lack of conformity). Text typed here replaces it in all languages."
       },
       {
         "type": "url",
@@ -201,30 +213,33 @@
         "type": "text",
         "id": "delivery_promise",
         "label": "Delivery promise",
-        "default": "Livrare în România prin curier",
-        "info": "Shown next to Add to cart. Only promise what you deliver."
+        "info": "Shown next to Add to cart, for example: Delivery by courier, tracked. Leave empty until shipping is set up; only promise what you deliver in every market you sell to."
       },
       {
         "type": "text",
         "id": "returns_promise",
         "label": "Returns promise",
-        "default": "Drept de retragere 14 zile de la primire",
         "info": "Made-to-measure (bespoke) pieces may be excluded from withdrawal — keep this consistent with your Terms."
       },
       {
         "type": "text",
         "id": "payment_note",
         "label": "Payment methods note",
-        "default": "Card, Apple Pay, Google Pay, ramburs",
-        "info": "Shown in the footer and cart. List only methods that are active at checkout."
+        "info": "Shown in the footer, cart and product page. Leave empty until payments are set up, then list only the methods that are active at checkout (for example: Card, Apple Pay, ramburs)."
       },
       {
         "type": "select",
         "id": "cart_type",
         "label": "Cart type",
         "options": [
-          { "value": "drawer", "label": "Drawer" },
-          { "value": "page", "label": "Page" }
+          {
+            "value": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "value": "page",
+            "label": "Page"
+          }
         ],
         "default": "drawer"
       },
@@ -258,14 +273,61 @@
     ]
   },
   {
+    "name": "Brand finish",
+    "settings": [
+      {
+        "type": "select",
+        "id": "finish",
+        "label": "Finish",
+        "options": [
+          {
+            "value": "stone",
+            "label": "Stone: pale stone, compact, leather pages in their own colours"
+          },
+          {
+            "value": "atelier",
+            "label": "Atelier: black, copper, embossed hide, stitched seams"
+          },
+          {
+            "value": "glass",
+            "label": "Glass: see-through panels (original)"
+          }
+        ],
+        "default": "stone",
+        "info": "Stone uses the Atelier details (copper, stitching) as accents. The cart, menu, search and footer stay dark in every finish."
+      },
+      {
+        "type": "color",
+        "id": "accent_color",
+        "label": "Brand colour",
+        "info": "Buttons, links, focus ring and stitching in the Atelier finish. Keep it light enough for black button text (the default copper is 6.2:1).",
+        "default": "#b9826b"
+      },
+      {
+        "type": "checkbox",
+        "id": "python_scroll",
+        "label": "Python moving down the page background while scrolling",
+        "info": "Stone finish only. Shown still for visitors who prefer reduced motion.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "page_transitions",
+        "label": "Smooth transitions between pages",
+        "info": "Browsers without support simply change page. Off for visitors who prefer reduced motion.",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "Motion",
     "settings": [
       {
         "type": "checkbox",
         "id": "motion_scramble",
         "label": "Text scramble effects",
-        "info": "Always off for visitors who prefer reduced motion.",
-        "default": true
+        "info": "Off in the Atelier finish by default. Always off for visitors who prefer reduced motion.",
+        "default": false
       }
     ]
   }

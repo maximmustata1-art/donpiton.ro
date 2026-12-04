@@ -13,7 +13,8 @@
     },
     "meta": {
       "page": "Pagina {{ page }}",
-      "default_description": "Haine și accesorii din piele, piese unicat și la comandă. rare by nature. scarce by design."
+      "default_description": "Haine și accesorii din piele, piese unicat și la comandă. rare by nature. scarce by design.",
+      "search_title": "Căutare: „{{ terms }}”"
     },
     "price": {
       "from_html": "de la {{ price }}",
@@ -38,8 +39,17 @@
       "shop": "Mergi la magazin",
       "apple_wallet": "Adaugă în Apple Wallet",
       "print": "Tipărește",
-      "how_to": "Introdu codul la finalizarea comenzii, în câmpul pentru card cadou sau cod de reducere."
-    }
+      "how_to": "Introdu codul la finalizarea comenzii, în câmpul pentru card cadou sau cod de reducere.",
+      "copy_manual": "Selectat. Copiază codul manual."
+    },
+    "video": {
+      "pause": "Oprește filmul",
+      "play": "Pornește filmul"
+    },
+    "editor": {
+      "empty_hidden": "Gol: ascuns pe site până îl completezi."
+    },
+    "legal_guarantee": "Garanția legală de conformitate: 2 ani de la livrare, pentru orice neconformitate a produsului."
   },
   "header": {
     "home_label": "{{ shop }} — pagina principală",
@@ -48,7 +58,11 @@
     "announcement_empty": "Bara de anunț este goală: adaugă un text sau dezactivează secțiunea.",
     "cart": {
       "word": "Coș",
-      "label": "Coș, articole: {{ items }}"
+      "label": {
+        "one": "Coș, {{ count }} produs",
+        "few": "Coș, {{ count }} produse",
+        "other": "Coș, {{ count }} de produse"
+      }
     },
     "menu": {
       "label": "Meniu",
@@ -62,9 +76,16 @@
       "anpc_sal": "ANPC – SAL",
       "empty_editor": "Alege un meniu în setările secțiunii Header."
     },
+    "mode": {
+      "group": "Afișare",
+      "night": "Noapte",
+      "day": "Zi",
+      "to_day": "Treci la modul de zi",
+      "to_night": "Treci la modul de noapte"
+    },
     "search": {
       "label": "Caută",
-      "open": "Deschide căutarea",
+      "open": "Caută în magazin",
       "close": "Închide căutarea",
       "dialog_label": "Căutare",
       "input_label": "Caută în magazin",
@@ -77,7 +98,13 @@
       "articles": "Jurnal",
       "no_results": "Niciun rezultat pentru „{{ terms }}”.",
       "view_all": "Vezi toate rezultatele",
-      "results_count": "Rezultate: {{ number }}"
+      "results_count": "Rezultate: {{ number }}",
+      "error": "Sugestiile nu s-au încărcat. Apasă Enter pentru toate rezultatele."
+    },
+    "account": {
+      "word": "Cont",
+      "login": "Intră în cont",
+      "account": "Contul tău"
     }
   },
   "footer": {
@@ -100,15 +127,20 @@
       "submit": "Abonează-te",
       "privacy": "Politica de confidențialitate",
       "success": "Mulțumim. Ești pe listă.",
-      "consent": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând."
-    }
+      "consent": "Sunt de acord să primesc emailuri de marketing de la don piton. Îmi pot retrage acordul oricând."
+    },
+    "withdrawal_editor_hint": "Linkul de retragere lipsește: alege pagina de retragere în Setări temă › Trader identity (legal) › Withdrawal page sau creează o pagină cu adresa /pages/retragere."
   },
   "cart": {
     "title": "Coș",
     "close_label": "Închide coșul",
     "lines_label": "Produse în coș",
     "summary": "Sumar comandă",
-    "items_count": "Articole: {{ items }}",
+    "items_count": {
+      "one": "{{ count }} produs",
+      "few": "{{ count }} produse",
+      "other": "{{ count }} de produse"
+    },
     "each": "{{ price }} / buc.",
     "quantity": "Cantitate",
     "quantity_for": "Cantitate pentru {{ title }}",
@@ -116,12 +148,11 @@
     "increase": "Crește cantitatea pentru {{ title }}",
     "remove": "Elimină",
     "subtotal": "Subtotal",
-    "taxes_shipping": "TVA inclus · livrarea se calculează la finalizare",
     "checkout": "Finalizează comanda",
     "view_cart": "Vezi coșul",
     "update": "Actualizează coșul",
     "note": "Notă pentru comandă",
-    "note_placeholder": "Detalii pentru piese la comandă, ambalaj cadou…",
+    "note_placeholder": "Orice ar trebui să știm despre comandă",
     "empty": "Coșul tău este gol.",
     "empty_runway": "Îmbrăcăminte",
     "empty_vault": "Genți și accesorii",
@@ -136,7 +167,13 @@
     "errors": {
       "generic": "Ceva nu a funcționat. Încearcă din nou.",
       "quantity": "Cantitatea disponibilă: {{ number }}."
-    }
+    },
+    "empty_home": "Pagina principală",
+    "updated": "Coșul a fost actualizat.",
+    "taxes_included_shipping_html": "TVA inclus. <a href=\"{{ link }}\">Livrarea</a> se calculează la finalizarea comenzii.",
+    "taxes_included_shipping": "TVA inclus. Livrarea se calculează la finalizarea comenzii.",
+    "taxes_excluded_shipping_html": "Taxele și <a href=\"{{ link }}\">livrarea</a> se calculează la finalizarea comenzii.",
+    "taxes_excluded_shipping": "Taxele și livrarea se calculează la finalizarea comenzii."
   },
   "password": {
     "owner_entry": "Intră cu parola",
@@ -164,6 +201,20 @@
       "email": "Email",
       "atelier": "Atelier",
       "social": "Social"
+    },
+    "leathers": {
+      "title": "Alege pielea.",
+      "intro": "Fiecare piele are pagina ei, în culorile și textura ei."
+    },
+    "products": {
+      "title": "Piese noi",
+      "all": "Toate piesele"
+    },
+    "film": {
+      "play": "Redă",
+      "pause": "Pauză",
+      "sound": "Sunet",
+      "empty_editor": "Adaugă adresa MP4 a filmului în setările acestei secțiuni."
     }
   },
   "runway": {
@@ -192,21 +243,23 @@
     "added_aria": "Adăugat în coș: {{ title }}",
     "soldout_aria": "Stoc epuizat: {{ title }}",
     "sold_out": "Stoc epuizat",
-    "close_picker": "Închide alegerea mărimii",
-    "choose": "Alege mărimea pentru: [items]",
+    "close_picker": "Închide alegerea variantei",
+    "choose": "Alege varianta pentru: [items]",
     "unavailable": "Alege o variantă disponibilă.",
     "error": "Nu am putut adăuga în coș. Încearcă din nou.",
     "added_one": "Piesa a fost adăugată în coș",
     "added_some": "Piesele au fost adăugate în coș",
     "added_look": "Look-ul a fost adăugat în coș",
     "bundle_title": "Completează look-ul",
-    "bundle_note": "{{ pieces }} · TVA inclus",
+    "bundle_note": "{{ pieces }}",
     "bundle_save": "Ia toate cele {{ count }} piese și economisești {{ percent }}%",
     "cta": "Adaugă tot look-ul în coș",
     "cta_mobile": "Adaugă tot look-ul — {{ total }}",
     "cta_done": "Tot look-ul e în coș",
     "empty_look": "Alege până la 4 produse pentru acest look în editorul de temă (Piesa 1–4).",
-    "no_looks": "Adaugă un bloc „Look” ca să construiești runway-ul."
+    "no_looks": "Adaugă un bloc „Look” ca să construiești runway-ul.",
+    "hint_pointer": "Alege un punct pentru a vedea piesa",
+    "option_unavailable": "indisponibil"
   },
   "vault": {
     "stage_label": "Colecția, piesă cu piesă",
@@ -240,13 +293,14 @@
       "previous": "← Pagina anterioară",
       "next": "Pagina următoare →",
       "page": "Pagina {{ n }}"
-    }
+    },
+    "turn_keys": "Shift + săgețile stânga/dreapta rotesc piesa"
   },
   "products": {
     "add_to_cart": "Adaugă în coș",
     "adding": "Se adaugă…",
     "added": "Adăugat în coș",
-    "sold_out": "Epuizat",
+    "sold_out": "Stoc epuizat",
     "unavailable": "Indisponibil",
     "error_generic": "Nu am putut adăuga produsul în coș. Încearcă din nou.",
     "quantity": "Cantitate",
@@ -284,16 +338,19 @@
       "description": "Descriere"
     },
     "genuine_exotic": "Piele exotică autentică",
-    "material_missing": "Materialul exact este precizat în descrierea piesei.",
-    "safety_trader": "Comerciant",
-    "safety_fallback": "Datele producătorului sau ale persoanei responsabile din UE vor fi completate înainte de lansare.",
     "withdrawal_link": "Formular de retragere din contract",
     "sticky_label": "Adaugă în coș",
     "related_title": "Poate îți place și",
     "related_eyebrow": "Din aceeași lume",
     "breadcrumb_home": "Acasă",
     "breadcrumb_label": "Navigare",
-    "guarantee_link": "Detalii"
+    "guarantee_link": "Detalii",
+    "size_guide": "Ghid de mărimi",
+    "lightbox_label": "Imagine mărită",
+    "guarantee_alt": "Garanție legală de conformitate",
+    "payment_note_plain": "Metodele de plată disponibile apar la finalizarea comenzii.",
+    "policy_shipping": "Politica de livrare",
+    "policy_refund": "Politica de retur"
   },
   "collections": {
     "eyebrow": "Colecție",
@@ -337,8 +394,11 @@
     "placeholder": "Caută o piesă",
     "label": "Caută în magazin",
     "submit": "Caută",
-    "results_for": "{{ count }} rezultate pentru „{{ terms }}”",
-    "results_one": "1 rezultat pentru „{{ terms }}”",
+    "results_for": {
+      "one": "{{ count }} rezultat pentru „{{ terms }}”",
+      "few": "{{ count }} rezultate pentru „{{ terms }}”",
+      "other": "{{ count }} de rezultate pentru „{{ terms }}”"
+    },
     "results_zero": "Niciun rezultat pentru „{{ terms }}”",
     "start_prompt": "Scrie ce cauți: o curea, un portofel, o geacă.",
     "no_results_title": "Nu am găsit nimic.",
@@ -360,9 +420,10 @@
     "link_runway": "Runway",
     "link_vault": "Seiful",
     "link_collections": "Toate colecțiile",
-    "bestsellers": "Cele mai căutate piese",
+    "bestsellers": "Piese de descoperit",
     "picker_label": "Alege o colecție",
-    "picker_go": "Mergi"
+    "picker_go": "Mergi",
+    "links_label": "Puncte de plecare"
   },
   "pages": {
     "placeholder_media": "imagine sau video: încarcă în editor",
@@ -387,11 +448,11 @@
       "message": "Mesaj",
       "privacy_html": "Datele tale sunt folosite doar pentru a-ți răspunde. Detalii în <a href=\"{{ link }}\">Politica de confidențialitate</a>.",
       "privacy_plain": "Datele tale sunt folosite doar pentru a-ți răspunde.",
-      "send": "Trimite mesajul"
+      "send": "Trimite mesajul",
+      "required_note": "Toate câmpurile sunt obligatorii, cu excepția celor marcate „opțional”."
     },
     "details": {
       "email": "Email",
-      "new_tab": "se deschide într-o filă nouă",
       "response": "Timp de răspuns",
       "write_us": "Scrie-ne pe WhatsApp"
     },
@@ -407,7 +468,12 @@
     "nav_label": "Grupuri de întrebări",
     "search_label": "Caută în întrebări",
     "search_placeholder": "ex.: livrare, retur, îngrijire",
-    "no_results": "Nicio întrebare nu se potrivește căutării. Scrie-ne și te ajutăm."
+    "no_results": "Nicio întrebare nu se potrivește căutării. Scrie-ne și te ajutăm.",
+    "results_count": {
+      "one": "{{ count }} întrebare găsită",
+      "few": "{{ count }} întrebări găsite",
+      "other": "{{ count }} de întrebări găsite"
+    }
   },
   "withdrawal": {
     "model_form_missing": "Setează linkul formularului-tip în editorul temei.",
@@ -418,22 +484,31 @@
     "step1": "Completează",
     "step2": "Confirmă",
     "step3": "Confirmare primită",
-    "noscript": "Formularul necesită JavaScript. Poți trimite declarația de retragere pe email la {{ email }}.",
+    "noscript": "Verifică datele, bifează confirmarea și apasă „Confirmați retragerea”.",
     "fill_title": "Datele retragerii",
     "name": "Nume și prenume",
     "email": "Email",
     "order": "Număr comandă",
     "date_received": "Data primirii produselor",
     "products": "Produsele din care te retragi",
-    "products_hint": "Scrie denumirea produselor sau lipește-o din emailul de confirmare.",
+    "products_hint": "Lasă gol dacă te retragi din întreaga comandă. Altfel, scrie piesele vizate sau copiază-le din emailul de confirmare.",
     "reason": "Motiv",
     "confirm_title": "Verifică și confirmă",
     "confirm_intro": "Verifică datele de mai jos. Retragerea se trimite abia după ce apeși butonul de confirmare.",
-    "late_note": "Au trecut mai mult de 14 zile de la data primirii. Poți trimite cererea, iar noi o analizăm.",
+    "late_note": "Data primirii trecută aici este de acum mai mult de 14 zile. Poți trimite totuși cererea.",
     "edit": "Modifică datele",
     "ack_nodata": "Cererea a fost trimisă. Rezumatul nu mai este disponibil în acest browser; dacă ai nevoie de el, scrie-ne.",
     "print": "Tipărește sau salvează ca PDF",
-    "ack_email": "Ți-am trimis și o copie a cererii pe email, cu data și ora primirii."
+    "ack_email": "Ți-am trimis și o copie a cererii pe email, cu data și ora primirii.",
+    "confirm_check": "Confirm că vreau să mă retrag din contract, conform declarației de mai sus.",
+    "privacy_service": "Pentru copia pe email, datele sunt trimise și furnizorului nostru de formulare, descris în politica de confidențialitate.",
+    "order_hint": "Îl găsești în emailul de confirmare a comenzii.",
+    "model_form_title": "Formular-tip de retragere",
+    "model_form_to": "Către",
+    "next_button": "Continuă",
+    "confirm_button": "Confirmați retragerea",
+    "declaration": "Prin prezenta mă retrag din contractul de vânzare la distanță privind produsele de mai sus.",
+    "entire_order": "Întreaga comandă"
   },
   "blog": {
     "tags_label": "Etichete",
@@ -446,6 +521,53 @@
     "back": "Înapoi la jurnal",
     "copy_link": "Copiază linkul",
     "copied": "Link copiat",
-    "more": "Mai multe din jurnal"
+    "more": "Mai multe din jurnal",
+    "eyebrow": "Jurnal",
+    "comments": {
+      "title": "Comentarii",
+      "count": {
+        "one": "{{ count }} comentariu",
+        "few": "{{ count }} comentarii",
+        "other": "{{ count }} de comentarii"
+      },
+      "form_title": "Lasă un comentariu",
+      "name": "Nume",
+      "email": "Email",
+      "body": "Comentariu",
+      "submit": "Trimite comentariul",
+      "moderated": "Mulțumim. Comentariul tău apare după ce este aprobat.",
+      "posted": "Mulțumim. Comentariul tău a fost publicat.",
+      "error_title": "Comentariul nu a putut fi trimis",
+      "privacy": "Numele și comentariul tău sunt publice. Adresa de email nu este afișată."
+    },
+    "copy_manual": "Linkul este selectat. Copiază-l pentru a-l trimite.",
+    "copy_field_label": "Linkul articolului"
+  },
+  "leather": {
+    "croc": {
+      "material": "Piele de crocodil",
+      "name": "croc"
+    },
+    "ostrich": {
+      "material": "Piele de struț",
+      "name": "struț"
+    },
+    "lzrd": {
+      "material": "Piele de șopârlă",
+      "name": "șopârlă"
+    },
+    "python": {
+      "material": "Piele de piton",
+      "name": "piton"
+    },
+    "embossed": {
+      "material": "Piele bovină presată",
+      "note": "Piele bovină naturală, presată cu textura unei piei exotice: un omagiu adus pielii exotice, nu piele exotică.",
+      "name": "presat"
+    },
+    "runway": {
+      "name": "runway",
+      "material": "Look-uri complete"
+    }
   }
 }

@@ -5,19 +5,19 @@
     "footer": {
       "type": "dp-footer",
       "settings": {
-        "lead": "Primele capsule, piesele unicat și invitațiile private — înaintea tuturor.",
+        "lead": "First capsules, one-of-a-kind pieces and private invitations, before anyone else.",
         "show_newsletter": true,
-        "newsletter_text": "Un email rar, doar când apare ceva ce merită văzut.",
-        "consent_text": "Sunt de acord să primesc emailuri de marketing de la Don Piton. Îmi pot retrage acordul oricând.",
-        "success_text": "Mulțumim. Ești pe listă.",
-        "heading_1": "Magazin",
-        "menu_1": "main-menu",
-        "heading_2": "Informații",
-        "menu_2": "footer",
+        "newsletter_text": "A rare email, only when there is something worth seeing.",
+        "consent_text": "",
+        "success_text": "",
+        "heading_1": "Shop",
+        "menu_1": "donpiton-shop",
+        "heading_2": "Information",
+        "menu_2": "donpiton-info",
         "heading_3": "Legal",
         "menu_3": "",
         "contact_heading": "Contact",
-        "withdrawal_label": "Retrageți-vă din contract aici",
+        "withdrawal_label": "",
         "show_anpc": true,
         "show_guarantee": true,
         "show_payments": true,
@@ -29,5 +29,7 @@
       }
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }

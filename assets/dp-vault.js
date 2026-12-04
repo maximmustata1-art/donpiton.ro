@@ -22,6 +22,14 @@
     !!(window.DonPiton && window.DonPiton.reducedMotion) ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = () => !!(navigator.connection && navigator.connection.saveData);
+  /* Phones and slow connections: load only the current scene's film, and only once the stage
+     has been on screen for a moment or the shopper starts turning the piece. */
+  const leanDevice = () => {
+    const c = navigator.connection;
+    const slow = !!(c && /(^|-)(2g|3g)$/.test(String(c.effectiveType || '')));
+    return slow || window.matchMedia('(pointer: coarse)').matches;
+  };
+  const designMode = () => !!(window.Shopify && window.Shopify.designMode);
   const cancelAnims = (el) => el.getAnimations().forEach((a) => a.cancel());
 
   /* ---- Blob store: fetch -> blob -> objectURL, <= 3 scenes kept ---------- */
@@ -110,9 +118,10 @@
         p.dataset.h = scene.handle;
         p.removeAttribute('srcset'); // the server-rendered poster carries srcset, which would win over src
         p.removeAttribute('sizes');
-        if (scene.poster) { p.src = scene.poster; } else { p.removeAttribute('src'); }
+        if (scene.poster) { p.src = scene.poster; p.hidden = false; } else { p.removeAttribute('src'); p.hidden = true; }
       }
       if (this.vault.reduced) return; // static poster only
+      if (!this.vault.mediaOk) return; // lean devices: poster until the stage is in use
       if (scene.video && !saveData() && 'fetch' in window) {
         this.url = scene.video;
         this.vault.blobs.get(scene.video).then((obj) => {
@@ -138,8 +147,9 @@
       }
     }
     loadSeq(scene, tok) {
-      if (!scene.images.length) return;
-      this.imgs = scene.images.map((src) => {
+      const list = this.vault.lean && scene.imagesSm.length ? scene.imagesSm : scene.images;
+      if (!list.length) return;
+      this.imgs = list.map(() => {
         const im = new Image();
         im.alt = '';
         im.decoding = 'async';
@@ -158,7 +168,7 @@
           this.vault.kick();
         };
         im.addEventListener('load', done, { once: true });
-        im.src = scene.images[i];
+        im.src = list[i];
       });
     }
     /** pose in [-1, 1] -> seek (video) or pick a frame + parallax (image sequence) */
@@ -198,6 +208,7 @@
     }
     move(x, y, onStage, hover) {
       this.x = x; this.y = y;
+      if (!this.on) { this.dx = this.rx = x; this.dy = this.ry = y; this.paint(); }
       if (this.first) {
         this.first = false;
         this.dx = this.rx = x; this.dy = this.ry = y;
@@ -235,6 +246,8 @@
       if (this._booted) return;
       this._booted = true;
       this.reduced = isReduced();
+      this.lean = leanDevice();
+      this.mediaOk = !this.lean;
       this.stage = this.querySelector('[data-stage]');
       this.grid = this.querySelector('[data-grid]');
       this._off = [];
@@ -247,7 +260,7 @@
       this.last = 0;
       this.cur = 0;
       this.strings = {
-        announce: this.dataset.sAnnounce || '{n} / {total}: {title}',
+        announce: this.dataset.sAnnounce || '[[n]] / [[total]]: [[title]]',
         adding: this.dataset.sAdding || '…',
         added: this.dataset.sAdded || '',
         error: this.dataset.sError || '',
@@ -263,6 +276,8 @@
       this._booted = false;
       cancelAnimationFrame(this.raf);
       this.raf = 0;
+      clearTimeout(this.mediaT);
+      if (this.films) this.films.forEach((f) => { clearTimeout(f.releaseTimer); f.reset(); });
       this._off.forEach((fn) => fn());
       this._off = [];
       if (this.cursor) { this.cursor.destroy(); this.cursor = null; }
@@ -287,7 +302,8 @@
         poster: el.dataset.poster || '',
         video: el.dataset.video || '',
         anchors: el.dataset.anchors || '',
-        images: (el.dataset.images || '').split('|').filter(Boolean)
+        images: (el.dataset.images || '').split('|').filter(Boolean),
+        imagesSm: (el.dataset.imagesSm || '').split('|').filter(Boolean)
       }));
       this.pairs = [...st.querySelectorAll('[data-words]')];
       this.listBtns = [...st.querySelectorAll('[data-scene-btn]')];
@@ -298,7 +314,8 @@
       this.films = [...st.querySelectorAll('[data-film]')].map((el) => new Film(el, this));
       this.film = this.films[0];
       this.other = this.films[1];
-      this.film.poster.dataset.h = (this.scenes[0] || {}).handle || '';  // server-rendered poster = scene 0
+      // The server-rendered poster shows scene 0 (on a rebuild the poster keeps what it shows).
+      if (!this.film.poster.dataset.h) this.film.poster.dataset.h = (this.scenes[0] || {}).handle || '';
       const n = this.scenes.length;
       if (!n) return;
 
@@ -351,19 +368,36 @@
       });
       this.on(document, 'keydown', (e) => this.onKey(e));
 
+      // Reduced motion switched while the page is open: rebuild in the matching mode.
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq.addEventListener) this.on(mq, 'change', () => { if (this.isConnected) this.reboot(); });
+
       // stage visibility (pause the loop off-screen, ignore arrow keys when scrolled away)
       if ('IntersectionObserver' in window) {
         this.io = new IntersectionObserver(([en]) => {
           this.inView = en.isIntersecting && en.intersectionRatio > 0.35;
           this.visible = en.isIntersecting;
           if (this.visible) this.kick();
+          if (this.lean && !this.mediaOk) {
+            clearTimeout(this.mediaT);
+            if (this.visible) this.mediaT = setTimeout(() => this.allowMedia(), 2000);
+          }
         }, { threshold: [0, 0.35, 0.6] });
         this.io.observe(st);
       }
 
+      const turnHint = st.querySelector('[data-turn-hint]');
+      if (turnHint) turnHint.hidden = this.reduced;
+
       if (this.reduced) {
         this.classList.add('is-ready', 'is-static');
         return; // no scrub, no parallax, no cursor: static poster
+      }
+      this.classList.remove('is-static');
+
+      if (this.lean) {
+        // Start the current film after a short look at the stage, or at the first touch.
+        this.on(st, 'pointerdown', () => this.allowMedia(), { passive: true });
       }
 
       this.on(window, 'pointermove', (e) => this.onPointer(e), { passive: true });
@@ -375,9 +409,27 @@
       this.preloadNeighbours();
     }
 
+    allowMedia() {
+      if (this.mediaOk || this.reduced || !this.isConnected) return;
+      this.mediaOk = true;
+      clearTimeout(this.mediaT);
+      if (this.film && this.scenes[this.cur]) this.film.load(this.scenes[this.cur]);
+    }
+
+    reboot() {
+      this.disconnectedCallback();
+      this.classList.remove('is-ready', 'is-static');
+      // The first film layer is the current one again after a rebuild.
+      this.querySelectorAll('[data-film]').forEach((el, i) => el.classList.toggle('is-current', i === 0));
+      const posters = this.querySelectorAll('.dpv-film__poster');
+      if (posters[1]) delete posters[1].dataset.h;
+      this.connectedCallback();
+    }
+
     initCursor() {
       if (this.dataset.cursor === 'false') return;
       if (!window.matchMedia('(pointer: fine)').matches) return;
+      if (window.matchMedia('(forced-colors: active)').matches) return;
       this.cursor = new Cursor();
       document.documentElement.classList.add('dpv-cursor-on');
     }
@@ -408,8 +460,14 @@
       this.tpy = (e.clientY / h - 0.5) * -8;
       if (this.cursor && e.pointerType === 'mouse') {
         const t = e.target;
-        const hover = !!(t.closest && t.closest('a, button, [role="button"], summary, label'));
-        this.cursor.move(e.clientX, e.clientY, !!(t.closest && t.closest('[data-stage]')), hover);
+        const onStage = !!(t.closest && this.stage.contains(t));
+        if (onStage) {
+          const hover = !!t.closest('a, button, [role="button"], summary, label');
+          this.cursor.move(e.clientX, e.clientY, true, hover);
+        } else {
+          // Off the stage the system cursor is back; the dot and ring step aside.
+          this.cursor.show(false);
+        }
       }
       this.kick();
     }
@@ -417,15 +475,18 @@
     initTouch() {
       const st = this.stage;
       let g = null;
+      /* touch-action: pan-y on the stage - a vertical swipe scrolls the page (the browser then
+         sends pointercancel), a horizontal drag turns the piece. Scenes change with the
+         Anterior / Urmator buttons, so the grid and footer stay reachable by a normal scroll. */
       this.on(st, 'pointerdown', (e) => {
         if (e.pointerType !== 'touch') return;
-        g = { id: e.pointerId, x: e.clientX, y: e.clientY, pose: this.target, axis: null, dy: 0 };
+        if (e.target.closest && e.target.closest('a, button')) return;
+        g = { id: e.pointerId, x: e.clientX, y: e.clientY, pose: this.target, axis: null };
       });
       this.on(st, 'pointermove', (e) => {
         if (!g || e.pointerId !== g.id) return;
         const dx = e.clientX - g.x;
         const dy = e.clientY - g.y;
-        g.dy = dy;
         if (!g.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         if (g.axis === 'x') {
           this.target = clamp(-1, 1, g.pose + dx / ((window.innerWidth || 1) * 0.45));
@@ -434,7 +495,6 @@
       });
       const end = (e) => {
         if (!g || e.pointerId !== g.id) return;
-        if (e.type === 'pointerup' && g.axis === 'y' && Math.abs(g.dy) > 48) this.go(this.cur + (g.dy < 0 ? 1 : -1));
         g = null;
       };
       this.on(st, 'pointerup', end);
@@ -569,7 +629,7 @@
       this.blobs.prune(keep);
     }
     preloadNeighbours() {
-      if (this.reduced || saveData() || !('fetch' in window)) return;
+      if (this.reduced || this.lean || saveData() || !('fetch' in window)) return;
       const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
       idle(() => {
         if (!this.isConnected) return;
@@ -587,7 +647,7 @@
       const i = this.cur;
       if (this.curEl) this.curEl.textContent = pad2(i + 1);
       if (this.counterEl && this.counterEl.dataset.counterAria) {
-        this.counterEl.setAttribute('aria-label', this.counterEl.dataset.counterAria.replace('{n}', i + 1).replace('{total}', n));
+        this.counterEl.setAttribute('aria-label', this.counterEl.dataset.counterAria.replace('[[n]]', i + 1).replace('[[total]]', n));
       }
       this.listBtns.forEach((b, k) => {
         const on = k === i;
@@ -595,7 +655,7 @@
         b.tabIndex = on ? 0 : -1;
       });
       if (announce && this.live) {
-        this.live.textContent = this.strings.announce.replace('{n}', i + 1).replace('{total}', n).replace('{title}', this.scenes[i].title);
+        this.live.textContent = this.strings.announce.replace('[[n]]', i + 1).replace('[[total]]', n).replace('[[title]]', this.scenes[i].title);
       }
     }
 
@@ -614,12 +674,23 @@
     onKey(e) {
       if (!this.isConnected || !this.stage || e.defaultPrevented) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t && t.closest && t.closest('input, textarea, select, [contenteditable], [role="dialog"], [aria-modal="true"], [role="slider"]')) return;
+      // In the theme editor the arrow keys belong to the editor unless focus is in this section.
+      if (designMode() && !(t instanceof Node && this.contains(t))) return;
       if (this.visible === false || !this.inView) return;
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
       e.preventDefault();
-      this.go(this.cur + (e.key === 'ArrowRight' ? 1 : -1));
+      if (e.shiftKey) {
+        // Shift + arrows turn the piece: the keyboard way to do what the pointer or a drag does.
+        if (this.reduced) return;
+        this.allowMedia();
+        this.target = clamp(-1, 1, this.target + dir * 0.25);
+        this.kick();
+        return;
+      }
+      this.go(this.cur + dir);
     }
 
     /* -- grid: clicking a product selects its scene -- */
@@ -627,6 +698,8 @@
       if (!this.grid || !this.stage || !this.gridSelects) return;
       this.on(this.grid, 'click', (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        // Keyboard and assistive-technology activation (no pointer, detail 0) opens the product page as a link should.
+        if (e.detail === 0) return;
         const a = e.target.closest('a[href]');
         if (!a || !this.grid.contains(a)) return;
         const m = /\/products\/([^/?#]+)/.exec(a.pathname);
@@ -641,25 +714,31 @@
       });
     }
 
-    /* -- add to cart (agent A contract: DonPiton.cart.add then .open) -- */
+    /* -- add to cart (shared contract in dp-global.js: DonPiton.cart.add then .open) -- */
     async addToCart(btn) {
-      if (btn.disabled) return;
+      // aria-disabled (not disabled) while busy, so keyboard focus stays on the button.
+      if (btn._busy) return;
       const dp = window.DonPiton;
       const idle = this.strings.add;
-      btn.disabled = true;
+      btn._busy = true;
+      btn.setAttribute('aria-disabled', 'true');
       btn.setAttribute('aria-busy', 'true');
       btn.textContent = this.strings.adding;
+      let ok = false;
       try {
         if (!dp || !dp.cart) throw new Error(this.strings.error);
         await dp.cart.add([{ id: Number(btn.dataset.variantId), quantity: 1 }]);
+        ok = true;
         btn.textContent = this.strings.added;
-        if (this.openCart && dp.cart.open) dp.cart.open();
+        if (this.openCart && dp.cart.open) dp.cart.open({ opener: btn, source: 'add' });
+        else if (dp.toast) dp.toast(this.strings.added);
       } catch (err) {
         btn.textContent = idle;
         if (dp && dp.toast) dp.toast((err && err.message) || this.strings.error);
       } finally {
         btn.removeAttribute('aria-busy');
-        setTimeout(() => { btn.disabled = false; btn.textContent = idle; }, 1600);
+        const reset = () => { btn._busy = false; btn.removeAttribute('aria-disabled'); btn.textContent = idle; };
+        if (ok) setTimeout(reset, 1600); else reset();
       }
     }
   }

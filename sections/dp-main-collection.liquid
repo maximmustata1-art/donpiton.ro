@@ -3,10 +3,21 @@
   dp-main-collection — editorial collection page. Also embedded under the runway (template collection.runway), so it
   must read body[data-dp-scheme] ("dark" default, "light" on the runway) via CSS only.
   Products come from `collection.products` (Search & Discovery filters + sort are applied by Shopify).
+  The live region sits outside [data-dp-col-body] so it survives the JavaScript update and is announced; the text to
+  announce travels in data-dp-live-text on the body.
 {%- endcomment -%}
 {%- liquid
   assign form_id = 'dp-colfilters-' | append: section.id
-  assign cols = section.settings.columns_desktop | default: 3
+  assign cols = section.settings.columns_desktop | default: '3' | append: ''
+  case cols
+    when '2'
+      assign card_sizes = '(min-width: 750px) 45vw, 50vw'
+    when '4'
+      assign card_sizes = '(min-width: 1100px) 22vw, (min-width: 750px) 30vw, 50vw'
+    else
+      assign card_sizes = '(min-width: 750px) 30vw, 50vw'
+  endcase
+  assign count_text = 'collections.products_count' | t: count: collection.products_count
 -%}
 <section class="dp-col dp-col--cols-{{ cols }}{% unless section.settings.show_header %} dp-col--noheader{% endunless %}" id="dp-col-{{ section.id }}" data-dp-collection data-section-id="{{ section.id }}" data-dp-scrollto="{{ section.settings.scroll_to_grid }}">
   {%- if section.settings.show_header -%}
@@ -17,20 +28,29 @@
         <p class="dp-label dp-col__eyebrow">{{ 'collections.eyebrow' | t }}</p>
       {%- endif -%}
       <h1 class="dp-col__title">{{ collection.title }}</h1>
+      {%- if section.settings.show_image and collection.image != blank -%}
+        {%- assign col_alt = collection.image.alt | default: collection.title -%}
+        <div class="dp-lc__media dp-col__media">
+          {{ collection.image | image_url: width: 2400 | image_tag: widths: '750, 1100, 1500, 1920, 2400', sizes: '(min-width: 1312px) 1248px, calc(100vw - 32px)', loading: 'eager', fetchpriority: 'high', alt: col_alt, class: 'dp-lc__img' }}
+        </div>
+      {%- endif -%}
       <div class="dp-col__meta">
         {%- if section.settings.show_description and collection.description != blank -%}
           <div class="dp-col__desc rte">{{ collection.description }}</div>
         {%- endif -%}
-        <p class="dp-col__count dp-label" data-dp-count>{{ 'collections.products_count' | t: count: collection.products_count }}</p>
+        <p class="dp-col__count dp-label" data-dp-count>{{ count_text }}</p>
       </div>
     </header>
   {%- endif -%}
 
+  <div class="dp-col__live" aria-live="polite" role="status" data-dp-live></div>
+
   {%- paginate collection.products by 24 -%}
-    <div class="dp-col__body dp-container" data-dp-col-body>
+    <div class="dp-col__body dp-container" data-dp-col-body data-dp-live-text="{{ count_text }}">
       {%- if section.settings.show_filters or section.settings.show_sort -%}
         {%- render 'dp-product-filters',
           results: collection,
+          url: collection.url,
           sort_options: collection.sort_options,
           sort_by: collection.sort_by,
           default_sort: collection.default_sort_by,
@@ -41,30 +61,38 @@
         -%}
       {%- endif -%}
 
-      <div class="dp-col__live" aria-live="polite" role="status">
-        <span class="dp-sr" data-dp-live>{{ 'collections.products_count' | t: count: collection.products_count }}</span>
-      </div>
-
       {%- if collection.products.size > 0 -%}
-        <ul class="dp-grid" data-dp-grid role="list">
+        <ul class="dp-grid" data-dp-grid role="list" tabindex="-1">
           {%- for product in collection.products -%}
             <li class="dp-grid__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
-              {%- render 'dp-product-card', product: product, lazy: true, index: forloop.index0, sizes: '(min-width: 1100px) 28vw, (min-width: 750px) 33vw, 50vw' -%}
+              {%- liquid
+                assign card_lazy = true
+                if forloop.index0 < 2 and current_page == 1
+                  unless section.settings.show_image and collection.image != blank
+                    assign card_lazy = false
+                  endunless
+                endif
+              -%}
+              {%- render 'dp-product-card', product: product, lazy: card_lazy, index: forloop.index0, sizes: card_sizes, section_id: section.id, heading_tag: 'h2' -%}
             </li>
           {%- endfor -%}
         </ul>
         {%- render 'dp-product-pagination', paginate: paginate -%}
       {%- else -%}
-        <div class="dp-empty">
+        <div class="dp-empty" data-dp-grid tabindex="-1">
           <p class="dp-empty__mark" aria-hidden="true">∅</p>
           <h2 class="dp-empty__title">{{ 'collections.empty_title' | t }}</h2>
           {%- assign any_active = false -%}
           {%- for f in collection.filters -%}{%- if f.type == 'price_range' -%}{%- if f.min_value.value != nil or f.max_value.value != nil -%}{%- assign any_active = true -%}{%- endif -%}{%- elsif f.active_values.size > 0 -%}{%- assign any_active = true -%}{%- endif -%}{%- endfor -%}
           {%- if any_active -%}
             <p class="dp-empty__body">{{ 'collections.empty_body' | t }}</p>
-            <a class="dp-btn" href="{{ collection.url }}" data-dp-filter-link>{{ 'collections.clear_all' | t }}</a>
+            <a class="dp-btn" href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by | url_encode }}{% endif %}" data-dp-filter-link>{{ 'collections.clear_all' | t }}</a>
           {%- else -%}
             <p class="dp-empty__body">{{ 'collections.empty_collection_body' | t }}</p>
+            <div class="dp-empty__links">
+              <a class="dp-btn" href="{{ routes.collections_url }}">{{ 'notfound.link_collections' | t }}</a>
+              <a class="dp-btn dp-btn--ghost" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
+            </div>
           {%- endif -%}
         </div>
       {%- endif -%}
@@ -82,6 +110,7 @@
     { "type": "header", "content": "Header" },
     { "type": "checkbox", "id": "show_header", "label": "Show title, description and count", "default": true, "info": "Turn off when this section sits under the runway or vault." },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "info": "Empty = the translated word 'Colecție'." },
+    { "type": "checkbox", "id": "show_image", "label": "Show collection image", "default": true, "info": "Shown under the title when the collection has an image (Products → Collections → Collection image)." },
     { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
     { "type": "header", "content": "Grid" },
     { "type": "select", "id": "columns_desktop", "label": "Columns on desktop", "default": "3", "options": [ { "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" } ] },

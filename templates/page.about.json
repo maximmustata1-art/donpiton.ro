@@ -3,25 +3,26 @@
     "main": {
       "type": "dp-page-story",
       "settings": {
-        "eyebrow": "despre",
+        "eyebrow": "about",
         "heading": "rare by nature. scarce by design.",
-        "intro": "<p>don piton este o casă de modă în devenire, dedicată pielii exotice: piese făcute cu răbdare, în serii mici, pentru cei care știu ce caută.</p>"
+        "intro": "<p>don piton is a Romanian house devoted to exotic leather in its finest form. Python, crocodile, ostrich and lizard become clothing and accessories made in small runs and without haste, for those who would rather own one remarkable piece than many forgettable ones.</p>",
+        "heading_is_english": true
       },
       "blocks": {
         "b1": {
           "type": "words",
           "settings": {
             "number": "01",
-            "label": "origine",
-            "left_word": "modă",
-            "right_word": "reptile",
-            "text": "<p>don piton s-a născut dintr-o pasiune veche pentru două lucruri care par fără legătură: moda și reptilele. Din ele a rezultat o idee simplă: haine și accesorii din piele exotică, gândite ca piese de garderobă, purtate zi de zi.</p>"
+            "label": "origin",
+            "left_word": "fashion",
+            "right_word": "reptiles",
+            "text": "<p>The house was born where two lifelong passions meet: fashion, and an enduring fascination with reptiles. From them came a single conviction: the most extraordinary skins in nature deserve to be worn and lived in, not kept behind glass. Every don piton piece begins with that respect for the skin, for a pattern no other animal shares, and for the hands that shape it.</p>"
           }
         },
         "b2": {
           "type": "media",
           "settings": {
-            "caption": "LZRD Collection, prima capsulă",
+            "caption": "LZRD Collection, our first capsule",
             "width": "full",
             "ratio": "21 / 9"
           }
@@ -30,8 +31,8 @@
           "type": "text",
           "settings": {
             "number": "02",
-            "heading": "ambiția",
-            "body": "<p>Ne dorim să devenim prima casă de modă românească consacrată în piele exotică. Este un drum lung, pe care îl parcurgem piesă cu piesă și colecție cu colecție, fără grabă.</p><p>Colecțiile sunt unisex: piese pentru oricine le poartă.</p>",
+            "heading": "the ambition",
+            "body": "<p>Our ambition is to build the first established Romanian house of exotic leather: a name that earns its place beside the great European ateliers through its work alone. Such a house is built only one way: piece by piece, collection by collection, with patience and without shortcuts.</p><p>Every collection is unisex. Each piece belongs to whoever wears it.</p>",
             "align": "left"
           }
         },
@@ -39,8 +40,8 @@
           "type": "text",
           "settings": {
             "number": "03",
-            "heading": "de unde vin piesele",
-            "body": "<p>Pieile vin din Indonezia și Malaezia, de la un furnizor cu care lucrăm direct. Gențile și accesoriile sunt realizate de ateliere partenere. Piesele proprii poartă eticheta „Made in Romania” numai atunci când este adevărat, iar originea fiecărei piese este indicată în pagina ei.</p>",
+            "heading": "where the pieces come from",
+            "body": "<p>We are open about where every piece comes from. Our own pieces carry the “Made in Romania” label only when it is true, and you will always find it on the product page.</p>",
             "align": "right"
           }
         },
@@ -48,90 +49,91 @@
           "type": "words",
           "settings": {
             "number": "04",
-            "label": "materiale",
-            "left_word": "piele",
-            "right_word": "rară",
-            "text": "<p>Lucrăm cu piton, crocodil, struț și șopârlă. Unele piese sunt din piele bovină cu model presat, iar fiecare produs își declară materialul real în pagina sa.</p>"
+            "label": "materials",
+            "left_word": "rare",
+            "right_word": "leather",
+            "text": "<p>Python, crocodile, ostrich and lizard: four skins, four characters, each with a depth no other material can imitate. Beside them stand a few pieces in cowhide pressed with an exotic grain: an homage to the rare skins, never a pretence of them.</p>"
           }
         },
         "b6": {
           "type": "material",
           "settings": {
-            "name": "piton",
-            "tag": "Jachete și piese de volum",
-            "text": "Solzi fini, desen continuu și o textură care se mulează pe corp."
+            "name": "python",
+            "tag": "Jackets and statement pieces",
+            "text": "Fine, overlapping scales and an unbroken pattern that moves with the body like a second skin."
           }
         },
         "b7": {
           "type": "material",
           "settings": {
-            "name": "crocodil",
-            "tag": "Genți structurate",
-            "text": "Plăci late, relief marcat, o prezență sculpturală."
+            "name": "crocodile",
+            "tag": "Structured bags",
+            "text": "Broad, sculpted scales and the deep relief of the hornback: architecture you can carry."
           }
         },
         "b8": {
           "type": "material",
           "settings": {
-            "name": "struț",
-            "tag": "Genți și accesorii",
-            "text": "Punctele în relief, lăsate de foliculii penelor, și o piele suplă."
+            "name": "ostrich",
+            "tag": "Bags and accessories",
+            "text": "Raised quill marks where the feathers once grew, on one of the softest, most supple hides there is."
           }
         },
         "b9": {
           "type": "material",
           "settings": {
-            "name": "șopârlă",
+            "name": "lizard",
             "tag": "LZRD Collection",
-            "text": "Solzi mici și delicați, potriviți pentru portofele, card holdere și piese mici."
+            "text": "Small, jewel-like scales, precise as a mosaic, made for wallets, card holders and the pieces you carry every day."
           }
         },
         "b10": {
           "type": "material",
           "settings": {
-            "name": "piele bovină presată",
-            "tag": "Declarată ca atare",
-            "text": "Piele de vită cu model presat, care imită aspectul pielii exotice. O numim întotdeauna pe nume."
+            "name": "pressed cowhide",
+            "tag": "The exotic look, in cowhide",
+            "text": "Supple cowhide pressed with the grain of an exotic skin: all the allure of the rare, in a leather made for every day."
           }
         },
         "b11": {
           "type": "quote",
           "settings": {
-            "quote": "Fiecare piesă își spune materialul. Fără ambiguități.",
+            "quote": "A rare skin needs no disguise.",
             "cite": "don piton"
           }
         },
         "b12": {
           "type": "one_of_one",
           "settings": {
-            "eyebrow": "unicat",
+            "eyebrow": "one of a kind",
             "heading": "1 of 1",
-            "text": "<p>Unele piese există într-un singur exemplar: o piele, o croială, o piesă. Le marcăm „1 of 1” doar atunci când este adevărat.</p>",
-            "note": "Ediția fiecărei piese este indicată în pagina produsului."
+            "text": "<p>Some pieces exist only once: one skin, one cut, one piece, never repeated. We call a piece “1 of 1” only when that is true.</p>",
+            "note": "The edition of each piece is shown on its product page.",
+            "heading_is_english": true
           }
         },
         "b13": {
           "type": "bespoke",
           "settings": {
             "eyebrow": "bespoke",
-            "heading": "pe măsura ta",
-            "text": "<p>Pentru piese făcute după dorința ta: material, culoare, dimensiuni, detalii.</p>",
-            "step_1_title": "povestea ta",
-            "step_1_text": "Ne spui ce îți dorești: piesa, materialul, culoarea, dimensiunile.",
-            "step_2_title": "propunerea",
-            "step_2_text": "Îți răspundem cu o propunere: materiale disponibile, preț și termen.",
-            "step_3_title": "realizarea",
-            "step_3_text": "Piesa este confecționată de atelierele partenere și ajunge la tine.",
-            "button_label": "Cere o piesă bespoke",
-            "button_link": "/pages/contact"
+            "heading": "made for you",
+            "text": "<p>For the piece that does not exist yet: your skin, your colour, your measurements, your details. Made to order, for you alone.</p>",
+            "step_1_title": "your story",
+            "step_1_text": "Tell us what you have in mind: the piece, the skin, the colour, the size.",
+            "step_2_title": "the proposal",
+            "step_2_text": "We come back with a considered proposal: the skins available, the price and the timing.",
+            "step_3_title": "the making",
+            "step_3_text": "Your piece is made to your measure and delivered to you.",
+            "button_label": "Discover bespoke",
+            "button_link": "/collections/bespoke"
           }
         },
         "b14": {
           "type": "cta",
           "settings": {
-            "heading": "descoperă piesele",
+            "heading": "discover the pieces",
             "text": "",
-            "button_label": "Vezi colecția",
+            "button_label": "Explore the collection",
             "button_link": "/collections/all"
           }
         }

@@ -1,7 +1,10 @@
 {%- comment -%}
-  dp-localization (agent A) — language switcher (RO / EN) and optional country/currency select.
-  Works without JavaScript: each language is a submit button (name="locale_code").
-  The country select auto-submits via dp-chrome.js ([data-dp-autosubmit]); a <noscript> button covers no-JS.
+  dp-localization — language switcher (RO / EN) and optional country/currency select.
+  Works without JavaScript: each language is a submit button (name="language_code", the
+  field Shopify's localization form reads), and the country select has an "Update" button.
+  With dp-chrome.js the country select submits itself when it is changed with a pointer; after a
+  keyboard change the "Update" button is revealed instead, so arrowing through the list never
+  reloads the page by surprise.
   Params:
     id            (required) unique form id, e.g. 'DpLocHeader'
     show_country  (optional) true to show the country / currency select
@@ -27,7 +30,7 @@
           {%- if forloop.index > 1 -%}<span class="dp-localization__sep" aria-hidden="true">/</span>{%- endif -%}
           <button
             type="submit"
-            name="locale_code"
+            name="language_code"
             value="{{ language.iso_code }}"
             class="dp-localization__lang"
             lang="{{ language.iso_code }}"
@@ -49,7 +52,7 @@
             </option>
           {%- endfor -%}
         </select>
-        <noscript><button type="submit" class="dp-localization__apply">{{ 'general.localization.update' | t }}</button></noscript>
+        <button type="submit" class="dp-localization__apply" data-dp-autosubmit-apply>{{ 'general.localization.update' | t }}</button>
       </div>
     {%- endif -%}
   {%- endform -%}

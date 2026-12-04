@@ -1,0 +1,74 @@
+{%- comment -%}
+  dp-leather-gallery — a lookbook of photos on a leather page (collection templates croc, ostrich,
+  lzrd, python, embossed), shown between the leather band and the pieces. One block per photo, in
+  the order set in the editor; empty blocks are skipped. The disclosure line says when the photos
+  were made with AI. Styles: assets/dp-showcase.css.
+{%- endcomment -%}
+{{ 'dp-showcase.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign dp_count = 0
+  for block in section.blocks
+    if block.settings.image != blank
+      assign dp_count = dp_count | plus: 1
+    endif
+  endfor
+-%}
+{%- if dp_count > 0 or request.design_mode -%}
+  <section class="dp-gallery" aria-labelledby="DpGallery-{{ section.id }}">
+    <div class="dp-container">
+      <div class="dp-gallery__head">
+        <h2 class="dp-gallery__title" id="DpGallery-{{ section.id }}">{{ s.title | escape }}</h2>
+        <div class="dp-gallery__meta">
+          {%- if s.text != blank -%}<p class="dp-gallery__intro">{{ s.text | escape }}</p>{%- endif -%}
+          {%- if s.ai_disclosure != blank -%}<p class="dp-gallery__ai">{{ s.ai_disclosure | escape }}</p>{%- endif -%}
+        </div>
+      </div>
+      <ul class="dp-gallery__grid" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign img = block.settings.image -%}
+          {%- if img != blank -%}
+            <li class="dp-gallery__item" {{ block.shopify_attributes }}>
+              <figure>
+                {%- liquid
+                  assign dp_alt = block.settings.caption | default: img.alt
+                  assign dp_loading = 'lazy'
+                  if forloop.index < 3
+                    assign dp_loading = 'eager'
+                  endif
+                -%}
+                {{ img | image_url: width: 1400 | image_tag: widths: '360, 540, 720, 960, 1200, 1400', sizes: '(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw', loading: dp_loading, alt: dp_alt, class: 'dp-gallery__img' }}
+                {%- if block.settings.caption != blank -%}<figcaption class="dp-gallery__cap">{{ block.settings.caption | escape }}</figcaption>{%- endif -%}
+              </figure>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Leather gallery",
+  "tag": "div",
+  "class": "dp-gallery-section",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Worn, held, kept." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "ai_disclosure", "label": "AI disclosure", "default": "AI-generated images", "info": "Keep it while any photo here was made with AI." }
+  ],
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Portrait, 4:5. Its alt text describes it for screen readers." },
+        { "type": "text", "id": "caption", "label": "Caption (optional)" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Leather gallery" } ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

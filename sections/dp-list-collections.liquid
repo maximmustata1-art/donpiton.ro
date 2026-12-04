@@ -1,7 +1,6 @@
 {{ 'dp-collection.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign cols = section.settings.columns_desktop | default: 2
-  assign sort = section.settings.sort | default: 'manual'
 -%}
 <section class="dp-lc" data-dp-lc>
   <header class="dp-col__head dp-container">
@@ -15,14 +14,14 @@
           {%- for c in collections -%}
             <li class="dp-lc__item" style="--dp-i: {{ forloop.index0 | modulo: 12 }}">
               <a class="dp-lc__tile" href="{{ c.url }}">
-                <span class="dp-lc__media dp-dotgrid">
+                <span class="dp-lc__media">
+                  <span class="dp-dotgrid" aria-hidden="true"></span>
                   {%- assign img = c.image | default: c.products.first.featured_image -%}
                   {%- if img -%}
                     {%- assign img_alt = img.alt | default: c.title -%}
                     {{ img | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: img_alt, class: 'dp-lc__img' }}
-                  {%- else -%}
-                    {{ 'collection-1' | placeholder_svg_tag: 'dp-lc__img' }}
                   {%- endif -%}
+                  {%- comment -%} Without an image the tile keeps its empty dark frame (.dp-lc__media): Shopify's sample drawing would show something that is not in the collection. {%- endcomment -%}
                 </span>
                 <span class="dp-lc__cap">
                   <span class="dp-lc__num dp-label">{{ forloop.index | plus: paginate.current_offset | prepend: '00' | slice: -2, 2 }}</span>
@@ -36,7 +35,12 @@
         </ul>
         {%- render 'dp-product-pagination', paginate: paginate -%}
       {%- else -%}
-        <div class="dp-empty"><h2 class="dp-empty__title">{{ 'collections.list_empty' | t }}</h2></div>
+        <div class="dp-empty">
+          <h2 class="dp-empty__title">{{ 'collections.list_empty' | t }}</h2>
+          <div class="dp-empty__links">
+            <a class="dp-btn dp-btn--ghost" href="{{ routes.root_url }}">{{ 'notfound.home' | t }}</a>
+          </div>
+        </div>
       {%- endif -%}
     {%- endpaginate -%}
   </div>

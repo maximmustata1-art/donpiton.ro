@@ -1,8 +1,11 @@
 /* ==========================================================================
-   Don Piton — Home (agent B). Vanilla ES2020, no dependencies.
+   Don Piton — Home. Vanilla ES2020, no dependencies.
    Port of the 1Brain mechanics: LiquidVideoCanvas (scroll-scrubbed film),
    ProgressiveBlur, ScrambleIn, ScrambleText (hover decode), desktop-only Lenis.
    ONE init guard, ONE requestAnimationFrame loop (Lenis raf + scrub + hero fx).
+   Stone finish: the film is not scrubbed. It plays once when the page opens and holds its
+   last frame, and plays again when the hero comes back into view; no seeking and no blur
+   while scrolling, which kept the page from scrolling smoothly.
    ========================================================================== */
 (() => {
   'use strict';
@@ -130,6 +133,8 @@
       // scrub state
       this.smoothed = 0; this.isSeeking = false; this.nextSeekTime = null; this.errors = 0; this.aborted = false;
       this.listeners = [];
+      // play once instead of scrubbing (Stone finish, or data-dp-film-mode="play")
+      this.playMode = root.dataset.dpFilmMode === 'play' || document.documentElement.classList.contains('dp-stone');
 
       this.lines = [...root.querySelectorAll('[data-dp-scramble]')]
         .map((el) => new ScrambleIn(el, parseFloat(el.dataset.delay || '0'), () => this.progress));
@@ -141,7 +146,8 @@
 
     /* Reduced motion: no scrub, no scramble, no entrance — static poster / fallback */
     initStatic() {
-      if (this.video) { this.video.pause && this.video.pause(); this.video.remove(); this.video = null; }
+      if (this.video) { this.video.remove(); this.video = null; } // never attached: no download
+      const reel = this.film.querySelector('dp-film'); if (reel) reel.remove();
       this.film.classList.add('is-started');
       this.lines.forEach((l) => l.showFinal());
       this.root.classList.add('is-entered');
@@ -156,8 +162,60 @@
     }
 
     initLive() {
-      const v = this.video;
-      if (v) {
+      let v = this.video;
+      // The film is attached here, not in the HTML: never for data-saver visitors (they keep the still).
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (v && ((conn && conn.saveData) || !v.dataset.src)) { v.remove(); this.video = null; v = null; }
+      if (!v || !this.playMode) { const r = this.film.querySelector('dp-film'); if (r) r.remove(); }
+      if (v && this.playMode) {
+        v.muted = true;
+        v.loop = false;
+        v.preload = 'auto';
+        v.src = v.dataset.src;
+        v.hidden = false;
+        this.on(v, 'error', () => { this.aborted = true; v.hidden = true; this.film.classList.remove('has-video'); if (!this.started) this.startEntrance(); });
+        // the still steps aside once the first frame is ready
+        this.on(v, 'loadeddata', () => this.film.classList.add('has-video'));
+        const ready = () => { if (v.readyState >= 3) this.startEntrance(); };
+        ['loadeddata', 'canplay', 'canplaythrough'].forEach((e) => this.on(v, e, ready));
+        this.safety = window.setTimeout(() => this.startEntrance(), SAFETY_TIMEOUT);
+        ready();
+        // the follow-up film: after the opening shot, fade to it; when it has played, back again
+        this.reel = this.film.querySelector('dp-film');
+        if (this.reel && window.customElements) {
+          customElements.whenDefined('dp-film').then(() => {
+            if (!this.reel) return;
+            this.on(v, 'playing', () => { window.setTimeout(() => this.reel && this.reel.prepare(), 1200); }, { once: true });
+            this.on(v, 'ended', () => {
+              if (!this.reel || this.aborted) return;
+              this.film.classList.add('is-reel');
+              this.reel.start();
+            });
+            this.on(this.reel, 'dp-film:done', () => {
+              this.film.classList.remove('is-reel');
+              this.playFilm(true);
+            });
+          });
+        }
+        // play again when the hero comes back after it has been scrolled out of view
+        if ('IntersectionObserver' in window) {
+          let away = false;
+          this.io = new IntersectionObserver((entries) => {
+            const e = entries[entries.length - 1];
+            if (!this.seen) return; // not yet seen (the neon sign comes first): the first showing starts it
+            if (!e.isIntersecting) { away = true; return; }
+            if (away && this.started && !this.aborted) {
+              away = false;
+              if (this.reel && this.reel.reset) { this.reel.reset(); this.film.classList.remove('is-reel'); }
+              this.playFilm(true);
+            }
+          }, { threshold: 0 });
+          this.io.observe(this.root);
+        }
+      } else if (v) {
+        v.preload = 'auto';
+        v.src = v.dataset.src;
+        v.hidden = false;
         this.on(v, 'seeked', () => {
           this.isSeeking = false;
           if (this.nextSeekTime !== null) { const t = this.nextSeekTime; this.nextSeekTime = null; this.applySeek(t); }
@@ -175,11 +233,20 @@
       }
     }
 
+    playFilm(fromStart) {
+      const v = this.video;
+      if (!v || this.aborted) return;
+      try { if (fromStart) v.currentTime = 0; } catch (e) { /* not seekable yet: play from where it is */ }
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { /* autoplay refused (power saving): the first frame stays */ });
+    }
+
     startEntrance() {
       if (this.started) return; // fires once
       this.started = true;
       window.clearTimeout(this.safety);
       this.film.classList.add('is-started');
+      if (this.playMode) this.whenSeen().then(() => this.playFilm(false));
       let done = false;
       const finish = () => { if (done) return; done = true; this.entered(); };
       this.on(this.film, 'transitionend', (e) => { if (e.target === this.film && e.propertyName === 'opacity') finish(); });
@@ -191,8 +258,26 @@
       this.isEntered = true;
       this.root.classList.add('is-entered');                       // header/hero content fade (CSS)
       document.documentElement.setAttribute('data-dp-home-entered', '');
-      window.dispatchEvent(new CustomEvent('dp:home:entered'));    // for agent A's header, if wanted
-      this.lines.forEach((l) => l.trigger());                      // delays 0 / .15 / .3 / .45
+      window.dispatchEvent(new CustomEvent('dp:home:entered'));    // for the header, if wanted
+      this.whenSeen().then(() => this.lines.forEach((l) => l.trigger())); // delays 0 / .15 / .3 / .45
+    }
+
+    /* Resolves once the hero is on screen: at once when the page opens on it; when a section comes
+       before it (the neon sign), once its top has come up past 60% of the screen. */
+    whenSeen() {
+      if (this.seenP) return this.seenP;
+      this.seenP = new Promise((resolve) => {
+        const done = () => { this.seen = true; resolve(); };
+        const r = this.root.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.6 || !('IntersectionObserver' in window)) { done(); return; }
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          done();
+        }, { rootMargin: '0px 0px -40% 0px', threshold: 0 });
+        io.observe(this.root);
+      });
+      return this.seenP;
     }
 
     /* applySeek: only when !isSeeking && !video.seeking; otherwise queue (nextSeekTime) */
@@ -200,7 +285,7 @@
       const v = this.video;
       if (!v || this.aborted) return;
       if (this.isSeeking || v.seeking) { this.nextSeekTime = time; return; }
-      if (Math.abs(v.currentTime - time) < 0.0005) return; // skip no-op seeks (micro-optimisation, see _notes/B.md)
+      if (Math.abs(v.currentTime - time) < 0.0005) return; // skip no-op seeks (micro-optimisation)
       try {
         v.currentTime = time;
         this.isSeeking = true;
@@ -229,20 +314,28 @@
     }
 
     frame() {
+      // Nothing to do while the page is still and the film has caught up with the scroll position.
+      const y = window.scrollY, vh = window.innerHeight;
+      const v0 = this.video;
+      const settled = this.playMode || !v0 || this.aborted || !isFinite(v0.duration) || !v0.duration ||
+        Math.abs(this.getScrubProgress() * v0.duration - this.smoothed) < 0.004;
+      if (y === this.lastY && vh === this.lastVh && settled && !this.isSeeking && this.nextSeekTime === null && this.framed) return;
+      this.lastY = y; this.lastVh = vh; this.framed = true;
       const r = this.root.getBoundingClientRect();
       const hp = clamp01(-r.top / (r.height || 1));
       this.progress = hp;
 
       // --- film: blur + scale written straight to the element style (never React-style state) ---
-      const sp = this.getScrubProgress();
+      // (play mode: the film is left alone while scrolling)
+      const sp = this.playMode ? 0 : this.getScrubProgress();
       const blur = sp < 0.5 ? sp * 10 : 5 + (sp - 0.5) * 100; // 0→5px, then 5→55px
       const scale = 1.03 + sp * 0.08;                          // 1.03 → 1.11
-      const fx = (this.video && !this.aborted) ? this.video : this.still;
+      const fx = this.playMode ? null : (this.video && !this.aborted) ? this.video : this.still;
       if (fx) {
         this.write(fx, 'f', 'filter', 'blur(' + blur.toFixed(2) + 'px)');
         this.write(fx, 't', 'transform', 'scale(' + scale.toFixed(4) + ')');
       }
-      const v = this.video;
+      const v = this.playMode ? null : this.video;
       if (v && !this.aborted) {
         const duration = v.duration;
         if (duration && isFinite(duration)) {
@@ -272,6 +365,8 @@
     destroy() {
       this.listeners.forEach(([t, ty, fn, o]) => t.removeEventListener(ty, fn, o));
       this.listeners = [];
+      if (this.io) { this.io.disconnect(); this.io = null; }
+      this.reel = null;
       window.clearTimeout(this.safety);
       window.clearTimeout(this.fallbackTimer);
       this.lines.forEach((l) => l.destroy());
@@ -315,7 +410,7 @@
         touchMultiplier: 1.5
       });
       window.__dpLenis = lenis;
-      // let agent A's overlays freeze the page: DonPiton.lockScroll(bool) also stops/starts Lenis
+      // let the header overlays freeze the page: DonPiton.lockScroll(bool) also stops/starts Lenis
       const DP = window.DonPiton;
       if (DP && typeof DP.lockScroll === 'function' && !DP.__lenisPatched) {
         const orig = DP.lockScroll.bind(DP);
@@ -382,23 +477,6 @@
     });
   }
 
-  /* Tile videos: play muted/looped only while on screen; never under reduced motion */
-  let tileIO = null;
-  function initTileVideos(scope) {
-    const vids = scope.querySelectorAll('[data-dp-tile-video]');
-    if (!vids.length || REDUCED || !('IntersectionObserver' in window)) return;
-    if (!tileIO) {
-      tileIO = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          const v = en.target;
-          if (en.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-          else v.pause();
-        });
-      }, { threshold: 0.25 });
-    }
-    vids.forEach((v) => { if (!v.__dpObs) { v.__dpObs = true; tileIO.observe(v); } });
-  }
-
   /* ----------------------------------------------------------------------
      Init (idempotent; also re-run by the theme editor)
      ---------------------------------------------------------------------- */
@@ -409,7 +487,6 @@
       hero = new Hero(root);
     }
     initDecode(document);
-    initTileVideos(document);
     initAnchors();
     initLenis((root && root.dataset.lenisSrc) || LENIS_URL);
     startLoop();

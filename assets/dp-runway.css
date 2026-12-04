@@ -1,8 +1,8 @@
 /*
- * Don Piton — Runway "Încearcă look-ul." (agent C)
+ * Don Piton — Runway "Încearcă look-ul."
  * Ported from the owner's "Try the Look. — Runway" export. Numbers follow the reference.
  * Font substitution: the reference uses Helvetica for everything; here text = "DP Text" (Inter),
- * headings = "DP Display" (Inter Display), declared once by agent A in dp-base.css.
+ * headings = "DP Display" (Inter Display), declared once in dp-base.css.
  * Picker / sheet rules are not scoped to runway-section because the phone sheet lives in <body>.
  */
 
@@ -80,6 +80,9 @@ runway-section {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
+  /* The queue figures and their floor shadows reach past the stage edge; never let them widen the page. */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 runway-section *, runway-section *::before, runway-section *::after,
@@ -93,6 +96,9 @@ runway-section [hidden], .rw-sheet-host [hidden] { display: none !important; }
 .rw__defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .rw__sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .rw__notice { padding: 64px 20px; text-align: center; font-size: 13px; color: #66625c; background: #fff; }
+/* No look has a product yet: only the page title is shown. */
+.rw--bare { background: var(--rw-stage); }
+.rw--bare .rw__head { padding-bottom: 32px; }
 
 /* -------------------------------------------------------------- frame & grid */
 .rw__sticky { height: var(--rw-frame-h, 100svh); display: flex; flex-direction: column; }
@@ -132,6 +138,7 @@ runway-section [hidden], .rw-sheet-host [hidden] { display: none !important; }
   cursor: grab;
   outline: none;
   overflow: hidden;
+  overflow: clip;
 }
 runway-section.is-dragging .rw__stage { cursor: grabbing; }
 .rw__stage:focus-visible { box-shadow: inset 0 0 0 2px var(--rw-accent); }
@@ -319,6 +326,8 @@ runway-section.is-playing .rw__tick.is-run .rw__tick-bar::after { animation: rw-
 @keyframes rw-fade { from { opacity: 0; transform: translateY(6px); } }
 
 .rw__look-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+/* Until the script takes over, only the first look's panel shows (the script then uses [hidden]). */
+html.js .rw__look-panel.is-later { display: none; }
 .rw__mhead { display: none; }
 .rw__items {
   list-style: none; margin: 0; padding: 6px var(--rw-panel-pad) 20px;
@@ -555,6 +564,11 @@ runway-section.rw--zoom .rw__lb-top { opacity: 1; transform: none; transition: o
 }
 .rw__lb-close:hover { transform: rotate(90deg); border-color: var(--rw-text); }
 runway-section .rw__lb-close:focus-visible { outline: 2px solid var(--rw-accent); outline-offset: 3px; }
+.rw__lb-hint-pointer { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rw__lb-hint-touch { display: none; }
+  .rw__lb-hint-pointer { display: inline; }
+}
 .rw__lb-hint {
   position: absolute; left: 0; right: 0; bottom: 16px; margin: 0; text-align: center;
   font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--rw-muted);
@@ -579,6 +593,18 @@ runway-section.rw--js.is-revealed .rw__stage { opacity: 1; transition: opacity 1
 runway-section.rw--js.is-revealed .rw__panel { opacity: 1; transition: opacity 1.2s var(--rw-ease) .25s; }
 runway-section.rw--js.is-revealed .rw__controls { opacity: 1; transition: opacity 1.2s var(--rw-ease) .55s; }
 
+/* --------------------------------------------------------- without JavaScript */
+/* Every look's pieces stay listed and linked to their product pages; controls that need a
+   script are hidden instead of doing nothing. */
+html.no-js .rw__controls, html.no-js .rw__add, html.no-js .rw__bundle, html.no-js .rw__zoom, html.no-js .rw__walk,
+html.no-js .rw__panel-head .rw__label { display: none; }
+html.no-js .rw__panel-inner { overflow-y: auto; overscroll-behavior: contain; }
+html.no-js .rw__sticky { height: calc(100svh - var(--dp-header-h, 88px)); min-height: 420px; }
+html.no-js .rw__look-panel { flex: 0 0 auto; }
+html.no-js .rw__items { overflow: visible; flex: 0 0 auto; }
+html.no-js .rw__mhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px var(--rw-panel-pad) 0; }
+html.no-js .rw__mhead-title { font-family: var(--rw-hf); font-weight: var(--rw-hw); font-size: var(--rw-ph); line-height: 1.15; }
+
 /* ------------------------------------------------------ 750–1099px tablets */
 @media (min-width: 750px) and (max-width: 1099px) {
   .rw__grid { grid-template-columns: minmax(0, 1fr) min(var(--rw-panel-w), 380px); }
@@ -599,7 +625,11 @@ runway-section.rw--js.is-revealed .rw__controls { opacity: 1; transition: opacit
   .rw__head { flex-direction: column; align-items: stretch; gap: 18px; padding: 30px 20px 0; }
   .rw__intro { gap: 10px; }
   .rw__title { font-size: min(var(--rw-h), 11.5vw); }
-  .rw__controls { display: none; }
+  /* Phones hide prev/next and the ticks (swipe or tap a figure instead) but keep play/pause,
+     so the moving runway can always be stopped. */
+  .rw__controls { display: contents; }
+  .rw__controls > :not(.rw__auto) { display: none; }
+  .rw__controls .rw__auto { position: absolute; right: 8px; bottom: calc(var(--rw-bar-r) + 2px); z-index: 5; }
   .rw__walk { display: block; }
 
   .rw__panel { z-index: 2; flex: 0 0 auto; max-height: none; overflow: visible; margin-top: calc(var(--rw-bar-r) * -1); border-radius: var(--rw-bar-r) var(--rw-bar-r) 0 0; }
@@ -637,6 +667,9 @@ runway-section.rw--js.is-revealed .rw__controls { opacity: 1; transition: opacit
   .rw__cta-out { display: inline; }
   .rw__look-panel.is-in .rw__cta { animation: rw-rise 1s var(--rw-ease) .3s backwards; }
 
+  /* Without JavaScript every look is listed under the stage, so the frame grows with the list. */
+  html.no-js .rw__sticky { height: auto; min-height: 0; }
+  html.no-js .rw__left { height: calc(100svh - var(--dp-header-h, 68px)); min-height: 420px; }
   .rw__lb { bottom: var(--rw-bar-r); }
   .rw__lb-stage { inset: 72px 16px 40px; }
   .rw__lb-top { padding: 16px 12px 0 20px; }
@@ -695,6 +728,17 @@ runway-section.rw--js.is-revealed .rw__controls { opacity: 1; transition: opacit
 .rw__pick-close:active { transform: rotate(90deg) scale(.9); }
 .rw__pick-close:focus-visible, :where(.rw-sheet-host) button:focus-visible { outline: 2px solid var(--rw-accent, #0e0e0e); outline-offset: 2px; }
 .rw-sheet-host .rw__confirm { min-height: 54px; }
+
+/* ---------------------------------------------- Windows high-contrast mode */
+/* State and edges drawn with backgrounds or shadows disappear there: give them outlines and borders. */
+@media (forced-colors: active) {
+  .rw__pill input:checked + .rw__pill-label { outline: 2px solid Highlight; outline-offset: 2px; }
+  .rw__pill.is-unavailable .rw__pill-label { text-decoration: line-through; }
+  .rw__confirm, .rw__cta, .rw__lb-close { border: 1px solid ButtonText; }
+  .rw__stage:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .rw__tick[aria-current="true"] .rw__tick-label { text-decoration: underline; }
+  .rw__cursor { display: none; }
+}
 
 /* --------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
