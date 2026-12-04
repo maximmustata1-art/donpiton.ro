@@ -25,7 +25,7 @@
 
       {%- if cart.item_count > 0 -%}
         <form class="dp-cart-page__layout" id="DpCartForm" action="{{ routes.cart_url }}" method="post" novalidate>
-          <div class="dp-cart-page__main">
+          <div class="dp-cart-page__main dp-glass">
             {%- if dp_free_cents > 0 -%}
               {%- liquid
                 assign dp_remaining = dp_free_cents | minus: cart.total_price
@@ -161,13 +161,6 @@
               </p>
             </div>
 
-            {%- if section.settings.show_note -%}
-              <div class="dp-cart-page__note">
-                <label class="dp-field__label" for="DpCartNote-{{ section.id }}">{{ 'cart.note' | t }}</label>
-                <textarea class="dp-textarea" id="DpCartNote-{{ section.id }}" name="note" placeholder="{{ 'cart.note_placeholder' | t }}" data-dp-cart-note>{{ cart.note }}</textarea>
-              </div>
-            {%- endif -%}
-
             <button type="submit" name="checkout" class="dp-btn dp-btn--block">
               <span data-dp-scramble aria-hidden="true">{{ 'cart.checkout' | t }}</span>
               <span class="dp-sr">{{ 'cart.checkout' | t }}</span>
@@ -175,6 +168,15 @@
 
             {%- if additional_checkout_buttons and section.settings.show_dynamic_checkout -%}
               <div class="dp-cart-page__dynamic">{{ content_for_additional_checkout_buttons }}</div>
+            {%- endif -%}
+
+            {%- comment -%} the note folds away under the button: open when there is one {%- endcomment -%}
+            {%- if section.settings.show_note -%}
+              <details class="dp-cart-page__note"{% if cart.note != blank %} open{% endif %}>
+                <summary class="dp-cart-page__note-toggle">{{ 'cart.note' | t }}</summary>
+                <label class="dp-sr" for="DpCartNote-{{ section.id }}">{{ 'cart.note' | t }}</label>
+                <textarea class="dp-textarea" id="DpCartNote-{{ section.id }}" name="note" placeholder="{{ 'cart.note_placeholder' | t }}" data-dp-cart-note>{{ cart.note }}</textarea>
+              </details>
             {%- endif -%}
 
             <div class="dp-cart-page__promises">

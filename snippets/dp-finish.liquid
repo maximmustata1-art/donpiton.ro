@@ -22,7 +22,7 @@
         --dp-font-text: "DP Tenor", Optima, Candara, "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
     </style>
-    {%- comment -%} Real leather photos and the garden background, uploaded to Content → Files under these names; the drawn textures stay as fallback. {%- endcomment -%}
+    {%- comment -%} Real leather photos and the garden background, uploaded to Content → Files under these names; the drawn textures stay as fallback. By day the garden is a softened copy (out of focus, a little less green) so dark type over it reads; the sharp day photo is the fallback. {%- endcomment -%}
     {%- liquid
       assign ph_croc = images['dp-leather-croc.png']
       assign ph_ostrich = images['dp-leather-ostrich.jpg']
@@ -31,8 +31,14 @@
       assign ph_cowhide = images['dp-leather-cowhide.png']
       assign ph_garden = images['dp-garden-desktop.jpg']
       assign ph_garden_m = images['dp-garden-mobile.jpg']
-      assign ph_garden_day = images['dp-garden-day-desktop.jpg']
-      assign ph_garden_day_m = images['dp-garden-day-mobile.jpg']
+      assign ph_garden_day = images['dp-garden-day-soft-desktop.jpg']
+      if ph_garden_day == blank
+        assign ph_garden_day = images['dp-garden-day-desktop.jpg']
+      endif
+      assign ph_garden_day_m = images['dp-garden-day-soft-mobile.jpg']
+      if ph_garden_day_m == blank
+        assign ph_garden_day_m = images['dp-garden-day-mobile.jpg']
+      endif
     -%}
     <style>html.dp-stone { --dp-logo-mark: url("{{ 'dp-logo-mark.png' | asset_url }}");
       {%- if ph_croc != blank %} --dp-photo-croc: url("{{ ph_croc | image_url: width: 1800 }}");{% endif -%}

@@ -55,6 +55,7 @@ Updated 3 Dec 2026. Blockers first. "Theme editor" means Shopify admin → Onlin
 
 ## C. Decisions waiting for you
 
+- Answered 4 Dec, night (03:24): refine the cart; day mode text readable; leaves on both sides; the bags photo on the bags tile and category; one subscribe form; a "don piton exotics" neon sign in fuchsia first on the home page, fading down into the page. The neon video from Higgsfield was not found, so the sign is built in code from the dp logo; say if you want the colour, size or wording changed (all three are settings of the "Neon sign" section).
 - Answered 4 Dec: the python should slither back up when scrolling up; the garden in 3D with leaves over the page; a night / day switch, day after the daylight photo; the garden in the menu, blurred; fix "wallets & phone cases". Day mode is the Stone light design; say if you want it lighter or darker.
 - Answered 3 Dec, late: text and Tenor Sans are right, keep them; garden photo as the site background; black surfaces at 80%; wider gaps between the category tiles; a more realistic python. A sharper garden (the photo is 1536 px wide, so it is slightly soft on large screens) would need a higher-resolution original or a paid upscale.
 - Answered 2 Dec: Signature look, then the Stone direction (Yeezy-like, compact, scrolling python, a page per leather, copper and stitching as accents); Romanian and English; made-to-measure only as a separate custom order; cash on delivery offered; embossed pieces on their own page.

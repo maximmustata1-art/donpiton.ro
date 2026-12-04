@@ -106,6 +106,32 @@ Working branch: `dp/complete-store` (from `main` at `2d35142`). Updated: 4 Dec 2
     phone cases" is one line on desktop and two lines inside the stitching on phones.
   - Headless timing: script work about 1 ms a frame; the leaves' shadows cost about 4 ms a frame in
     software rendering only (GPU in real browsers).
+- 4 Dec (founder's 03:24 message), on the preview theme, checked against checksumMd5 (Shopify
+  commit af569df):
+  - Neon sign (new sections/dp-home-intro.liquid, assets/dp-intro.css, assets/dp-intro.js), first
+    on the home page: "don piton / exotics" in fuchsia neon (#ff2bd6, a section setting) with the dp
+    mark as one tube along the logo's outline (an SVG path traced from assets/dp-logo-mark.png),
+    on a dark quilted wall, the same at night and by day. It lights up once with a flicker (CSS);
+    scrolling, it sinks at 0.3x and fades by 58% of its screen; the wall's foot (16vh) fades into
+    the garden. The header bar is clear with light type while the dark wall is under it. The
+    Higgsfield neon video was not found in the history, so the sign is built in code. The hero's
+    film and headline reveal now start when the hero comes into view (dp-home.js whenSeen).
+  - Day mode easier to read: the day garden is a softened copy (dp-garden-day-soft-desktop/-mobile
+    .jpg in Files: blurred about 3 px, 18% less saturated; the sharp photo stays as fallback) under
+    a stronger pale veil; denser pale halo; darker muted type (#2f2b26); the name, leather and price
+    under each piece on a pale plate; eyebrows solid.
+  - Leaves on both sides on phones too (left ones smaller, only their tip over the margin).
+  - Cart page: lines on the same stitched panel as the summary; display type for names and total;
+    the order note folds away under Check out (open when there is a note; kept open and typed text
+    kept when a quantity changes); no python on the cart. Drawer by day: pale stone panel.
+  - Bags photo (founder's, 1080x1920): dp-cat-bags-tile.jpg (4:3) on the "bags" tile in Shop by
+    piece; dp-cat-bags.jpg (16:9, sides extended a little in the dark) set as the Bags collection
+    image (it had none), so it heads /collections/bags and the collections list. Alt text says
+    "texture", no claim of genuine skin.
+  - The home "Join the circle" subscribe section is switched off ("disabled": true, its text kept):
+    the footer's subscribe form, on every page, is the only one.
+  - Tests: cart behaviour script (6 PASS) plus a note-fold check; screenshots night and day,
+    desktop and phone; Shopify screenshots of / and /collections/bags.
 - Higgsfield credits used this round: 2 (the cowhide render). The 44 product images were made
   earlier in the day.
 - Higgsfield credits used for the photos: 16 (5 images + 3 python images, gpt_image_2_6, 2 each).

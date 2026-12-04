@@ -225,7 +225,9 @@ COLLECTIONS = [
     {'handle': 'women', 'title': 'Women', 'description': '', 'products': []},
     {'handle': 'kids', 'title': 'Kids', 'description': '', 'products': []},
     {'handle': 'jackets', 'title': 'Jackets', 'description': '', 'products': ['jacheta-piele-piton']},
-    {'handle': 'bags', 'title': 'Bags', 'description': '', 'products': BAGS},
+    {'handle': 'bags', 'title': 'Bags', 'description': '', 'products': BAGS,
+     'image': {'src': 'https://cdn.shopify.com/s/files/1/1029/3841/1352/collections/dp-cat-bags.jpg?v=1796381815', 'w': 1920, 'h': 1080,
+               'alt': 'Three bags on a dark pedestal: a grey ostrich-texture vanity case, a pink round lizard-texture bag and a black croc-texture bag, with croc-texture suitcases behind'}},
     {'handle': 'wallets-phone-cases', 'title': 'Wallets & phone cases', 'description': '', 'products': ['portofel-bifold', 'port-card-lzrd']},
     {'handle': 'belts-others', 'title': 'Belts & others', 'description': '', 'products': ['curea-de-ceas']},
     {'handle': 'genti', 'title': 'Bags', 'description': '', 'products': BAGS},
@@ -349,6 +351,11 @@ FILES = {
     'dp-garden-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-mobile.jpg?v=1796332735&width=1000', 948, 2307, 'Dark garden, portrait (site background on phones)'),
     'dp-garden-day-desktop.jpg': (SHOPIFY_FILES + 'dp-garden-day-desktop.jpg?v=1796334900&width=1920', 1890, 1251, 'Garden in daylight (site background, day mode)'),
     'dp-garden-day-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-day-mobile.jpg?v=1796334900&width=1000', 945, 2277, 'Garden in daylight, portrait (day mode on phones)'),
+    # by day the garden is a softened copy, so dark type over it reads
+    'dp-garden-day-soft-desktop.jpg': (SHOPIFY_FILES + 'dp-garden-day-soft-desktop.jpg?v=1796381805&width=1920', 1890, 1251, 'Garden in daylight, softly out of focus (site background, day mode)'),
+    'dp-garden-day-soft-mobile.jpg': (SHOPIFY_FILES + 'dp-garden-day-soft-mobile.jpg?v=1796381804&width=1000', 945, 2277, 'Garden in daylight, softly out of focus, portrait (day mode on phones)'),
+    # the founder's photo of three bags: the "bags" tile and the bags category
+    'dp-cat-bags-tile.jpg': (SHOPIFY_FILES + 'dp-cat-bags-tile.jpg?v=1796381040&width=900', 1200, 900, 'Three bags on a dark pedestal: a grey ostrich-texture vanity case, a pink round lizard-texture bag and a black croc-texture bag'),
     'dp-leaf-mon-a-day.png': (SHOPIFY_FILES + 'dp-leaf-mon-a-day.png?v=1796334900&width=600', 480, 450, 'Leaf in front of the page (day)'),
     'dp-leaf-mon-a-night.png': (SHOPIFY_FILES + 'dp-leaf-mon-a-night.png?v=1796334900&width=600', 480, 450, 'Leaf in front of the page (night)'),
     'dp-leaf-mon-b-day.png': (SHOPIFY_FILES + 'dp-leaf-mon-b-day.png?v=1796334900&width=600', 520, 500, 'Leaf in front of the page (day)'),

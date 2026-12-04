@@ -202,6 +202,7 @@
           let away = false;
           this.io = new IntersectionObserver((entries) => {
             const e = entries[entries.length - 1];
+            if (!this.seen) return; // not yet seen (the neon sign comes first): the first showing starts it
             if (!e.isIntersecting) { away = true; return; }
             if (away && this.started && !this.aborted) {
               away = false;
@@ -245,7 +246,7 @@
       this.started = true;
       window.clearTimeout(this.safety);
       this.film.classList.add('is-started');
-      if (this.playMode) this.playFilm(false);
+      if (this.playMode) this.whenSeen().then(() => this.playFilm(false));
       let done = false;
       const finish = () => { if (done) return; done = true; this.entered(); };
       this.on(this.film, 'transitionend', (e) => { if (e.target === this.film && e.propertyName === 'opacity') finish(); });
@@ -258,7 +259,25 @@
       this.root.classList.add('is-entered');                       // header/hero content fade (CSS)
       document.documentElement.setAttribute('data-dp-home-entered', '');
       window.dispatchEvent(new CustomEvent('dp:home:entered'));    // for the header, if wanted
-      this.lines.forEach((l) => l.trigger());                      // delays 0 / .15 / .3 / .45
+      this.whenSeen().then(() => this.lines.forEach((l) => l.trigger())); // delays 0 / .15 / .3 / .45
+    }
+
+    /* Resolves once the hero is on screen: at once when the page opens on it; when a section comes
+       before it (the neon sign), once its top has come up past 60% of the screen. */
+    whenSeen() {
+      if (this.seenP) return this.seenP;
+      this.seenP = new Promise((resolve) => {
+        const done = () => { this.seen = true; resolve(); };
+        const r = this.root.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.6 || !('IntersectionObserver' in window)) { done(); return; }
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          done();
+        }, { rootMargin: '0px 0px -40% 0px', threshold: 0 });
+        io.observe(this.root);
+      });
+      return this.seenP;
     }
 
     /* applySeek: only when !isSeeking && !video.seeking; otherwise queue (nextSeekTime) */

@@ -1632,7 +1632,7 @@ class Shop:
         col = Obj('collection', {
             'id': cid, 'handle': c['handle'], 'title': c['title'], 'description': c['description'],
             'url': self.url('/collections/' + c['handle']), 'products': prods, 'products_count': len(prods),
-            'all_products_count': len(prods), 'image': None, 'featured_image': None,
+            'all_products_count': len(prods), 'image': self.image(c['image']) if c.get('image') else None, 'featured_image': None,
             'template_suffix': c.get('template_suffix'), 'sort_by': None, 'default_sort_by': 'manual',
             'sort_options': self._sort_options(), 'tags': sorted({t for p in prods for t in p['tags']}),
             'all_tags': sorted({t for p in prods for t in p['tags']}), 'all_types': sorted({p['type'] for p in prods}),

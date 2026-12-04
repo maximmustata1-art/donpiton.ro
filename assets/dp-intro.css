@@ -1,0 +1,173 @@
+/* ==========================================================================
+   The neon sign (sections/dp-home-intro.liquid, assets/dp-intro.js)
+   A fuchsia "don piton exotics" sign on a dark quilted wall, the first screen of the home page.
+   The wall stays dark at night and by day; its foot dissolves into the garden, so the page that
+   scrolls up over it seems to rise out of the sign's light.
+   ========================================================================== */
+.dp-intro {
+  --dp-neon: #ff2bd6;
+  --dp-neon-core: #ffeafb;
+  position: relative;
+  z-index: 0; /* over the python, under the leaves and the header */
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--dp-ann-h, 0px) + 84px) 20px 96px;
+  overflow: clip;
+  color: var(--dp-neon-core);
+  text-align: center;
+}
+.dp-intro__wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #0a070a;
+  /* the foot of the wall fades into the garden */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16vh), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 16vh), transparent 100%); /* 16vh: dp-intro.js FADE */
+}
+/* the quilting of the wall, barely there */
+.dp-intro__wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--dp-tex-python-dark, none);
+  background-size: 22px 13px;
+  opacity: .55;
+}
+/* the light the sign throws on the wall */
+.dp-intro__wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 30% at 50% 44%, rgb(255 43 214 / .2), transparent 72%),
+    radial-gradient(ellipse 70% 58% at 50% 46%, rgb(120 16 100 / .3), transparent 78%);
+  background:
+    radial-gradient(ellipse 34% 30% at 50% 44%, color-mix(in srgb, var(--dp-neon) 20%, transparent), transparent 72%),
+    radial-gradient(ellipse 70% 58% at 50% 46%, color-mix(in srgb, var(--dp-neon) 14%, #0a070a 16%), transparent 78%);
+}
+@media (max-width: 749px) {
+  .dp-intro__wall::after {
+    background:
+      radial-gradient(ellipse 62% 30% at 50% 44%, rgb(255 43 214 / .2), transparent 72%),
+      radial-gradient(ellipse 100% 56% at 50% 46%, rgb(120 16 100 / .3), transparent 78%);
+    background:
+      radial-gradient(ellipse 62% 30% at 50% 44%, color-mix(in srgb, var(--dp-neon) 20%, transparent), transparent 72%),
+      radial-gradient(ellipse 100% 56% at 50% 46%, color-mix(in srgb, var(--dp-neon) 14%, #0a070a 16%), transparent 78%);
+  }
+}
+
+.dp-intro__sign {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.8vh, 20px);
+  transform-origin: 50% 40%;
+  will-change: transform, opacity;
+}
+/* the mark: one tube along the outline of the dp, its glow around it */
+.dp-intro__mark {
+  display: block;
+  width: auto;
+  height: clamp(168px, 34vh, 340px);
+  height: clamp(168px, 34svh, 340px);
+  overflow: visible;
+  margin-bottom: clamp(4px, 1vh, 12px);
+}
+.dp-intro__tube { stroke: var(--dp-neon); stroke-width: 3.8; }
+.dp-intro__core { stroke: var(--dp-neon-core); stroke-width: 1.25; }
+
+.dp-intro__word,
+.dp-intro__sub {
+  margin: 0;
+  font-family: var(--dp-font-display, "Helvetica Neue", Arial, sans-serif);
+  font-weight: 400;
+  color: var(--dp-neon-core);
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.dp-intro__word {
+  font-size: clamp(46px, 10vw, 132px);
+  line-height: .95;
+  letter-spacing: .05em;
+  padding-left: .05em; /* the tracking after the last letter, given back so the line sits centred */
+  text-shadow:
+    0 0 1px #fff,
+    0 0 5px var(--dp-neon),
+    0 0 12px var(--dp-neon),
+    0 0 26px var(--dp-neon),
+    0 0 54px rgb(255 43 214 / .55);
+}
+.dp-intro__sub {
+  font-size: clamp(14px, 1.7vw, 22px);
+  line-height: 1;
+  letter-spacing: .62em;
+  padding-left: .62em;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 4px var(--dp-neon),
+    0 0 10px var(--dp-neon),
+    0 0 22px var(--dp-neon);
+}
+@media (max-width: 749px) {
+  .dp-intro__word { font-size: clamp(40px, 13vw, 72px); }
+  .dp-intro__sub { font-size: 14px; letter-spacing: .5em; padding-left: .5em; }
+}
+
+/* a thin lit line under the sign: the page goes on below */
+.dp-intro__cue {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  width: 1px;
+  height: 46px;
+  margin-left: -.5px;
+  background: linear-gradient(to bottom, rgb(255 43 214 / 0), var(--dp-neon));
+  box-shadow: 0 0 8px var(--dp-neon);
+  opacity: calc(.75 - var(--dp-intro-p, 0) * 3);
+}
+
+/* lighting up: the mark, then the name, then "exotics" with a stutter of its own (once) */
+@media (prefers-reduced-motion: no-preference) {
+  .dp-intro__mark { animation: dp-neon-on 1.5s .25s linear both; }
+  .dp-intro__word { animation: dp-neon-on 1.5s .55s linear both; }
+  .dp-intro__sub { animation: dp-neon-late 1.9s 1.1s linear both; }
+  .dp-intro__wall::after { animation: dp-neon-glow 1.2s .45s ease-out both; }
+  .dp-intro__cue { animation: dp-neon-cue .8s 2.2s ease-out backwards; }
+}
+@keyframes dp-neon-on {
+  0% { opacity: 0; }
+  6% { opacity: .85; }
+  9% { opacity: .06; }
+  15% { opacity: .9; }
+  18% { opacity: .18; }
+  26% { opacity: 1; }
+  29% { opacity: .5; }
+  34%, 100% { opacity: 1; }
+}
+@keyframes dp-neon-late {
+  0% { opacity: 0; }
+  9% { opacity: .7; }
+  12% { opacity: 0; }
+  30% { opacity: 0; }
+  34% { opacity: .95; }
+  37% { opacity: .25; }
+  44%, 100% { opacity: 1; }
+}
+@keyframes dp-neon-glow { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dp-neon-cue { from { opacity: 0; } }
+
+/* while the sign is on screen the header bar is clear, its type light, at night and by day */
+body.template-index .dp-header--light .dp-header__bar { transition: background-color .45s ease, color .45s ease, border-color .45s ease; }
+html.dp-stone[data-dp-over-intro] .dp-header--light .dp-header__bar,
+html.dp-stone[data-dp-over-intro][data-dp-mode] .dp-header--light .dp-header__bar {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: #f6eef4;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.template-index .dp-header--light .dp-header__bar { transition: none; }
+}
+@media print { .dp-intro { display: none; } }

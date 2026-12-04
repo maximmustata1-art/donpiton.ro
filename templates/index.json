@@ -1,5 +1,13 @@
 {
   "sections": {
+    "intro": {
+      "type": "dp-home-intro",
+      "settings": {
+        "word": "don piton",
+        "sub": "exotics",
+        "color": "#ff2bd6"
+      }
+    },
     "hero": {
       "type": "dp-home-hero",
       "settings": {
@@ -132,7 +140,8 @@
         "instagram_url": "https://www.instagram.com/donpiton.ro/",
         "social_2_label": "",
         "social_2_url": ""
-      }
+      },
+      "disabled": true
     },
     "leathers": {
       "type": "dp-home-leathers",
@@ -223,7 +232,8 @@
           "settings": {
             "leather": "none",
             "collection": "bags",
-            "label": "Bags"
+            "label": "Bags",
+            "image": "shopify://shop_images/dp-cat-bags-tile.jpg"
           }
         },
         "wallets": {
@@ -257,6 +267,7 @@
     }
   },
   "order": [
+    "intro",
     "hero",
     "leathers",
     "types",

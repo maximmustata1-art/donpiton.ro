@@ -86,7 +86,7 @@
         templateSuffix: {{ template.suffix | json }},
         scheme: {{ dp_scheme | json }},
         leather: {{ dp_leather | json }},
-        python: {% if dp_finish == 'stone' and settings.python_scroll != false %}true{% else %}false{% endif %},
+        python: {% if dp_finish == 'stone' and settings.python_scroll != false and template.name != 'cart' %}true{% else %}false{% endif %},
         {%- liquid
           assign dp_py_strip = images['dp-python-skin-2.png']
           assign dp_py_head = images['dp-python-head-2.png']

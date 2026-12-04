@@ -114,7 +114,7 @@
     docH = Math.max(document.documentElement.scrollHeight, H);
     layerH = layer ? layer.offsetHeight : 0;
   }
-  // one leaf in front of the page every screen or so, on alternating sides (phones: the right)
+  // one leaf in front of the page every screen or so, on alternating sides
   function placeLeaves() {
     measure();
     if (!box || !LEAVES || fixed || body.classList.contains('template-cart')) return;
@@ -122,22 +122,26 @@
     leaves = [];
     const phone = small();
     const big = phone ? Math.min(W * 0.36, 170) : Math.min(Math.max(W * 0.2, 240), 400);
-    // the first sits in the hero's free corner (top right), clear of its headlines
-    const marks = [H * 0.28, H * 1.12];
-    for (let y = H * (phone ? 2.07 : 2.2); y < docH - H * 0.15; y += H * (phone ? 0.95 : 1.08)) marks.push(y);
-    marks.forEach((y, i) => {
+    // on the home page the neon sign's screen comes first: one leaf over its top right corner
+    const intro = document.querySelector('[data-dp-intro]');
+    const top = intro ? intro.offsetHeight : 0;
+    const marks = []; // [where on the page, side: 1 right, -1 left]
+    if (top) marks.push([H * 0.24, 1]);
+    // then one in the hero's free corner (top right), clear of its headlines
+    marks.push([top + H * 0.28, 1], [top + H * 1.12, -1]);
+    let next = 1;
+    for (let y = top + H * (phone ? 2.07 : 2.2); y < docH - H * 0.15; y += H * (phone ? 0.95 : 1.08)) { marks.push([y, next]); next = -next; }
+    marks.forEach(([y, side], i) => {
       const kind = ORDER[i % ORDER.length];
-      // phones set their type flush left, so their leaves all come in from the right
-      const side = phone || i % 2 === 0 ? 1 : -1; // 1 right, -1 left
       const k = KINDS[kind];
-      const w = big * k.size;
+      const w = big * k.size * (phone && side < 0 ? 0.85 : 1); // on phones the left ones are a little smaller
       const dims = LEAVES[kind].dims || [1, 1];
       const h = (w * dims[1]) / dims[0];
       const jitter = ((i * 37) % 23) - 11;
       const rot = (side > 0 ? 0 : 180) - k.base + jitter;
       // its middle sits on the edge or just past it: the stalk is off screen and the leaf reaches in,
-      // less far on the left, where the type starts
-      const inset = phone ? -0.02 : side > 0 ? 0.08 : -0.06;
+      // less far on the left, where the type starts (on phones only its tip, over the margin)
+      const inset = side > 0 ? (phone ? -0.02 : 0.08) : (phone ? -0.28 : -0.06);
       const x = side > 0 ? W - w * inset : w * inset;
       const el = document.createElement('div');
       el.className = 'dp-leaf';
